@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BearDeck</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  :root { color-scheme: dark; --bg:#0F1318; --fg:#E8ECF1; --muted:#9AA4B2; --amber:#F5A524; --teal:#2DD4BF; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:36rem; padding:2rem; text-align:center; }
+  img { width:112px; height:112px; border-radius:24px; }
+  h1 { margin:.75rem 0 .25rem; font-size:2rem; letter-spacing:-.02em; }
+  p { color:var(--muted); }
+  nav { display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem; }
+  a { color:var(--bg); background:var(--amber); padding:.6rem 1rem; border-radius:.6rem; text-decoration:none; font-weight:600; }
+  a.alt { background:transparent; color:var(--teal); border:1px solid var(--teal); }
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.png" alt="BearDeck">
+  <h1>BearDeck</h1>
+  <p>An old Android phone as a desk panel for your PC, homelab and office infrastructure. By The IT Bear.</p>
+  <nav>
+    <a href="https://github.com/TheITBear/beardeck-releases/releases/latest">Download</a>
+    <a class="alt" href="panel/">Live demo</a>
+    <a class="alt" href="https://github.com/TheITBear/beardeck-releases/blob/main/PRIVACY.md">Privacy</a>
+  </nav>
+</main>
+</body>
+</html>

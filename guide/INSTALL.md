@@ -1,0 +1,143 @@
+# Install BearDeck
+
+[← BearDeck](../README.md) · [🇮🇹 Italiano](INSTALL.it.md)
+
+You need a computer with **Windows 10/11 x64** or **Linux x64** (glibc), and an **Android phone (5.0 or later)**.
+Google services are not needed. Plan on 5 minutes.
+
+1. [Install the agent on the computer](#1-install-the-agent-on-the-computer)
+2. [Install the app on the phone](#2-install-the-app-on-the-phone)
+3. [Pair the phone](#3-pair-the-phone)
+4. [Make it yours](#4-make-it-yours)
+5. [Updates](#updates) · [Uninstall](#uninstall) · [Troubleshooting](#troubleshooting)
+
+---
+
+## 1. Install the agent on the computer
+
+### Windows (installer, recommended)
+
+1. Download `BearDeck-<version>-win-x64-setup.exe` from the [latest release](https://github.com/TheITBear/beardeck-releases/releases/latest).
+2. Optional but recommended: [verify the download](SECURITY.md#verify-a-download).
+3. Run it. It installs **for your user only**, no administrator rights:
+   - program: `%LOCALAPPDATA%\BearDeck\app`
+   - settings: `%APPDATA%\BearDeck` (kept when you reinstall or update)
+   - Start menu shortcut, and on request a Startup shortcut so BearDeck starts at login.
+4. **"Windows protected your PC"**: the installer is not signed with a commercial certificate yet, so SmartScreen
+   warns. Click **More info › Run anyway**. Its integrity is guaranteed by the [signed checksums](SECURITY.md).
+5. At the end BearDeck starts, a bear icon appears in the system tray and the settings page opens at
+   <http://127.0.0.1:8765>.
+
+**Portable alternative:** unzip `BearDeckAgent-<version>-win-x64.zip` into a folder you can write to and run
+`BearDeckAgent.exe`. Automatic updates only work for the installed version.
+
+### Linux
+
+```sh
+mkdir -p ~/.local/share/BearDeck/app
+unzip BearDeckAgent-<version>-linux-x64.zip -d ~/.local/share/BearDeck/app
+chmod +x ~/.local/share/BearDeck/app/BearDeckAgent
+~/.local/share/BearDeck/app/BearDeckAgent
+```
+
+Settings live in `~/.config/BearDeck`. To start BearDeck at login, create
+`~/.config/systemd/user/beardeck.service`:
+
+```ini
+[Unit]
+Description=BearDeck agent
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/share/BearDeck/app/BearDeckAgent
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+then `systemctl --user enable --now beardeck`. Optional helpers for more widgets: `playerctl` (now playing),
+`pulseaudio-utils` / `libpulse` (volume and audio devices), `xprintidle` (idle time).
+
+### adb (only for the USB connection)
+
+Pairing over **Wi-Fi** needs nothing else. To connect the phone **over USB** the agent uses Google's `adb`:
+
+- Windows: `winget install Google.PlatformTools`
+- Debian/Ubuntu: `sudo apt install adb` · Fedora: `sudo dnf install android-tools` · Arch: `sudo pacman -S android-tools`
+
+Then restart the agent: tray icon › **Quit**, and start BearDeck again from the Start menu.
+
+## 2. Install the app on the phone
+
+1. On the phone, open the [latest release](https://github.com/TheITBear/beardeck-releases/releases/latest) and download `BearDeck-<version>.apk`
+   (or copy it from the computer).
+2. Open it. Android asks to allow installing apps from this source (the browser or the file manager): allow it,
+   install, then you can turn the permission off again.
+3. **Huawei / Honor (EMUI, HarmonyOS):**
+   - *Settings › Security › More settings › Install apps from external sources*: allow the browser or *Files*.
+   - If a "pure mode" / "Safe installation" warning appears, choose *Continue installing*.
+   - *Settings › Apps › Launch*: set BearDeck to **Manage manually** with all three switches on, and in
+     *Battery › App launch / Power-intensive prompt* let it run in the background. Otherwise EMUI closes it.
+
+## 3. Pair the phone
+
+Choose one way. The phone stores the computer's addresses, a secret key and the fingerprint of the agent's own TLS
+certificate, and from then on trusts only that computer.
+
+### Over Wi-Fi (no cable, no developer options)
+
+1. On the computer: settings page › **General › Wi-Fi & Tailscale** › turn on
+   **Let the phone connect without the USB cable** › **Save** › **Restart to apply**.
+2. Allow BearDeck through the firewall when Windows asks (private networks are enough at home).
+3. Click **Pair a phone over Wi-Fi**. A window shows two QR codes: the first downloads the app, the second pairs.
+4. Scan the second with the phone camera, open the link, tap **Open in BearDeck** and confirm that the code on the
+   phone matches the one on the computer.
+
+Phone and computer must be on the same network. If they are not, install [Tailscale](https://tailscale.com) on both:
+the agent offers its Tailscale address too.
+
+### Over USB
+
+1. On the phone turn on **USB debugging**: *Settings › About phone* › tap *Build number* 7 times › back ›
+   *Developer options* › **USB debugging**. On Huawei also turn on **Allow ADB debugging in charge only mode**.
+2. Make sure `adb` is installed ([above](#adb-only-for-the-usb-connection)).
+3. Plug the phone in and accept the *Allow USB debugging?* prompt on the phone (tick *Always allow*).
+
+The agent opens the app on the phone and pairs it. With Wi-Fi on as well, the phone switches to Wi-Fi when you unplug
+it and back to USB when you plug it in.
+
+## 4. Make it yours
+
+- **Edit the panel:** on the computer, double-click the tray icon (or open <http://127.0.0.1:8765>) › **Pages**: add
+  pages from templates, drag widgets on a phone-sized canvas, resize them by the corner and set their options.
+  **Live preview** shows the real panel with your changes before you save.
+- **Connect your apps:** [calendars, Claude Code, Home Assistant, webhooks, n8n](INTEGRATIONS.md).
+- **Everything else:** [user guide](reference/GUIDE.md).
+
+## Updates
+
+Settings page › **General › Updates**:
+
+- **Check now** looks for a new release (it also checks by itself every 6 hours).
+- **Install new releases automatically** is **off by default**: read the [changelog](../CHANGELOG.md), then install.
+- Every update is checked against the release's **signed** checksums before it is installed; an unsigned or
+  tampered release is refused ([how](SECURITY.md)).
+- A phone connected over USB gets the new app automatically. A phone paired only over Wi-Fi shows a notice: install
+  the new APK from the release page.
+
+## Uninstall
+
+- **Windows:** *Settings › Apps › BearDeck › Uninstall*. Delete `%APPDATA%\BearDeck` too to remove settings and pairings.
+- **Linux:** `systemctl --user disable --now beardeck`, then delete `~/.local/share/BearDeck` and `~/.config/BearDeck`.
+- **Phone:** uninstall the app as usual.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| The phone shows "computer not connected" | Is the agent running (tray icon)? Over Wi-Fi: same network, firewall allowed, Wi-Fi turned on in the settings. Over USB: `adb devices` must list the phone as `device`, not `unauthorized`. |
+| The app closes by itself on Huawei | Battery/launch settings in [step 2](#2-install-the-app-on-the-phone). |
+| Antivirus quarantines `BearDeckAgent.exe` | Check the download [against the signature](SECURITY.md#verify-a-download), then restore the file. Do not turn off Smart App Control. |
+| A widget says "No data" | Most widgets need a source: see [INTEGRATIONS.md](INTEGRATIONS.md) (for example Claude Code must be signed in). |
+| Anything else | Open an [issue](https://github.com/TheITBear/beardeck-releases/issues) with the agent log: tray icon › **Open log**, or `%LOCALAPPDATA%\BearDeck\agent.log` (Windows), `~/.local/share/BearDeck/agent.log` (Linux). |

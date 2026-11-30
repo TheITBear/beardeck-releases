@@ -1,0 +1,14 @@
+name: Idea / Suggerimento
+description: A widget, an integration or an improvement / Un widget, un'integrazione o un miglioramento
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like BearDeck to do? / Cosa vorresti che facesse BearDeck?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would you use it for? / A cosa ti servirebbe?

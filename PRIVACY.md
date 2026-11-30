@@ -1,10 +1,12 @@
 # Privacy policy
 
+> **BearDeck builds:** Windows x64, Linux x64 and Android. Notes on this page about macOS, iOS or ARM computers do not apply to them.
+
 BearDeck has no accounts, no servers of its own, no telemetry, no analytics and no crash reporting. The project never
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
 phone) connect to, so you can see exactly what leaves your machine and turn it off.
 
-Last updated: 2026-11-26 (BearDeck 0.9.30).
+Applies to BearDeck 0.10.1.
 
 ## What stays on your devices
 
@@ -217,8 +219,8 @@ Last updated: 2026-11-26 (BearDeck 0.9.30).
   (loopback, over HTTP or HTTPS), the Docker / Podman socket, OBS WebSocket and the Discord desktop app's local connection (a named pipe
   or socket on this computer) are local connections.
 
-[`scripts/uninstall.ps1 -Purge`](scripts/uninstall.ps1) and [`scripts/uninstall.sh --purge`](scripts/uninstall.sh)
-remove the agent together with its settings, pushed data and log (without the switch, settings are kept). Uninstalling
+To remove the agent together with its settings, pushed data and log, follow
+[Uninstall](guide/INSTALL.md#uninstall) and delete the settings folder as described there. Uninstalling
 the Android app removes everything on the phone.
 
 The Water intake widget stores the current local day's total and the next reminder in panel storage on that device.
@@ -289,7 +291,6 @@ shows it.
 | OSC controls (Control Deck) | The OSC host and port you configure, over UDP | The control value |
 | Antigravity quota through its CLI | Whatever the Antigravity CLI contacts with its own sign-in (BearDeck only starts it) | Decided by the CLI |
 | Webhooks | Inbound only: scripts and services you set up post to the agent | Nothing is sent out |
-| Setup scripts (`setup.ps1`, `setup.sh`), when you run them | `raw.githubusercontent.com` (the script), `api.github.com` and `github.com` (release info and downloads); only for what is missing and after asking: winget, Homebrew or your distribution's package servers, or `dl.google.com` (adb) | The requests themselves; nothing about you or the computer. With `gh` 2.93.0 or later signed in, the GitHub CLI checks the build provenance with its own sign-in, which also contacts `tuf-repo.github.com` and Sigstore's servers (`tuf-repo-cdn.sigstore.dev`) |
 
 When the phone has no internet connection of its own, the agent can fetch the public widget feeds above (Open-Meteo,
 Hacker News, Frankfurter, CoinGecko) on its behalf. Only those hosts are allowed, and the same data is sent.
@@ -299,4 +300,4 @@ Third-party services have their own privacy policies; BearDeck does not control 
 ## Contact
 
 Questions or concerns: open an issue at <https://github.com/TheITBear/beardeck-releases/issues>, or for anything sensitive see
-[SECURITY.md](SECURITY.md).
+[Security](guide/SECURITY.md#report-a-vulnerability).

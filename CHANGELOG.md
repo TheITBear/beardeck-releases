@@ -1,5 +1,11 @@
 # BearDeck changelog
 
+## 0.10.1
+- Documentation in English and Italian: installation (Windows, Linux, Android including Huawei without Google services), pairing over Wi-Fi or USB, calendars, Claude Code, Home Assistant, webhooks, n8n, security and download verification.
+- Issue templates for bug reports and ideas.
+- BearDeck has its own version numbering from this release on.
+- No leftover references to the original project's name inside the agent.
+
 ## 0.10.0
 First BearDeck release.
 - Signed update channel: every release's checksum file carries an ECDSA P-256 signature checked by the agent; unsigned or wrongly signed releases are never installed.

@@ -3,31 +3,224 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BearDeck</title>
+<title>BearDeck: your old Android phone as a desk panel</title>
+<meta name="description" content="Turn an old Android phone into a touch panel for your PC, homelab and AI agents. Windows, Linux, Android. No Google services needed, no cloud, signed releases.">
 <link rel="icon" href="favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:title" content="BearDeck: your old Android phone as a desk panel">
+<meta property="og:description" content="Live system stats, shortcuts, media, calendars, Claude Code sessions, Home Assistant and webhooks on an old Android phone. No cloud, signed releases.">
+<meta property="og:image" content="https://theitbear.github.io/beardeck-releases/assets/social-preview.jpg">
+<meta property="og:url" content="https://theitbear.github.io/beardeck-releases/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://theitbear.github.io/beardeck-releases/assets/social-preview.jpg">
 <style>
-  :root { color-scheme: dark; --bg:#0F1318; --fg:#E8ECF1; --muted:#9AA4B2; --amber:#F5A524; --teal:#2DD4BF; }
-  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
-         font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:36rem; padding:2rem; text-align:center; }
-  img { width:112px; height:112px; border-radius:24px; }
-  h1 { margin:.75rem 0 .25rem; font-size:2rem; letter-spacing:-.02em; }
-  p { color:var(--muted); }
-  nav { display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; margin-top:1.5rem; }
-  a { color:var(--bg); background:var(--amber); padding:.6rem 1rem; border-radius:.6rem; text-decoration:none; font-weight:600; }
-  a.alt { background:transparent; color:var(--teal); border:1px solid var(--teal); }
+  :root { color-scheme: dark; --bg:#0b0e13; --card:#121720; --line:#232b38; --fg:#e8ecf1; --muted:#9aa4b2;
+          --amber:#F5A524; --teal:#2DD4BF; --radius:18px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif; }
+  a { color: var(--teal); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.top { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px); background: rgba(11,14,19,.75); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display:flex; align-items:center; gap:14px; height:60px; }
+  header.top img { width:32px; height:32px; border-radius:8px; }
+  header.top b { font-size:18px; letter-spacing:-.01em; }
+  header.top nav { margin-left:auto; display:flex; gap:18px; align-items:center; font-size:15px; }
+  header.top nav a { color: var(--muted); text-decoration:none; }
+  header.top nav a:hover { color: var(--fg); }
+  .lang { display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .lang button { background:none; border:0; color:var(--muted); padding:4px 10px; cursor:pointer; font:inherit; font-size:13px; }
+  .lang button.on { background:var(--card); color:var(--fg); }
+  .hero { position:relative; overflow:hidden; padding: 72px 0 40px;
+          background: radial-gradient(900px 480px at 80% 10%, rgba(45,212,191,.16), transparent 60%),
+                      radial-gradient(700px 480px at 0% 100%, rgba(245,165,36,.13), transparent 60%); }
+  .hero .wrap { display:grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items:center; }
+  h1 { font-size: clamp(38px, 5vw, 58px); line-height:1.05; letter-spacing:-.03em; margin:0 0 18px; }
+  h1 span { color: var(--amber); }
+  .lead { font-size: 19px; color:#c4ccd6; margin: 0 0 26px; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding: 13px 20px; border-radius: 12px; font-weight: 650; text-decoration:none; }
+  .btn.primary { background: var(--amber); color: #111; }
+  .btn.ghost { border:1px solid var(--line); color: var(--fg); background: var(--card); }
+  .small { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
+  .chip { font-size:13px; padding:5px 11px; border:1px solid var(--line); border-radius:999px; color:#aeb8c4; background: rgba(18,23,32,.7); }
+  .hero img.shot { width:100%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); transform: rotate(-3deg); }
+  section { padding: 64px 0; }
+  h2 { font-size: 32px; letter-spacing: -.02em; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 32px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .card .ic { font-size: 26px; }
+  .card h3 { margin: 10px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .gallery { display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 26px; }
+  @media (max-width: 520px) { .gallery { grid-template-columns: 1fr; } }
+  .gallery figure { margin:0; }
+  .gallery img { width:100%; display:block; }
+  .gallery figcaption { text-align:center; color: var(--muted); font-size: 14px; margin-top: 6px; }
+  .steps { counter-reset: s; display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:16px; }
+  .steps .card { position:relative; padding-top: 52px; }
+  .steps .card::before { counter-increment: s; content: counter(s); position:absolute; top:18px; left:22px; width:26px; height:26px;
+          border-radius:50%; background: var(--amber); color:#111; font-weight:800; display:grid; place-items:center; font-size:14px; }
+  .sec { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:16px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display:flex; flex-wrap:wrap; gap: 18px; align-items:center; }
+  footer img { width:28px; border-radius:7px; }
+  footer nav { margin-left:auto; display:flex; gap:16px; flex-wrap:wrap; }
+  footer a { color: var(--muted); }
+  [data-it] { display:none; }
+  html[lang="it"] [data-it] { display:revert; }
+  html[lang="it"] [data-en] { display:none; }
+  @media (max-width: 860px) {
+    .hero .wrap { grid-template-columns: 1fr; }
+    .hero img.shot { transform:none; }
+    header.top nav a.hide-s { display:none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <img src="logo.png" alt="BearDeck">
-  <h1>BearDeck</h1>
-  <p>An old Android phone as a desk panel for your PC, homelab and office infrastructure. By The IT Bear.</p>
+<header class="top"><div class="wrap">
+  <img src="logo.png" alt=""><b>BearDeck</b>
+  <nav>
+    <a class="hide-s" href="#features"><span data-en>Features</span><span data-it>Funzioni</span></a>
+    <a class="hide-s" href="#gallery"><span data-en>Screens</span><span data-it>Schermate</span></a>
+    <a class="hide-s" href="#start"><span data-en>Get started</span><span data-it>Inizia</span></a>
+    <a href="https://github.com/TheITBear/beardeck-releases">GitHub</a>
+    <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="it">IT</button></div>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h1 data-en>Your old Android phone, reborn as a <span>desk panel</span>.</h1>
+    <h1 data-it>Il tuo vecchio telefono Android diventa un <span>pannello da scrivania</span>.</h1>
+    <p class="lead" data-en>Live system stats, one-tap shortcuts, music, calendars, your Claude Code sessions, Home Assistant and anything your automations push to it. It talks only to your own computer.</p>
+    <p class="lead" data-it>Statistiche del PC in diretta, scorciatoie con un tocco, musica, calendari, le sessioni di Claude Code, Home Assistant e tutto ciò che le tue automazioni gli inviano. Parla solo con il tuo computer.</p>
+    <div class="cta">
+      <a class="btn primary" id="dl" href="https://github.com/TheITBear/beardeck-releases/releases/latest">⬇️ <span id="dl-label">Download</span></a>
+      <a class="btn ghost" href="panel/"><span data-en>Try the live demo</span><span data-it>Prova la demo</span></a>
+    </div>
+    <p class="small" id="dl-note"></p>
+    <div class="chips">
+      <span class="chip">Windows · Linux · Android</span>
+      <span class="chip" data-en>No Google services needed</span><span class="chip" data-it>Senza servizi Google</span>
+      <span class="chip" data-en>Signed releases</span><span class="chip" data-it>Release firmate</span>
+      <span class="chip" data-en>No cloud · no telemetry</span><span class="chip" data-it>Niente cloud · niente telemetria</span>
+      <span class="chip">MIT</span>
+    </div>
+  </div>
+  <img class="shot" src="assets/screen-dashboard.webp" alt="BearDeck dashboard on a phone">
+</div></div>
+
+<section id="features"><div class="wrap">
+  <h2 data-en>Everything at a glance, one tap away</h2><h2 data-it>Tutto a colpo d'occhio, a un tocco</h2>
+  <p class="sub" data-en>140 widgets and 30 page templates. Build your pages with a drag-and-drop editor and a live preview.</p>
+  <p class="sub" data-it>140 widget e 30 modelli di pagina. Costruisci le tue pagine con un editor drag-and-drop e anteprima dal vivo.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🖥️</div><h3 data-en>Your computer, live</h3><h3 data-it>Il computer, in diretta</h3>
+      <p data-en>CPU, GPU, RAM, temperatures, disks, network, processes, battery of mice and headsets.</p>
+      <p data-it>CPU, GPU, RAM, temperature, dischi, rete, processi, batteria di mouse e cuffie.</p></div>
+    <div class="card"><div class="ic">🎛️</div><h3 data-en>A stream deck you already own</h3><h3 data-it>Uno stream deck che hai già</h3>
+      <p data-en>Apps, files, keys and macros; volume and audio devices; media; lock, sleep, screen off.</p>
+      <p data-it>App, file, tasti e macro; volume e dispositivi audio; musica; blocco, sospensione, schermo spento.</p></div>
+    <div class="card"><div class="ic">🤖</div><h3 data-en>AI agents in sight</h3><h3 data-it>Gli agent AI sott'occhio</h3>
+      <p data-en>Claude Code limits and live sessions; approve or deny permission prompts from the phone.</p>
+      <p data-it>Limiti e sessioni di Claude Code; approvi o neghi i permessi dal telefono.</p></div>
+    <div class="card"><div class="ic">📅</div><h3 data-en>Your day</h3><h3 data-it>La tua giornata</h3>
+      <p data-en>Google, Outlook and iCloud calendars, world clocks, timers, notes and checklists.</p>
+      <p data-it>Calendari Google, Outlook e iCloud, fusi orari, timer, note e checklist.</p></div>
+    <div class="card"><div class="ic">🏠</div><h3 data-en>Home &amp; homelab</h3><h3 data-it>Casa e homelab</h3>
+      <p data-en>Home Assistant, MQTT, Docker, ping monitors, cameras, Wake-on-LAN.</p>
+      <p data-it>Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN.</p></div>
+    <div class="card"><div class="ic">🔌</div><h3 data-en>Anything else</h3><h3 data-it>Tutto il resto</h3>
+      <p data-en>Webhooks: scripts, CI jobs, n8n and Home Assistant automations push values to any widget.</p>
+      <p data-it>Webhook: script, job CI, automazioni n8n e Home Assistant inviano valori a qualsiasi widget.</p></div>
+  </div>
+</div></section>
+
+<section id="gallery" style="padding-top:0"><div class="wrap">
+  <h2 data-en>A look at it</h2><h2 data-it>Come si presenta</h2>
+  <p class="sub" data-en>Real BearDeck pages, taken from the live demo.</p><p class="sub" data-it>Pagine vere di BearDeck, dalla demo dal vivo.</p>
+  <div class="gallery">
+    <figure><img src="assets/screen-ai-quotas.webp" alt="" loading="lazy"><figcaption data-en>AI agents: Claude Code limits and sessions</figcaption><figcaption data-it>Agent AI: limiti e sessioni di Claude Code</figcaption></figure>
+    <figure><img src="assets/screen-ai-sessions.webp" alt="" loading="lazy"><figcaption data-en>Dev: agent sessions and GitHub</figcaption><figcaption data-it>Sviluppo: sessioni degli agent e GitHub</figcaption></figure>
+    <figure><img src="assets/screen-system.webp" alt="" loading="lazy"><figcaption data-en>System: CPU, GPU, memory, network</figcaption><figcaption data-it>Sistema: CPU, GPU, memoria, rete</figcaption></figure>
+    <figure><img src="assets/screen-deck.webp" alt="" loading="lazy"><figcaption data-en>Deck: big buttons for apps and macros</figcaption><figcaption data-it>Deck: grandi pulsanti per app e macro</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="start" style="padding-top:0"><div class="wrap">
+  <h2 data-en>Up and running in 5 minutes</h2><h2 data-it>Pronto in 5 minuti</h2>
+  <div class="steps" style="margin-top:28px">
+    <div class="card"><h3 data-en>Install the agent</h3><h3 data-it>Installa l'agent</h3>
+      <p data-en>Windows installer (per user, no admin rights) or the Linux build.</p><p data-it>Installer per Windows (per utente, senza diritti di amministratore) o la build per Linux.</p></div>
+    <div class="card"><h3 data-en>Install the app</h3><h3 data-it>Installa l'app</h3>
+      <p data-en>The APK on any Android 5.0+ phone, Huawei included.</p><p data-it>L'APK su qualsiasi Android 5.0+, Huawei compresi.</p></div>
+    <div class="card"><h3 data-en>Pair and build</h3><h3 data-it>Abbina e personalizza</h3>
+      <p data-en>Scan a QR code over Wi-Fi or plug in USB, then build your pages.</p><p data-it>Inquadra un QR code in Wi-Fi o collega l'USB, poi costruisci le tue pagine.</p></div>
+  </div>
+  <p class="small"><a href="https://github.com/TheITBear/beardeck-releases/blob/main/guide/INSTALL.md" data-en>Full installation guide →</a><a href="https://github.com/TheITBear/beardeck-releases/blob/main/guide/INSTALL.it.md" data-it>Guida all'installazione completa →</a></p>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2 data-en>Private and safe by design</h2><h2 data-it>Privato e sicuro per scelta</h2>
+  <div class="sec" style="margin-top:28px">
+    <div class="card"><h3 data-en>🔐 Signed updates</h3><h3 data-it>🔐 Aggiornamenti firmati</h3>
+      <p data-en>Every release's checksums are signed; the agent refuses anything that does not verify. Auto-install is off by default.</p>
+      <p data-it>I checksum di ogni release sono firmati; l'agent rifiuta tutto ciò che non si verifica. L'installazione automatica è spenta di default.</p></div>
+    <div class="card"><h3 data-en>📡 Only your computer</h3><h3 data-it>📡 Solo il tuo computer</h3>
+      <p data-en>USB or Wi-Fi over TLS with a pinned certificate and a key made at pairing. No account, no cloud relay.</p>
+      <p data-it>USB o Wi-Fi su TLS con certificato fissato e una chiave creata all'abbinamento. Nessun account, nessun relay cloud.</p></div>
+    <div class="card"><h3 data-en>🙈 No telemetry</h3><h3 data-it>🙈 Nessuna telemetria</h3>
+      <p data-en>Every outgoing connection is documented and can be turned off.</p>
+      <p data-it>Ogni connessione in uscita è documentata e si può disattivare.</p></div>
+  </div>
+  <p class="small"><a href="https://github.com/TheITBear/beardeck-releases/blob/main/guide/SECURITY.md" data-en>Security →</a><a href="https://github.com/TheITBear/beardeck-releases/blob/main/guide/SECURITY.it.md" data-it>Sicurezza →</a>
+    · <a href="https://github.com/TheITBear/beardeck-releases/blob/main/PRIVACY.md">Privacy →</a></p>
+</div></section>
+
+<footer><div class="wrap">
+  <img src="logo.png" alt=""><span>BearDeck · <span data-en>made by</span><span data-it>creato da</span> <b>The IT Bear</b> · MIT</span>
   <nav>
     <a href="https://github.com/TheITBear/beardeck-releases/releases/latest">Download</a>
-    <a class="alt" href="panel/">Live demo</a>
-    <a class="alt" href="https://github.com/TheITBear/beardeck-releases/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/TheITBear/beardeck-releases/blob/main/CHANGELOG.md">Changelog</a>
+    <a href="https://github.com/TheITBear/beardeck-releases/issues/new/choose">Issues</a>
+    <a href="https://github.com/TheITBear/beardeck-releases">GitHub</a>
   </nav>
-</main>
+</div></footer>
+
+<script>
+  // language: ?lang=it|en, else saved choice, else the browser's
+  const params = new URLSearchParams(location.search);
+  let saved = null; try { saved = localStorage.getItem('bd-lang'); } catch (_) {}
+  const pick = params.get('lang') || saved || ((navigator.language || 'en').toLowerCase().startsWith('it') ? 'it' : 'en');
+  function setLang(l) {
+    document.documentElement.lang = l;
+    document.querySelectorAll('.lang button').forEach((b) => b.classList.toggle('on', b.dataset.lang === l));
+    try { localStorage.setItem('bd-lang', l); } catch (_) {}
+    label();
+  }
+  document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  // download button: the right file for the visitor's system, from the latest release
+  const ua = navigator.userAgent;
+  const os = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'windows' : /Linux/i.test(ua) ? 'linux' : null;
+  let asset = null;
+  function label() {
+    const it = document.documentElement.lang === 'it';
+    const names = { windows: 'Windows', linux: 'Linux', android: 'Android' };
+    document.getElementById('dl-label').textContent = os ? (it ? 'Scarica per ' : 'Download for ') + names[os] : (it ? 'Scarica' : 'Download');
+    document.getElementById('dl-note').textContent = asset ? asset.name + ' · ' + (asset.size / 1048576).toFixed(0) + ' MB' + (it ? ' · altre piattaforme nelle release' : ' · other platforms on the releases page') : '';
+  }
+  setLang(pick === 'it' ? 'it' : 'en');
+  if (os) fetch('https://api.github.com/repos/TheITBear/beardeck-releases/releases/latest')
+    .then((r) => r.ok ? r.json() : null).then((rel) => {
+      if (!rel) return;
+      const want = { windows: /-win-x64-setup\.exe$/, linux: /-linux-x64\.zip$/, android: /\.apk$/ }[os];
+      asset = (rel.assets || []).find((a) => want.test(a.name)) || null;
+      if (asset) document.getElementById('dl').href = asset.browser_download_url;
+      label();
+    }).catch(() => {});
+</script>
 </body>
 </html>

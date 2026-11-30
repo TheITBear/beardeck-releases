@@ -1,41 +1,79 @@
 
-<h1 align="center">BearDeck</h1>
+<p align="center">
+  <a href="https://github.com/TheITBear/beardeck-releases/releases/latest"><img alt="Ultima versione" src="https://img.shields.io/github/v/release/TheITBear/beardeck-releases?style=for-the-badge&label=versione&color=F5A524&labelColor=0F1318"></a>
+  <a href="https://github.com/TheITBear/beardeck-releases/releases"><img alt="Download" src="https://img.shields.io/github/downloads/TheITBear/beardeck-releases/total?style=for-the-badge&label=download&color=2DD4BF&labelColor=0F1318"></a>
+  <img alt="Windows, Linux, Android" src="https://img.shields.io/badge/Windows%20%C2%B7%20Linux%20%C2%B7%20Android-1B2230?style=for-the-badge">
+  <br>
+  <img alt="Servizi Google non necessari" src="https://img.shields.io/badge/servizi%20Google-non%20servono-1B2230?style=for-the-badge&labelColor=0F1318">
+  <a href="guide/SECURITY.it.md"><img alt="Release firmate" src="https://img.shields.io/badge/release-firmate-1B2230?style=for-the-badge&labelColor=0F1318"></a>
+  <a href="PRIVACY.md"><img alt="Nessuna telemetria" src="https://img.shields.io/badge/telemetria-nessuna-1B2230?style=for-the-badge&labelColor=0F1318"></a>
+  <a href="LICENSE"><img alt="Licenza MIT" src="https://img.shields.io/badge/licenza-MIT-1B2230?style=for-the-badge&labelColor=0F1318"></a>
+</p>
 
 <p align="center">
-Trasforma un vecchio telefono Android in un pannello da scrivania per PC, homelab e ufficio.<br>
-Di <b>The IT Bear</b> · <a href="README.md">🇬🇧 English</a>
+  <a href="https://github.com/TheITBear/beardeck-releases/releases/latest"><b>⬇️ Scarica</b></a> ·
+  <a href="guide/INSTALL.it.md"><b>Installa in 5 minuti</b></a> ·
+  <a href="https://theitbear.github.io/beardeck-releases/panel/"><b>Prova la demo</b></a> ·
+  <a href="README.md">🇬🇧 English</a>
 </p>
 
 ---
 
-BearDeck è fatto di due parti:
+**BearDeck** trasforma il telefono Android dimenticato nel cassetto in un pannello touch accanto alla tastiera:
+statistiche del sistema in diretta, scorciatoie con un tocco, musica e volume, il calendario, le sessioni di Claude
+Code, Home Assistant e qualsiasi dato inviato dai tuoi script o da n8n. Parla **solo con il tuo computer**, via USB o
+sulla tua rete, cifrato, senza account e senza cloud. Funziona su qualsiasi telefono da Android 5.0 in su, **anche
+Huawei e altri telefoni senza servizi Google**.
 
-- **L'agent**: un piccolo programma sul computer (Windows o Linux). Legge il sistema, esegue le tue scorciatoie e
-  parla con le tue app. La pagina delle impostazioni è <http://127.0.0.1:8765>.
-- **L'app** sul telefono: mostra il pannello, pagine di widget che disponi tu.
+## Come si presenta
 
-Il telefono parla solo con il tuo computer, via USB o sulla tua rete, cifrato e con una chiave creata
-all'abbinamento. Nessun account cloud, nessuna telemetria. Va bene qualsiasi Android dalla 5.0 in su, **anche senza
-servizi Google** (Huawei/HarmonyOS).
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screen-dashboard.webp" alt="Dashboard: orologio, meteo, indicatori CPU/GPU/RAM, musica e scorciatoie"></td>
+    <td width="50%"><img src="assets/screen-ai-quotas.webp" alt="Agent AI: utilizzo di Claude e Codex, batteria del telefono, processi, volume e sessioni attive"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Dashboard</b>: orologio, meteo, indicatori, musica, scorciatoie</td>
+    <td align="center"><b>Agent AI</b>: limiti di Claude Code e sessioni attive</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screen-ai-sessions.webp" alt="Sessioni degli agent di sviluppo e pull request GitHub"></td>
+    <td><img src="assets/screen-system.webp" alt="Sistema: processore, grafica, memoria, dischi e grafici di rete"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Sviluppo</b>: sessioni degli agent e pull request GitHub</td>
+    <td align="center"><b>Sistema</b>: CPU, GPU, memoria, dischi, rete</td>
+  </tr>
+  <tr>
+    <td><img src="assets/screen-deck.webp" alt="Griglia di grandi pulsanti in stile stream deck"></td>
+    <td><img src="assets/screen-home.webp" alt="Pagina home con orologio, meteo, musica e riquadri di sistema"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Deck</b>: grandi pulsanti per app, tasti e macro</td>
+    <td align="center"><b>Home</b>: tutto a colpo d'occhio</td>
+  </tr>
+</table>
 
-**Ultima versione: v0.10.1** → [Download](https://github.com/TheITBear/beardeck-releases/releases/latest)
+<p align="center"><i>Ogni pagina la costruisci tu: 140 widget, 30 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
 
-## Cosa mostra e cosa fa
+## Perché BearDeck
 
 | | |
 |---|---|
-| **Computer** | CPU, GPU, RAM, dischi, rete, temperature, processi, batteria di mouse e cuffie |
-| **Controllo** | Scorciatoie ad app, file, tasti e macro; volume e dispositivi audio; player multimediale; blocco, sospensione, schermo spento |
-| **Lavoro** | Calendari (Google, Outlook, iCloud tramite link iCal), orologio e timer, note, checklist |
-| **Agent AI** | Claude Code e altri agent di sviluppo: sessioni attive, limiti di utilizzo, approva o nega i permessi dal telefono |
-| **Casa e homelab** | Entità e scene di Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN |
-| **Tutto il resto** | Webhook: qualsiasi script, job CI o automazione (n8n, Home Assistant…) può inviare valori a un widget |
+| 🖥️ **Il computer, in diretta** | CPU, GPU, RAM, temperature, dischi, rete, processi, batteria di mouse e cuffie |
+| 🎛️ **Uno stream deck che hai già** | Scorciatoie ad app, file, tasti e macro; volume e dispositivi audio; musica; blocco, sospensione, schermo spento |
+| 🤖 **Gli agent AI sott'occhio** | Claude Code e altri agent di sviluppo: limiti di utilizzo, sessioni attive, approvi o neghi i loro permessi dal telefono |
+| 📅 **La tua giornata** | Calendari Google, Outlook e iCloud, fusi orari, timer, note, checklist |
+| 🏠 **Casa e homelab** | Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN |
+| 🔌 **Tutto il resto** | Webhook: script, job CI, automazioni n8n e Home Assistant inviano valori a qualsiasi widget |
+| 🔐 **Privato per scelta** | Nessun account, nessuna telemetria; i segreti restano sul computer; gli aggiornamenti sono verificati con checksum firmati |
+| 📱 **Un lavoro per i vecchi telefoni** | Android 5.0+, senza servizi Google, via USB o Wi-Fi/Tailscale |
 
 ## Per iniziare
 
-1. [**Installa**](guide/INSTALL.it.md): agent sul computer, app sul telefono, abbinamento. Circa 5 minuti.
-2. [**Collega le tue app**](guide/INTEGRATIONS.it.md): calendari, Claude Code, Home Assistant, webhook e n8n.
-3. [**Guida utente**](guide/reference/GUIDE.md) (in inglese): tutti i widget, le pagine, l'editor, le regole.
+1. **[Installa](guide/INSTALL.it.md)**: l'agent su Windows o Linux, l'app sul telefono, abbinali. Circa 5 minuti.
+2. **[Collega le tue app](guide/INTEGRATIONS.it.md)**: calendari, Claude Code, Home Assistant, webhook, n8n.
+3. **[Guida utente](guide/reference/GUIDE.md)** (in inglese): tutti i widget, le pagine, l'editor, le regole.
 
 Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT](guide/reference/MQTT.md) ·
 [Control Deck](guide/reference/CONTROL-DECK.md) · [Aspetto](guide/reference/APPEARANCE.md) ·
@@ -43,20 +81,19 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-| File | Cos'è |
+Ultima versione: **v0.10.1** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+
+| File | Per |
 |---|---|
-| `BearDeck-<v>-win-x64-setup.exe` | Agent per Windows 10/11 x64, installer (consigliato) |
-| `BearDeckAgent-<v>-win-x64.zip` | Agent per Windows, portabile |
-| `BearDeckAgent-<v>-linux-x64.zip` | Agent per Linux x64 |
-| `BearDeck-<v>.apk` | App Android |
-| `SHA256SUMS-<v>.txt` + `.sig` | Checksum e relativa firma, vedi [Sicurezza](guide/SECURITY.it.md) |
+| `BearDeck-<v>-win-x64-setup.exe` | **Windows 10/11** x64, installer (consigliato) |
+| `BearDeckAgent-<v>-win-x64.zip` | Windows, portabile |
+| `BearDeckAgent-<v>-linux-x64.zip` | **Linux** x64 |
+| `BearDeck-<v>.apk` | **Android** 5.0+ |
+| `SHA256SUMS-<v>.txt` + `.sig` | Checksum e relativa firma ([verifica](guide/SECURITY.it.md#verificare-un-download)) |
 
 ## Supporto
 
-Hai trovato un bug o hai un'idea? Apri una [issue](https://github.com/TheITBear/beardeck-releases/issues) (va bene
-anche in italiano). Indica la versione di BearDeck, il sistema operativo del computer, il modello del telefono e allega
-il log dell'agent (icona nella tray › **Open log**).
+Un bug o un'idea? [Apri una issue](https://github.com/TheITBear/beardeck-releases/issues/new/choose) (anche in italiano).
+Un problema di sicurezza? Segnalalo in privato: [Sicurezza](guide/SECURITY.it.md#segnalare-una-vulnerabilità).
 
-## Licenza
-
-MIT, vedi [LICENSE](LICENSE).
+<p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · creato da <b>The IT Bear</b> · licenza MIT</sub></p>

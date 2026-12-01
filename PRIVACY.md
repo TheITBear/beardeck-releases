@@ -6,7 +6,7 @@ BearDeck has no accounts, no servers of its own, no telemetry, no analytics and 
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
 phone) connect to, so you can see exactly what leaves your machine and turn it off.
 
-Applies to BearDeck 0.10.1.
+Applies to BearDeck 0.10.2.
 
 ## What stays on your devices
 
@@ -77,6 +77,12 @@ Applies to BearDeck 0.10.1.
   "Reply from the phone when Claude Code finishes a turn" on, the phone gets a card with the project, and Claude's last
   reply only while "Show the conversation on the phone" is also on. What you type goes from the phone to the agent and
   back to Claude Code as the hook's answer, on this computer only. Nothing is stored or logged.
+- **Answer Claude Code's questions** (off by default): with Settings › General › "Answer Claude Code's questions on
+  the phone" on, a Claude Code question (the `AskUserQuestion` tool, through the permission hook) that has one question
+  and one set of choices is shown with its choices as buttons. The phone gets the question, the choices and their
+  descriptions, which it already showed as text. The choice you tap goes from the phone to the agent and back to Claude
+  Code as the hook's answer, on this computer only. With "Also type your own answer on the phone" on too, the phone can
+  send a typed answer the same way, which Claude Code acts on like a reply. Nothing is stored or logged.
 - **Grok sessions** (on, the same as Codex): the agent reads recent metadata under `~/.grok/sessions`
   (or `GROK_HOME`) and `active_sessions.json`. The phone gets the project folder, status, model, reasoning
   effort, token counters and times. Prompts, replies, generated titles, turn summaries and costs are not sent.
@@ -106,6 +112,29 @@ Applies to BearDeck 0.10.1.
   `models-store.json` next to the sessions folder; built-in models may not be there), is read from that file. Titles
   reach the phone only while **Show Pi session titles on the phone** is
   also on, and with it off no title is read at all. Turning the setting off stops the scan and forgets what was read.
+- **Gentle Shell sessions** (off by default; **Settings › General › Gentle Shell sessions**): while enabled, the
+  agent scans recent `*.jsonl` files under `~/.gentle-shell/agent/sessions` (about every 30 seconds for discovery)
+  with the same reader and the same fields as Pi sessions, and follows appended records. The model context window is
+  read from the `models-store.json` next to that folder. Titles reach the phone only while **Show Gentle Shell session
+  titles on the phone** is also on. Turning the setting off stops the scan and forgets what was read, and the two
+  switches are independent: turning one off leaves the other's cache alone. When Pi's folder (`PI_CODING_AGENT_DIR`)
+  is the Gentle Shell folder, it is read once, as Gentle Shell; with Gentle Shell off it is still read as Pi's, and
+  kept, until Pi's switch is off too.
+- **Pi and Gentle Shell permission prompts** (off by default; **Settings › General › AI coding agent permission
+  prompts › Pi**): *Install hook* writes a small Pi extension (`beardeck-approvals.ts`) into the extensions folder of
+  each agent folder on this computer that already exists (`~/.pi/agent`, or the folder `PI_CODING_AGENT_DIR` names,
+  and `~/.gentle-shell/agent`); it never creates one, and a file someone else wrote at that path is left alone. Once
+  installed, the extension sends the agent, on `127.0.0.1` only, each `bash`, `write` and `edit` tool call of that
+  session: the tool name, its arguments (the command, the file path and its content or the edit) and the working
+  folder. Every other tool call makes no request. What reaches the phone is what the card shows: the command, the
+  file path and its content or the edit, plus the working folder. The extension posts whenever it is installed and BearDeck runs; while that agent's switch is
+  off, the agent drops the request and no card is shown. What comes back is `{ block, reason }` or nothing: only a
+  Deny blocks the call on this computer, and every other answer (Allow, no phone, no answer within the card's seconds,
+  BearDeck closed) leaves the call alone, so the extension can stop a tool but never run one. While a card waits for
+  its answer, BearDeck holds that command or path and the folder in memory only, and drops them when the request ends.
+  BearDeck writes no file from this and keeps no history of it; its own log records the approval's id, the tool, the
+  project and the answer it gave, never the command, the path or the content. *Remove hook* deletes the file; a Pi or
+  Gentle Shell session that already loaded the hook keeps sending until it runs `/reload` or restarts.
 - **llama-swap stats** (off by default; **Settings › General › llama-swap stats**): while a server address is set, the
   agent asks the [llama-swap](https://github.com/mostlygeek/llama-swap) router you point it at (its `/api/version`,
   `/v1/models` and `/api/metrics/activity` endpoints) on a configurable interval (default: every minute), and keeps
@@ -203,10 +232,19 @@ Applies to BearDeck 0.10.1.
   Capture stops about ten seconds after the phone stops asking. Meters run only on PipeWire (pipewire-pulse): under
   PulseAudio itself no capture starts and the levels stay at 0, since PulseAudio could move a capture onto a microphone
   when its output goes away. KDE Plasma's tray shows these captures as "using the microphone".
-- **Sound for the Spectrum bars widget** (Windows): while an enabled page with the widget is on the phone's screen,
+- **Listening to the computer's sound on the phone** (Listen to PC audio; Windows, and Linux on PipeWire): off until
+  **Allow PC audio listening** is turned on in the desktop settings (on Linux its own switch, `controls.linuxListening`,
+  so a choice made before Linux could listen is not taken as consent), and then only while you start it on the phone
+  from a Listen to PC audio widget on a page it shows: the agent checks the widget, not only the phone's token. The
+  agent streams what the default output plays (Windows loopback; on Linux its monitor through `parec`, never moved or
+  first linked to a microphone) to that phone only, over your USB or Wi-Fi connection, at most to two phones at once.
+  Nothing is recorded or kept, and silence is not sent. On Linux, KDE Plasma's tray shows it as microphone use.
+- **Sound for the Spectrum bars widget** (Windows, and Linux with **Show sound levels on Linux** on): while an enabled page with the widget is on the phone's screen,
   the agent captures what the default output device plays, analyzes it in memory and sends only 48 loudness levels
   per frame to the phone. Audio is never stored or sent; capture stops a few seconds after the widget leaves the
-  screen, and removing the widget or turning its page off turns it off.
+  screen, and removing the widget or turning its page off turns it off. On Linux it reads the default output's monitor with `parec` (PipeWire only, never a
+  microphone: the capture is never moved or first linked to another source), and KDE Plasma's tray shows it as
+  microphone use while it runs; with the switch off nothing is read.
 - **Mouse control for the Trackpad widget**: touches and scroll gestures are sent directly from the phone to the agent
   on your computer (over USB or pinned-TLS Wi-Fi) to control the cursor and scroll. No mouse or gesture data is ever
   recorded, stored or sent outside your local connection. It is active only while an enabled page contains the Trackpad

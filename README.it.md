@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="assets/banner.webp" alt="BearDeck: il tuo vecchio telefono Android diventa un pannello da scrivania per PC, homelab e agent AI" width="100%">
+</p>
 
 <p align="center">
   <a href="https://github.com/TheITBear/beardeck-releases/releases/latest"><img alt="Ultima versione" src="https://img.shields.io/github/v/release/TheITBear/beardeck-releases?style=for-the-badge&label=versione&color=F5A524&labelColor=0F1318"></a>
@@ -81,7 +84,7 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-Ultima versione: **v0.10.1** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Ultima versione: **v0.10.2** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | Per |
 |---|---|
@@ -91,9 +94,15 @@ Ultima versione: **v0.10.1** → [tutti i file](https://github.com/TheITBear/bea
 | `BearDeck-<v>.apk` | **Android** 5.0+ |
 | `SHA256SUMS-<v>.txt` + `.sig` | Checksum e relativa firma ([verifica](guide/SECURITY.it.md#verificare-un-download)) |
 
+## Licenza e riconoscimenti
+
+MIT, vedi [LICENSE](LICENSE). BearDeck è basato su software open source di Ersin KOÇ, rilasciato con licenza MIT;
+modifiche e aggiunte di BearDeck sono di Raffaele Fusco (The IT Bear). Le licenze di tutto ciò che BearDeck include sono
+in ogni download e si leggono nella pagina impostazioni dell'agent, alla voce **Licenses**.
+
 ## Supporto
 
 Un bug o un'idea? [Apri una issue](https://github.com/TheITBear/beardeck-releases/issues/new/choose) (anche in italiano).
 Un problema di sicurezza? Segnalalo in privato: [Sicurezza](guide/SECURITY.it.md#segnalare-una-vulnerabilità).
 
-<p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · creato da <b>The IT Bear</b> · licenza MIT</sub></p>
+<p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · creato da <b>The IT Bear</b> · basato su software open source di Ersin KOÇ · licenza MIT</sub></p>

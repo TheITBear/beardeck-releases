@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="assets/banner.webp" alt="BearDeck: your old Android phone, reborn as a desk panel for your PC, homelab and AI agents" width="100%">
+</p>
 
 <p align="center">
   <a href="https://github.com/TheITBear/beardeck-releases/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/TheITBear/beardeck-releases?style=for-the-badge&label=release&color=F5A524&labelColor=0F1318"></a>
@@ -80,7 +83,7 @@ More: [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT](guide/refere
 
 ## Downloads
 
-Latest: **v0.10.1** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Latest: **v0.10.2** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | For |
 |---|---|
@@ -90,9 +93,15 @@ Latest: **v0.10.1** → [all files](https://github.com/TheITBear/beardeck-releas
 | `BearDeck-<v>.apk` | **Android** 5.0+ |
 | `SHA256SUMS-<v>.txt` + `.sig` | Checksums and their signature ([verify](guide/SECURITY.md#verify-a-download)) |
 
+## License and credits
+
+MIT, see [LICENSE](LICENSE). BearDeck is built on open-source software by Ersin KOÇ, released under the MIT license;
+BearDeck's changes and additions are by Raffaele Fusco (The IT Bear). The licenses of everything BearDeck includes ship
+with every download and are shown in the agent's settings page under **Licenses**.
+
 ## Support
 
 Bug or idea? [Open an issue](https://github.com/TheITBear/beardeck-releases/issues/new/choose) (English or Italian).
 Security problem? Please report it privately: [Security](guide/SECURITY.md#report-a-vulnerability).
 
-<p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · made by <b>The IT Bear</b> · MIT licensed</sub></p>
+<p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · made by <b>The IT Bear</b> · built on open-source software by Ersin KOÇ · MIT licensed</sub></p>

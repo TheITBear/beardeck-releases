@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.10.2
+- Licenses and credits: the MIT license and every third-party license now ship in the Windows installer and in the Android app too, and the agent's settings page has a **Licenses** page with the credits.
+
 ## 0.10.1
 - Documentation in English and Italian: installation (Windows, Linux, Android including Huawei without Google services), pairing over Wi-Fi or USB, calendars, Claude Code, Home Assistant, webhooks, n8n, security and download verification.
 - Issue templates for bug reports and ideas.

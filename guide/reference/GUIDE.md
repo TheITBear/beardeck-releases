@@ -57,7 +57,7 @@ Every page is a 12 × 6 grid. Start a page from one of the 30 templates (or from
 |---|---|
 | **Home** — clock, weather, now playing, CPU / GPU / RAM / network tiles | **Dashboard** — gauges, clock, media and a few shortcut keys |
 |  |  |
-| **AI quotas** — Claude, Codex and Grok limits, reset times, "at this pace: full in 1 d 5 h" | **Sessions** — Claude Code / Codex / Grok / Cursor / OpenCode / Antigravity / Pi sessions and GitHub |
+| **AI quotas** — Claude, Codex and Grok limits, reset times, "at this pace: full in 1 d 5 h" | **Sessions** — Claude Code / Codex / Grok / Cursor / OpenCode / Antigravity / Pi / Gentle Shell sessions and GitHub |
 |  |  |
 | **System** — CPU, GPU, memory, disks, network and ping charts | **Processes** — heaviest apps; tap one to end an instance or all of them |
 |  |  |
@@ -96,10 +96,10 @@ kept on the phone and survives a reload of the panel.
 
 | Category | Widgets |
 |---|---|
-| **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · Pomodoro · **Focus history** · Quick timer · Stopwatch |
+| **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch |
 | **Weather & sky** | Weather · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
-| **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows: a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
-| **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi) · GitHub · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
+| **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
+| **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell) · GitHub · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
 | **Personal** | **Agenda** (Google / Outlook / iCloud calendars) · Note (edit it from the phone) · Checklist (resets daily) · Counter · Breathe · Quote · Title · Phone battery · **Computers** (switch between paired computers) · **Photo frame** (a slideshow from a photo folder on the PC or an Immich album) |
 | **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
 
@@ -357,8 +357,18 @@ Double-click the tray icon on Windows (or open <http://127.0.0.1:8765>):
   the corner to resize) and set their options. The widget palette is grouped by category and searchable.
   **Landscape** and **Upright** switch the canvas between the two ways the phone can be held. Upright, a page is
   packed automatically from its landscape layout, as the panel does it; move or resize a widget there and the page
-  gets an upright layout of its own (6 × 12), which a phone or tablet held upright uses as it is. Widgets left off
-  it are listed under the canvas, and **Back to automatic** drops it.
+  gets an upright layout of its own (6 × 12), which a phone or tablet held upright uses as it is. In a custom
+  layout, adding or duplicating a widget gives it an upright position when there is room. The widget is also
+  added to landscape, including when editing upright. **Leave off landscape** and **Leave off upright** hide a
+  widget on that screen. Use the list below the canvas to put it back. **Remove**
+  deletes the widget from both layouts. A widget placed on both shares its options, appearance,
+  and shortcut references. **Back to automatic** replaces a custom upright arrangement.
+  **Clear** and **Replace with template** apply to both layouts.
+  Leaving the last widget off the custom upright layout returns the page to automatic packing. When creating a custom layout,
+  widgets that do not fit are listed below the canvas and remain available to place by hand.
+  **General → Display → Orientation** controls whether the phone stays in landscape or portrait, or switches layouts as
+  its display rotates. Each phone follows its own screen, keeping the current page when it rotates.
+  Older BearDeck apps ignore the new visibility setting and can show an orientation-only widget on both screens.
   **Live preview** swaps the canvas for the real panel with your unsaved changes and live data.
 - **Rules**: automations, see [Rules](#rules).
 - **Shortcuts**: add, edit, reorder and test keys (label, emoji, colour). A key runs a program, presses a key
@@ -513,6 +523,24 @@ If the phone does not answer, WorkBuddy keeps its own approval flow.
 **Show WorkBuddy sessions** is a separate switch. It reads the live process status files under `~/.workbuddy/sessions`
 and displays the workspace name and activity. No chat titles or conversation text are read from those files.
 
+Pi and Gentle Shell ask through a Pi extension, not another session source: they share one session format and one
+reader, so a machine with both shows one entry each, and the approval options sit in the same permission-prompt card
+under **Pi**. Press *Install hook* and BearDeck writes `beardeck-approvals.ts` into the extensions folder of each
+agent folder that exists — `~/.pi/agent/extensions` (or `PI_CODING_AGENT_DIR/extensions`) and
+`~/.gentle-shell/agent/extensions` — and *Remove hook* deletes it. A folder that is not there is never created. When
+`PI_CODING_AGENT_DIR` points at Gentle Shell's own folder there is one folder only: it is listed once, as Gentle
+Shell's, and its prompts settle by Gentle Shell's switch. With neither folder on this computer, *Install hook* reports
+an error naming both folders instead of claiming success; *Remove hook* needs no folder and simply has nothing to
+delete. Every `bash` call reaches the phone, a read-only command such as `pwd` included, and so does every file `write`
+and every `edit`; reading and the rest run without asking. The card shows the tool and the command or file, with
+**Allow** and **Deny**. Deny blocks the call and tells Pi why. Everything else — Allow, no
+phone, no answer before the card's time runs out, or BearDeck not running — leaves the call alone, so an unreachable
+phone can never wedge the agent. Turn on **Ask on the phone for Pi** and **Ask on the phone for Gentle Shell** separately:
+each switch only decides whether that agent's prompts are offered to the phone. Restart the agent, or run `/reload` in
+Pi, after installing. The card waits for Claude's answer time as it is now, but never longer than it was when the
+extension was installed: to wait longer, save the new time, press *Remove hook* and then *Install hook*, and restart
+the agent or run `/reload` again.
+
 Cursor has no permission-prompt hook; its `beforeShellExecution` and `beforeMCPExecution` hooks run before **every**
 shell command and MCP tool call of the agent, also the ones Cursor would run by itself. So Cursor prompts are off until
 you turn on **Ask on the phone for Cursor** and press *Install hook* next to Cursor in **Settings › General › AI coding
@@ -565,6 +593,13 @@ turn that writes nothing for half an hour settles as idle with no outcome, so a 
 "working" for hours nor claims a finish. The context window comes from Pi's cached model store, the file next to the
 sessions folder, so a built-in model that Pi has not cached shows the context size alone. Session titles reach the
 phone only when **Show Pi session titles on the phone** is also on; with it off no title is read at all.
+Gentle Shell sessions (opt-in: **Settings › General › Gentle Shell sessions**, off by default) are read the same way and
+shown as their own entry with their own glyph, because Gentle Shell is Pi with its own agent folder: recent
+`*.jsonl` sessions come from `~/.gentle-shell/agent/sessions`, with the same metadata and the same rules (prompts,
+replies and tool arguments are never retained or sent, titles only while **Show Gentle Shell session titles on the
+phone** is on, and a turn silent for half an hour settles as idle). Both switches are independent, so a computer that
+runs both agents lists both. When `$PI_CODING_AGENT_DIR` points at Gentle Shell's own folder, that folder is read once
+and only as Gentle Shell, never twice.
 
 The llama-swap stats widget (opt-in: **Settings › General › llama-swap stats**, off by default) shows the local
 [llama-swap](https://github.com/mostlygeek/llama-swap) router: which models are currently loaded, the requests in
@@ -579,8 +614,16 @@ each in-flight request's path and response size in memory only, to build its lis
 
 OpenCode's agent questions work the same way: when the agent asks "route A, B or C, or type your own", the phone
 shows the choices as buttons (and a text field when a custom answer is allowed) and sends the pick back. Questions
-without tappable answers, and Claude Code's own questions, are shown for information only — they are answered at
-the PC.
+without tappable answers are shown for information only — they are answered at the PC.
+
+Claude Code's own questions (its `AskUserQuestion` tool) work the same way with **Answer Claude Code's questions on
+the phone** (Settings › General, next to the Claude Code options; off by default): a question with one set of choices
+shows them as buttons, and the pick goes back through the `PermissionRequest` hook as Claude Code's answer. Several
+questions at once, a multiple-choice question, or anything the agent doesn't recognise stays a text card answered at
+the PC, as does a question nobody answers in time. **Also type your own answer** (off by default, offered only with
+the first switch on) adds a text field; like a reply from the phone, a typed answer is text Claude Code acts on under
+the session's permission mode. Answering in the terminal first takes the card off the phone. Neither the question nor
+the answer is logged or kept.
 
 ## Webhooks
 
@@ -718,7 +761,9 @@ disconnected and come back, or the receiver has been plugged in again.
   **Settings › General › Pi sessions**) come from recent `*.jsonl` files under `~/.pi/agent/sessions` (or
   `$PI_CODING_AGENT_DIR/sessions`); only the
   working directory, session id, model, thinking level, token counters, stop reasons, tool names and times are kept,
-  never prompts, replies or tool arguments.
+  never prompts, replies or tool arguments. Gentle Shell sessions (opt-in in **Settings › General › Gentle Shell
+  sessions**) come from the same kind of files under `~/.gentle-shell/agent/sessions`, read by the same reader and
+  listed separately.
 - **Claude Code and Cursor inside WSL** (Windows, opt-in): **Also watch Claude Code in WSL** (Settings › General, next to the Claude Code options)
   and **Also watch Cursor in WSL** (Settings › General › Cursor sessions) read the same files in the running distros'
   default users' homes, through `\\wsl.localhost\<distro>`, like OpenCode in WSL: only distros that are already

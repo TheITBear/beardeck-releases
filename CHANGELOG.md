@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.11.0
+- **Feeds**: the agent can fetch JSON from addresses you choose (an n8n webhook, Node-RED, Home Assistant, any HTTPS endpoint) and show every property as a pushed value. Outgoing HTTPS only, so it works from any network; secret in a header, redirects refused, size and rate limits, stale values removed. Set up in `beardeck-feeds.json`; status at `http://127.0.0.1:8765/api/beardeck/feeds`. See *Connect your apps › n8n*.
+
 ## 0.10.2
 - Licenses and credits: the MIT license and every third-party license now ship in the Windows installer and in the Android app too, and the agent's settings page has a **Licenses** page with the credits.
 

@@ -67,7 +67,7 @@ cloud. It runs on any phone from Android 5.0, **including Huawei and other phone
 | 🤖 **AI agents in sight** | Claude Code and other coding agents: usage limits, live sessions, approve or deny their permission prompts from the phone |
 | 📅 **Your day** | Google, Outlook and iCloud calendars, world clocks, timers, notes, checklists |
 | 🏠 **Home & homelab** | Home Assistant, MQTT, Docker, ping monitors, cameras, Wake-on-LAN |
-| 🔌 **Anything else** | Webhooks: scripts, CI jobs, n8n and Home Assistant automations push values to any widget |
+| 🔌 **Anything else** | Feeds and webhooks: BearDeck fetches JSON from n8n or any HTTPS endpoint, and scripts, CI jobs and automations can push values to any widget |
 | 🔐 **Private by design** | No account, no telemetry; secrets stay on the computer; updates are verified against a signed checksum file |
 | 📱 **Gives old phones a job** | Android 5.0+, no Google services needed, works over USB or Wi-Fi/Tailscale |
 
@@ -83,7 +83,7 @@ More: [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT](guide/refere
 
 ## Downloads
 
-Latest: **v0.10.2** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Latest: **v0.11.0** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | For |
 |---|---|

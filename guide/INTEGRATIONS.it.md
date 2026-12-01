@@ -99,21 +99,74 @@ nella [guida utente](reference/GUIDE.md#webhooks).
 
 ## n8n
 
-[n8n](https://n8n.io) collega BearDeck alla posta (Gmail, IMAP come iCloud o una casella PEC), a Notion e a centinaia di
-altri servizi senza codice aggiuntivo in BearDeck: n8n legge le tue app, BearDeck mostra il risultato.
+[n8n](https://n8n.io) collega BearDeck alla posta (Gmail, o IMAP come iCloud o una casella PEC), a Notion e a centinaia
+di altri servizi: n8n legge le tue app, BearDeck mostra il risultato. Ci sono due modi; **Feed** è quello da cui partire.
 
-**Oggi: n8n invia a BearDeck.** Funziona quando n8n raggiunge il computer (stessa rete, o entrambi su Tailscale):
+### Feed: BearDeck legge da n8n (consigliato)
+
+Ogni minuto l'agent chiede a un webhook di n8n un oggetto JSON e mostra ognuna delle sue proprietà come valore inviato.
+Solo **HTTPS in uscita** dal computer: n8n non deve mai raggiungerlo, quindi funziona a casa, in ufficio e in viaggio,
+senza porta Wi-Fi e senza regole firewall.
+
+**1. In n8n** crea un workflow che risponde con un solo oggetto JSON, per esempio:
+
+```json
+{
+  "mail":   { "title": "Posta", "value": 3, "items": [ {"label": "Fattura marzo", "value": "PEC"}, {"label": "Pranzo team", "value": "Gmail"} ] },
+  "notion": { "title": "Oggi", "value": 4, "sub": "task in scadenza" }
+}
+```
+
+- Nodo **Webhook**: metodo `GET`, path `beardeck-feed`, *Authentication* › **Header Auth** con una credenziale nuova:
+  nome `X-BearDeck-Key`, valore un segreto casuale lungo (per esempio `openssl rand -hex 32`). *Respond* › *Using
+  'Respond to Webhook' node*.
+- I tuoi nodi: Gmail *Get many* (query `is:unread in:inbox`), Notion *Get many database pages*, una Data table riempita da
+  un workflow *Email Trigger (IMAP)* per iCloud o la PEC… poi un nodo **Code** che costruisce l'oggetto qui sopra.
+- Nodo **Respond to Webhook**: *Respond with* JSON, l'oggetto.
+- Attiva il workflow e copia il suo **production URL**.
+
+**2. Sul computer** crea `beardeck-feeds.json` accanto alle impostazioni dell'agent:
+`%APPDATA%\BearDeck\beardeck-feeds.json` (Windows) o `~/.config/BearDeck/beardeck-feeds.json` (Linux).
+
+```json
+{
+  "feeds": [
+    {
+      "name": "n8n",
+      "url": "https://n8n.esempio.it/webhook/beardeck-feed",
+      "header": "X-BearDeck-Key",
+      "key": "lo stesso segreto messo in n8n",
+      "intervalSeconds": 60,
+      "prefix": "n8n."
+    }
+  ]
+}
+```
+
+L'agent si accorge da solo delle modifiche al file (non serve riavviarlo). Puoi avere più feed, ognuno con il suo `prefix`.
+
+**3. Sul telefono** aggiungi un widget **Pushed value** per ogni chiave, con il prefisso: `n8n.mail` (stile *List*),
+`n8n.notion`… Valgono tutti i campi della [tabella dei webhook](#webhook) (`value`, `title`, `sub`, `items`, `level`,
+`progress`…).
+
+**Verifica:** <http://127.0.0.1:8765/api/beardeck/feeds> mostra ogni feed con l'ora dell'ultima risposta buona, l'ultimo
+errore e quanti valori ha consegnato (mai il segreto).
+
+| Regola | Perché |
+|---|---|
+| Solo `https` (`http` semplice solo per `127.0.0.1`) | Segreto e dati viaggiano cifrati |
+| I redirect vengono rifiutati | L'header con il segreto non segue mai la richiesta verso un altro host |
+| Risposte fino a 512 KB, al massimo ogni 30 s | Un workflow rotto non può inondare l'agent o il telefono |
+| I valori scadono dopo 3 intervalli (min 2 minuti) e spariscono quando il feed smette di restituirli | Il pannello non mostra mai posta vecchia |
+| Il segreto resta nel file sul computer | Proteggi il file come una password; non compare mai nello stato né nel log |
+
+Lo stesso vale per qualsiasi cosa restituisca JSON in HTTPS: Node-RED, un endpoint REST di Home Assistant, un tuo script.
+
+### Push: n8n invia a BearDeck
+
+Quando n8n raggiunge il computer (stessa rete, o entrambi su Tailscale), può anche inviare i valori direttamente:
 
 1. In BearDeck attiva il Wi-Fi e copia la **webhook key** (vedi [Webhook](#webhook)).
 2. In n8n crea una credenziale **Header Auth**: nome `Authorization`, valore `Bearer <webhook key>`.
-3. Alla fine del workflow aggiungi un nodo **HTTP Request**: `POST https://<computer>:8766/api/push/<chiave>`, la
-   credenziale Header Auth, corpo JSON con i campi della tabella sopra (per una lista, `items`). Siccome il certificato
-   dell'agent è self-signed, attiva *Ignore SSL issues* solo per questo nodo e solo su una rete di cui ti fidi.
-4. Sul telefono aggiungi un widget **Pushed value** con la stessa chiave, stile *List*.
-
-Esempio: un nodo *Email Trigger (IMAP)* o *Gmail Trigger* → un nodo *Code* che tiene gli ultimi dieci oggetti →
-HTTP Request verso `/api/push/inbox`.
-
-**In arrivo:** BearDeck potrà **leggere da solo** un feed da n8n (solo HTTPS in uscita, quindi funziona da qualsiasi
-rete senza aprire il computer), insieme a template n8n pronti da importare per posta, Notion e calendari.
-Lo trovi annunciato nelle [novità](../CHANGELOG.md).
+3. Aggiungi un nodo **HTTP Request**: `POST https://<computer>:8766/api/push/<chiave>` con quella credenziale e un corpo
+   JSON. Il certificato dell'agent è self-signed: attiva *Ignore SSL issues* solo per questo nodo e solo su una rete fidata.

@@ -68,7 +68,7 @@ Huawei e altri telefoni senza servizi Google**.
 | 🤖 **Gli agent AI sott'occhio** | Claude Code e altri agent di sviluppo: limiti di utilizzo, sessioni attive, approvi o neghi i loro permessi dal telefono |
 | 📅 **La tua giornata** | Calendari Google, Outlook e iCloud, fusi orari, timer, note, checklist |
 | 🏠 **Casa e homelab** | Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN |
-| 🔌 **Tutto il resto** | Webhook: script, job CI, automazioni n8n e Home Assistant inviano valori a qualsiasi widget |
+| 🔌 **Tutto il resto** | Feed e webhook: BearDeck legge JSON da n8n o da qualsiasi endpoint HTTPS, e script, job CI e automazioni inviano valori a qualsiasi widget |
 | 🔐 **Privato per scelta** | Nessun account, nessuna telemetria; i segreti restano sul computer; gli aggiornamenti sono verificati con checksum firmati |
 | 📱 **Un lavoro per i vecchi telefoni** | Android 5.0+, senza servizi Google, via USB o Wi-Fi/Tailscale |
 
@@ -84,7 +84,7 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-Ultima versione: **v0.10.2** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Ultima versione: **v0.11.0** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | Per |
 |---|---|

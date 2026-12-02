@@ -2,7 +2,8 @@
 
 [← BearDeck](../README.md) · [🇮🇹 Italiano](INSTALL.it.md)
 
-You need a computer with **Windows 10/11 x64** or **Linux x64** (glibc), and an **Android phone (5.0 or later)**.
+You need a computer with **Windows 10/11 x64** or **Linux x64** (glibc), and an **Android phone or tablet (5.0 or later)**.
+Everything this guide says about the phone applies to a tablet too.
 Google services are not needed. Plan on 5 minutes.
 
 1. [Install the agent on the computer](#1-install-the-agent-on-the-computer)

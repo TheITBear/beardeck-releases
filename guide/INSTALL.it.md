@@ -2,7 +2,8 @@
 
 [← BearDeck](../README.it.md) · [🇬🇧 English](INSTALL.md)
 
-Serve un computer con **Windows 10/11 x64** o **Linux x64** (glibc) e un **telefono Android 5.0 o successivo**.
+Serve un computer con **Windows 10/11 x64** o **Linux x64** (glibc) e un **telefono o tablet Android 5.0 o successivo**.
+Tutto quello che questa guida dice del telefono vale anche per il tablet.
 I servizi Google non servono. Tempo: circa 5 minuti.
 
 > I nomi dei menu sono riportati come appaiono con l'interfaccia in inglese; se BearDeck è in italiano sono tradotti.

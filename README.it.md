@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.webp" alt="BearDeck: il tuo vecchio telefono Android diventa un pannello da scrivania per PC, homelab e agent AI" width="100%">
+  <img src="assets/banner.webp" alt="BearDeck: il tuo vecchio telefono o tablet Android diventa un pannello da scrivania per PC, homelab e agent AI" width="100%">
 </p>
 
 <p align="center">
@@ -22,11 +22,11 @@
 
 ---
 
-**BearDeck** trasforma il telefono Android dimenticato nel cassetto in un pannello touch accanto alla tastiera:
+**BearDeck** trasforma il telefono o il tablet Android dimenticato nel cassetto in un pannello touch accanto alla tastiera:
 statistiche del sistema in diretta, scorciatoie con un tocco, musica e volume, il calendario, le sessioni di Claude
 Code, Home Assistant e qualsiasi dato inviato dai tuoi script o da n8n. Parla **solo con il tuo computer**, via USB o
-sulla tua rete, cifrato, senza account e senza cloud. Funziona su qualsiasi telefono da Android 5.0 in su, **anche
-Huawei e altri telefoni senza servizi Google**.
+sulla tua rete, cifrato, senza account e senza cloud. Funziona su qualsiasi telefono o tablet da Android 5.0 in su, **anche
+Huawei e altri dispositivi senza servizi Google**; sul tablet le pagine hanno più spazio per i widget.
 
 ## Come si presenta
 
@@ -57,7 +57,7 @@ Huawei e altri telefoni senza servizi Google**.
   </tr>
 </table>
 
-<p align="center"><i>Ogni pagina la costruisci tu: 140 widget, 30 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
+<p align="center"><i>Ogni pagina la costruisci tu: 140 widget, 32 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
 
 ## Perché BearDeck
 
@@ -70,11 +70,11 @@ Huawei e altri telefoni senza servizi Google**.
 | 🏠 **Casa e homelab** | Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN |
 | 🔌 **Tutto il resto** | Feed e webhook: BearDeck legge JSON da n8n o da qualsiasi endpoint HTTPS, e script, job CI e automazioni inviano valori a qualsiasi widget |
 | 🔐 **Privato per scelta** | Nessun account, nessuna telemetria; i segreti restano sul computer; gli aggiornamenti sono verificati con checksum firmati |
-| 📱 **Un lavoro per i vecchi telefoni** | Android 5.0+, senza servizi Google, via USB o Wi-Fi/Tailscale |
+| 📱 **Un lavoro per i vecchi telefoni e tablet** | Android 5.0+, senza servizi Google, via USB o Wi-Fi/Tailscale |
 
 ## Per iniziare
 
-1. **[Installa](guide/INSTALL.it.md)**: l'agent su Windows o Linux, l'app sul telefono, abbinali. Circa 5 minuti.
+1. **[Installa](guide/INSTALL.it.md)**: l'agent su Windows o Linux, l'app sul telefono o sul tablet, abbinali. Circa 5 minuti.
 2. **[Collega le tue app](guide/INTEGRATIONS.it.md)**: calendari, Claude Code, Home Assistant, webhook, n8n.
 3. **[Guida utente](guide/reference/GUIDE.md)** (in inglese): tutti i widget, le pagine, l'editor, le regole.
 

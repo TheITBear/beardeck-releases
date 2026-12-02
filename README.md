@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.webp" alt="BearDeck: your old Android phone, reborn as a desk panel for your PC, homelab and AI agents" width="100%">
+  <img src="assets/banner.webp" alt="BearDeck: your old Android phone or tablet, reborn as a desk panel for your PC, homelab and AI agents" width="100%">
 </p>
 
 <p align="center">
@@ -22,10 +22,11 @@
 
 ---
 
-**BearDeck** turns the Android phone in your drawer into a touch panel next to your keyboard: live system stats,
+**BearDeck** turns the Android phone or tablet in your drawer into a touch panel next to your keyboard: live system stats,
 one-tap shortcuts, media and volume, your calendar, your Claude Code sessions, Home Assistant and anything your scripts
 or n8n push to it. It talks **only to your own computer** over USB or your network, encrypted, with no account and no
-cloud. It runs on any phone from Android 5.0, **including Huawei and other phones without Google services**.
+cloud. It runs on any phone or tablet from Android 5.0, **including Huawei and other devices without Google services**; on a
+tablet the pages get more room for widgets.
 
 ## A look at it
 
@@ -56,7 +57,7 @@ cloud. It runs on any phone from Android 5.0, **including Huawei and other phone
   </tr>
 </table>
 
-<p align="center"><i>Every page is yours to build: 140 widgets, 30 page templates, a drag-and-drop editor with live preview.</i></p>
+<p align="center"><i>Every page is yours to build: 140 widgets, 32 page templates, a drag-and-drop editor with live preview.</i></p>
 
 ## Why BearDeck
 
@@ -69,11 +70,11 @@ cloud. It runs on any phone from Android 5.0, **including Huawei and other phone
 | 🏠 **Home & homelab** | Home Assistant, MQTT, Docker, ping monitors, cameras, Wake-on-LAN |
 | 🔌 **Anything else** | Feeds and webhooks: BearDeck fetches JSON from n8n or any HTTPS endpoint, and scripts, CI jobs and automations can push values to any widget |
 | 🔐 **Private by design** | No account, no telemetry; secrets stay on the computer; updates are verified against a signed checksum file |
-| 📱 **Gives old phones a job** | Android 5.0+, no Google services needed, works over USB or Wi-Fi/Tailscale |
+| 📱 **Gives old phones and tablets a job** | Android 5.0+, no Google services needed, works over USB or Wi-Fi/Tailscale |
 
 ## Get started
 
-1. **[Install](guide/INSTALL.md)**: the agent on Windows or Linux, the app on the phone, pair them. About 5 minutes.
+1. **[Install](guide/INSTALL.md)**: the agent on Windows or Linux, the app on the phone or tablet, pair them. About 5 minutes.
 2. **[Connect your apps](guide/INTEGRATIONS.md)**: calendars, Claude Code, Home Assistant, webhooks, n8n.
 3. **[User guide](guide/reference/GUIDE.md)**: every widget, pages, the layout editor, rules.
 

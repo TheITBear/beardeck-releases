@@ -1,5 +1,14 @@
 # BearDeck changelog
 
+## 0.13.0
+- **Profiles**: save the shown pages, theme, brightness and notifications as a profile (Home, Work, Gaming…) in *Pages › Profiles*, and switch from there or with the new **Profiles** widget on the phone. Changes made while a profile is active stay in it.
+- **Screen brightness**: a fixed level in *Display* (0 = the phone's own setting), part of the profile.
+- Fix: the general Shortcuts page now really leaves out the built-in Teams/Meet buttons (the phone was not told which ones they are).
+
+## 0.12.4
+- The settings page also answers at **http://beardeck.localhost:8765**, and the tray icon opens it there. Browsers send every `.localhost` name to the computer itself, so nothing needs configuring and the protection against other websites stays as it was.
+- The built-in Teams/Meet buttons no longer fill the general **Shortcuts** page: they appear only on pages that pick them, such as the **Teams & Meet** template.
+
 ## 0.12.3
 - **Teams & Meet** page: a row per app with short labels. New buttons: raise hand and leave for both, captions for Meet. Configurations that already had the buttons get the new ones and the shorter labels (labels you changed are kept).
 - **Meeting timer** starts by itself when the microphone or camera is in use and stops a minute after the meeting ends (option *Start and stop with the meeting*, on by default).

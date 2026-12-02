@@ -3,7 +3,7 @@
 [← BearDeck](../README.md) · [🇮🇹 Italiano](INTEGRATIONS.it.md)
 
 Everything is configured on the computer, in the settings page (double-click the tray icon, or
-<http://127.0.0.1:8765>). Secrets such as calendar links, tokens and keys stay on the computer: the phone only receives
+<http://beardeck.localhost:8765>). Secrets such as calendar links, tokens and keys stay on the computer: the phone only receives
 what the widgets display.
 
 - [Calendars](#calendars) (Google, Outlook, iCloud, Notion Calendar)
@@ -147,7 +147,7 @@ The agent notices changes to the file by itself (no restart). Several feeds are 
 **3. On the phone** add a **Pushed value** widget per key, with the prefix: `n8n.mail` (style *List*), `n8n.notion`…
 Every field of the [webhook table](#webhooks) works (`value`, `title`, `sub`, `items`, `level`, `progress`…).
 
-**Check it:** <http://127.0.0.1:8765/api/beardeck/feeds> shows each feed with the time of the last good answer, the last
+**Check it:** <http://beardeck.localhost:8765/api/beardeck/feeds> shows each feed with the time of the last good answer, the last
 error and how many values it delivered (never the secret).
 
 | Rule | Why |

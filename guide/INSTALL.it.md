@@ -30,7 +30,7 @@ I servizi Google non servono. Tempo: circa 5 minuti.
    avvisa. Clicca **Ulteriori informazioni › Esegui comunque**. L'integrità è garantita dai
    [checksum firmati](SECURITY.it.md).
 5. Alla fine BearDeck si avvia, compare l'icona dell'orso nella tray e si apre la pagina delle impostazioni su
-   <http://127.0.0.1:8765>.
+   <http://beardeck.localhost:8765> (oppure <http://127.0.0.1:8765>; il nome non va configurato: i browser mandano ogni nome `.localhost` a questo computer).
 
 **Alternativa portabile:** estrai `BearDeckAgent-<versione>-win-x64.zip` in una cartella scrivibile e avvia
 `BearDeckAgent.exe`. Gli aggiornamenti automatici funzionano solo con la versione installata.
@@ -112,7 +112,7 @@ e torna all'USB quando lo ricolleghi.
 
 ## 4. Personalizza
 
-- **Modifica il pannello:** sul computer, doppio clic sull'icona nella tray (o <http://127.0.0.1:8765>) › **Pages**:
+- **Modifica il pannello:** sul computer, doppio clic sull'icona nella tray (o <http://beardeck.localhost:8765>) › **Pages**:
   aggiungi pagine dai modelli, trascina i widget su una tela grande come il telefono, ridimensionali dall'angolo e
   impostane le opzioni. **Live preview** mostra il pannello vero con le modifiche prima di salvarle.
 - **Collega le tue app:** [calendari, Claude Code, Home Assistant, webhook, n8n](INTEGRATIONS.it.md).
@@ -145,3 +145,15 @@ Pagina impostazioni › **General › Updates**:
 | L'antivirus mette in quarantena `BearDeckAgent.exe` | Verifica il download [con la firma](SECURITY.it.md#verificare-un-download), poi ripristina il file. Non disattivare Smart App Control. |
 | Un widget mostra "Nessun dato" | Quasi tutti i widget hanno bisogno di una fonte: vedi [INTEGRATIONS.it.md](INTEGRATIONS.it.md) (per esempio Claude Code deve aver fatto login). |
 | Altro | Apri una [issue](https://github.com/TheITBear/beardeck-releases/issues) con il log dell'agent: icona nella tray › **Open log**, oppure `%LOCALAPPDATA%\BearDeck\agent.log` (Windows), `~/.local/share/BearDeck/agent.log` (Linux). |
+
+## Profili (Casa, Lavoro, Gioco…)
+
+Un profilo ricorda quali pagine sono visibili, il tema, la luminosità dello schermo e le notifiche.
+
+1. Prepara il pannello come lo vuoi (pagine attive, tema in **Display**, luminosità, suoni).
+2. Impostazioni › **Pages** › **Profiles**: scrivi nome e icona › **Save current as profile**.
+3. Ripeti per gli altri profili.
+
+Cambi profilo dallo stesso riquadro o dal widget **Profiles** sul telefono. Quello che modifichi mentre un profilo è
+attivo resta in quel profilo. I profili appartengono a ogni computer: il telefono mostra quelli del computer a cui è
+collegato.

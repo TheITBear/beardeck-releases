@@ -27,7 +27,7 @@ Google services are not needed. Plan on 5 minutes.
 4. **"Windows protected your PC"**: the installer is not signed with a commercial certificate yet, so SmartScreen
    warns. Click **More info › Run anyway**. Its integrity is guaranteed by the [signed checksums](SECURITY.md).
 5. At the end BearDeck starts, a bear icon appears in the system tray and the settings page opens at
-   <http://127.0.0.1:8765>.
+   <http://beardeck.localhost:8765> (also <http://127.0.0.1:8765>; the name needs no setup: browsers send every `.localhost` name to this computer).
 
 **Portable alternative:** unzip `BearDeckAgent-<version>-win-x64.zip` into a folder you can write to and run
 `BearDeckAgent.exe`. Automatic updates only work for the installed version.
@@ -110,7 +110,7 @@ it and back to USB when you plug it in.
 
 ## 4. Make it yours
 
-- **Edit the panel:** on the computer, double-click the tray icon (or open <http://127.0.0.1:8765>) › **Pages**: add
+- **Edit the panel:** on the computer, double-click the tray icon (or open <http://beardeck.localhost:8765>) › **Pages**: add
   pages from templates, drag widgets on a phone-sized canvas, resize them by the corner and set their options.
   **Live preview** shows the real panel with your changes before you save.
 - **Connect your apps:** [calendars, Claude Code, Home Assistant, webhooks, n8n](INTEGRATIONS.md).
@@ -142,3 +142,14 @@ Settings page › **General › Updates**:
 | Antivirus quarantines `BearDeckAgent.exe` | Check the download [against the signature](SECURITY.md#verify-a-download), then restore the file. Do not turn off Smart App Control. |
 | A widget says "No data" | Most widgets need a source: see [INTEGRATIONS.md](INTEGRATIONS.md) (for example Claude Code must be signed in). |
 | Anything else | Open an [issue](https://github.com/TheITBear/beardeck-releases/issues) with the agent log: tray icon › **Open log**, or `%LOCALAPPDATA%\BearDeck\agent.log` (Windows), `~/.local/share/BearDeck/agent.log` (Linux). |
+
+## Profiles (Home, Work, Gaming…)
+
+A profile remembers which pages are shown, the theme, the screen brightness and the notifications.
+
+1. Set the panel up the way you want it (pages switched on, theme in **Display**, brightness, sounds).
+2. Settings › **Pages** › **Profiles**: type a name and an icon › **Save current as profile**.
+3. Repeat for the other profiles.
+
+Switch from the same box or from the **Profiles** widget on the phone. What you change while a profile is active stays in
+that profile. Profiles belong to each computer: the phone shows the profiles of the computer it is connected to.

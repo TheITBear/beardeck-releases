@@ -1129,7 +1129,8 @@ W.shortcuts = {
   create(box, { o }) {
     const all = cfg.shortcuts || [];
     const ids = Array.isArray(o.ids) && o.ids.length ? o.ids : null;
-    const list = ids ? ids.map((id) => all.find((s) => s.id === id)).filter(Boolean) : all;
+    // BEARDECK: the built-in Teams/Meet buttons (kit) appear only where a page picks them
+    const list = ids ? ids.map((id) => all.find((s) => s.id === id)).filter(Boolean) : all.filter((s) => !s.kit);
     if (!list.length) {
       box.append(h('div', 'empty', all.length ? t('w.shortcutsMissing') : t('w.shortcutsWait')));
       return {};
@@ -1149,6 +1150,32 @@ W.button = {
     const s = (cfg.shortcuts || []).find((x) => x.id === o.id) || (cfg.shortcuts || [])[0];
     box.append(s ? keyButton(s, { cover: o.cover === true, label: o.showLabel !== false }) : h('div', 'empty', t('w.pickShortcut')));
     return { update: () => applyToggles(box) };
+  },
+};
+
+// BEARDECK: panel profiles (Home, Work, Gaming…): tap one to switch pages, theme, brightness and notifications.
+// They are made and deleted in the computer's settings (Pages › Profiles).
+W.profiles = {
+  needs: ['state'],
+  create(box) {
+    box.classList.add('control-deck');
+    const grid = h('div', 'deck-grid'); box.append(grid); let sig = '';
+    const render = () => {
+      const pr = cfg.beardeckProfiles || {}, list = pr.list || [];
+      const key = JSON.stringify(pr); if (key === sig) return; sig = key;
+      if (!list.length) { grid.replaceChildren(h('div', 'empty', tp('Create profiles in the computer\u2019s settings: Pages › Profiles'))); return; }
+      grid.style.gridTemplateColumns = `repeat(${Math.min(4, list.length)}, 1fr)`;
+      grid.replaceChildren(...list.map((p) => {
+        const b = h('button', 'key toggle' + (p.id === pr.active ? ' on' : ''), h('span', 'k-icon', rich(p.icon || '◻')), h('span', 'k-label', p.name));
+        b.style.setProperty('--k', 'var(--accent, #2dd4bf)');
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(p.id === pr.active));
+        b.onclick = () => { haptic(); if (p.id !== pr.active) api('/api/beardeck/profile/switch/' + encodeURIComponent(p.id), 'POST', 8000).catch(() => toast(tp('Could not switch profile'))); };
+        return b;
+      }));
+    };
+    render();
+    return { update: render };
   },
 };
 

@@ -3094,6 +3094,7 @@ export function applyBrightness(force = false) {
   let v = -1; // the phone's own setting
   if (nightOn) v = cfg.night?.brightness ?? 0.02;
   else if (cfg.display?.autoBrightness && lux != null) v = luxToBrightness(lux);
+  else if (cfg.display?.brightness > 0) v = Math.min(1, cfg.display.brightness / 100); // BEARDECK: fixed brightness (profiles)
   if (!force && lastBrightness != null && v >= 0 && lastBrightness >= 0 && Math.abs(v - lastBrightness) < 0.04) return;
   lastBrightness = v;
   try { bridge.setBrightness(v); } catch (_) {}

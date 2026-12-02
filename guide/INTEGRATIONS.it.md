@@ -3,7 +3,7 @@
 [← BearDeck](../README.it.md) · [🇬🇧 English](INTEGRATIONS.md)
 
 Tutto si configura sul computer, nella pagina delle impostazioni (doppio clic sull'icona nella tray, oppure
-<http://127.0.0.1:8765>). I segreti (link dei calendari, token, chiavi) restano sul computer: al telefono arriva solo
+<http://beardeck.localhost:8765>). I segreti (link dei calendari, token, chiavi) restano sul computer: al telefono arriva solo
 quello che i widget mostrano.
 
 - [Calendari](#calendari) (Google, Outlook, iCloud, Notion Calendar)
@@ -150,7 +150,7 @@ L'agent si accorge da solo delle modifiche al file (non serve riavviarlo). Puoi 
 `n8n.notion`… Valgono tutti i campi della [tabella dei webhook](#webhook) (`value`, `title`, `sub`, `items`, `level`,
 `progress`…).
 
-**Verifica:** <http://127.0.0.1:8765/api/beardeck/feeds> mostra ogni feed con l'ora dell'ultima risposta buona, l'ultimo
+**Verifica:** <http://beardeck.localhost:8765/api/beardeck/feeds> mostra ogni feed con l'ora dell'ultima risposta buona, l'ultimo
 errore e quanti valori ha consegnato (mai il segreto).
 
 | Regola | Perché |

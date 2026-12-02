@@ -1,0 +1,119 @@
+{
+  "pages": [
+    {
+      "title": "Meetings",
+      "icon": "📞",
+      "widgets": [
+        {
+          "type": "meeting-status",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 2,
+          "options": {
+            "title": "Mic · Camera"
+          }
+        },
+        {
+          "type": "meeting-timer",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 2,
+          "options": {
+            "title": "Meeting",
+            "minutes": 30,
+            "timerId": "default"
+          }
+        },
+        {
+          "type": "shortcuts",
+          "x": 0,
+          "y": 2,
+          "w": 12,
+          "h": 2,
+          "options": {
+            "columns": 5,
+            "ids": [
+              "teams-mic",
+              "teams-cam",
+              "teams-share",
+              "meet-mic",
+              "meet-cam"
+            ]
+          }
+        },
+        {
+          "type": "microphone",
+          "x": 0,
+          "y": 4,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "title": "Mute (all apps)"
+          }
+        },
+        {
+          "type": "audio-inputs",
+          "x": 4,
+          "y": 4,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "title": "Microphone",
+            "role": "communications",
+            "layout": "vertical"
+          }
+        },
+        {
+          "type": "audio-outputs",
+          "x": 8,
+          "y": 4,
+          "w": 4,
+          "h": 2,
+          "options": {
+            "title": "Speakers",
+            "role": "communications",
+            "layout": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Teams status",
+      "icon": "🟢",
+      "widgets": [
+        {
+          "type": "push",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 2,
+          "options": {
+            "key": "teams",
+            "title": "",
+            "style": "big"
+          }
+        },
+        {
+          "type": "shortcuts",
+          "x": 0,
+          "y": 2,
+          "w": 12,
+          "h": 4,
+          "options": {
+            "columns": 3,
+            "ids": [
+              "teams-available",
+              "teams-busy",
+              "teams-dnd",
+              "teams-brb",
+              "teams-away",
+              "teams-reset"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

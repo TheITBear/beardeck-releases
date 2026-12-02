@@ -1,0 +1,79 @@
+{
+  "feeds": [
+    {
+      "name": "teams",
+      "url": "https://n8n.example.com/webhook/beardeck-teams",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "intervalSeconds": 60,
+      "prefix": "",
+      "enabled": true
+    }
+  ],
+  "actions": [
+    {
+      "name": "teams-available",
+      "url": "https://n8n.example.com/webhook/beardeck-teams-action",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "body": {
+        "action": "teams.status",
+        "availability": "Available",
+        "activity": "Available"
+      }
+    },
+    {
+      "name": "teams-busy",
+      "url": "https://n8n.example.com/webhook/beardeck-teams-action",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "body": {
+        "action": "teams.status",
+        "availability": "Busy",
+        "activity": "Busy"
+      }
+    },
+    {
+      "name": "teams-dnd",
+      "url": "https://n8n.example.com/webhook/beardeck-teams-action",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "body": {
+        "action": "teams.status",
+        "availability": "DoNotDisturb",
+        "activity": "DoNotDisturb"
+      }
+    },
+    {
+      "name": "teams-brb",
+      "url": "https://n8n.example.com/webhook/beardeck-teams-action",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "body": {
+        "action": "teams.status",
+        "availability": "BeRightBack",
+        "activity": "BeRightBack"
+      }
+    },
+    {
+      "name": "teams-away",
+      "url": "https://n8n.example.com/webhook/beardeck-teams-action",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "body": {
+        "action": "teams.status",
+        "availability": "Away",
+        "activity": "Away"
+      }
+    },
+    {
+      "name": "teams-reset",
+      "url": "https://n8n.example.com/webhook/beardeck-teams-action",
+      "header": "X-BearDeck-Key",
+      "key": "the same secret as in n8n",
+      "body": {
+        "action": "teams.reset"
+      }
+    }
+  ]
+}

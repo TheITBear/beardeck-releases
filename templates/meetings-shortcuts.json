@@ -1,0 +1,112 @@
+{
+  "shortcuts": [
+    {
+      "id": "teams-mic",
+      "label": "Teams mic",
+      "icon": "🎙️",
+      "color": "#5b5fc7",
+      "cmd": "builtin:macro",
+      "steps": [
+        "window:| Microsoft Teams",
+        "keys:ctrl+shift+m",
+        "back"
+      ]
+    },
+    {
+      "id": "teams-cam",
+      "label": "Teams camera",
+      "icon": "📷",
+      "color": "#5b5fc7",
+      "cmd": "builtin:macro",
+      "steps": [
+        "window:| Microsoft Teams",
+        "keys:ctrl+shift+o",
+        "back"
+      ]
+    },
+    {
+      "id": "teams-share",
+      "label": "Teams share",
+      "icon": "🖥️",
+      "color": "#5b5fc7",
+      "cmd": "builtin:macro",
+      "steps": [
+        "window:| Microsoft Teams",
+        "keys:ctrl+shift+e",
+        "back"
+      ]
+    },
+    {
+      "id": "meet-mic",
+      "label": "Meet mic",
+      "icon": "🎙️",
+      "color": "#00897b",
+      "cmd": "builtin:macro",
+      "steps": [
+        "window:Meet - ",
+        "keys:ctrl+d",
+        "back"
+      ]
+    },
+    {
+      "id": "meet-cam",
+      "label": "Meet camera",
+      "icon": "📷",
+      "color": "#00897b",
+      "cmd": "builtin:macro",
+      "steps": [
+        "window:Meet - ",
+        "keys:ctrl+e",
+        "back"
+      ]
+    },
+    {
+      "id": "teams-available",
+      "label": "Available",
+      "icon": "🟢",
+      "color": "#22c55e",
+      "cmd": "builtin:webhook",
+      "args": "teams-available"
+    },
+    {
+      "id": "teams-busy",
+      "label": "Busy",
+      "icon": "🔴",
+      "color": "#ef4444",
+      "cmd": "builtin:webhook",
+      "args": "teams-busy"
+    },
+    {
+      "id": "teams-dnd",
+      "label": "Do not disturb",
+      "icon": "⛔",
+      "color": "#b91c1c",
+      "cmd": "builtin:webhook",
+      "args": "teams-dnd"
+    },
+    {
+      "id": "teams-brb",
+      "label": "Be right back",
+      "icon": "🟡",
+      "color": "#eab308",
+      "cmd": "builtin:webhook",
+      "args": "teams-brb"
+    },
+    {
+      "id": "teams-away",
+      "label": "Away",
+      "icon": "🟡",
+      "color": "#ca8a04",
+      "cmd": "builtin:webhook",
+      "args": "teams-away"
+    },
+    {
+      "id": "teams-reset",
+      "label": "Automatic",
+      "icon": "🔄",
+      "color": "#64748b",
+      "cmd": "builtin:webhook",
+      "args": "teams-reset"
+    }
+  ]
+}

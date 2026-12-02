@@ -1,0 +1,173 @@
+{
+  "name": "BearDeck Teams presence",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "beardeck-teams",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Feed (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://graph.microsoft.com/v1.0/me/presence",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "options": {}
+      },
+      "name": "Read presence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (() => {\n  const names = { Available: 'Available', Busy: 'Busy', DoNotDisturb: 'Do not disturb', BeRightBack: 'Be right back', Away: 'Away', Offline: 'Offline', PresenceUnknown: 'Unknown' };\n  const level = { Available: 'ok', Busy: 'error', DoNotDisturb: 'error', BeRightBack: 'warn', Away: 'warn' };\n  const a = $json.availability || 'PresenceUnknown';\n  return { teams: { title: 'Teams', value: names[a] || a, sub: $json.activity || '', level: level[a] || '' } };\n})() }}",
+        "options": {}
+      },
+      "name": "Answer feed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "beardeck-teams-action",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Action (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only the combinations Microsoft Graph accepts; anything else stops here.\nconst allowed = { Available: 'Available', Busy: 'Busy', DoNotDisturb: 'DoNotDisturb', BeRightBack: 'BeRightBack', Away: 'Away', Offline: 'OffWork' };\nconst b = $input.first().json.body || {};\nif (b.action === 'teams.reset') return [{ json: { url: 'clearUserPreferredPresence', body: {} } }];\nif (b.action !== 'teams.status' || !allowed[b.availability]) throw new Error('unknown action or availability');\nreturn [{ json: { url: 'setUserPreferredPresence', body: { availability: b.availability, activity: allowed[b.availability], expirationDuration: 'PT8H' } } }];"
+      },
+      "name": "Check action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.microsoft.com/v1.0/me/presence/{{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "oAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "name": "Set presence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true } }}",
+        "options": {}
+      },
+      "name": "Answer action",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Feed (GET)": {
+      "main": [
+        [
+          {
+            "node": "Read presence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read presence": {
+      "main": [
+        [
+          {
+            "node": "Answer feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Action (POST)": {
+      "main": [
+        [
+          {
+            "node": "Check action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check action": {
+      "main": [
+        [
+          {
+            "node": "Set presence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set presence": {
+      "main": [
+        [
+          {
+            "node": "Answer action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

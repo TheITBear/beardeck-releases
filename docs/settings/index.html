@@ -1154,7 +1154,7 @@ nav a.on::before { color: var(--accent); }
 <script src="../panel/locale-zz-prayer.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
-<script src="../demo.js" data-version="0.11.0"></script>
+<script src="../demo.js" data-version="0.12.0"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
@@ -1364,6 +1364,7 @@ const PRESETS_LINUX = [
   ['builtin:monitor-off', 'Built-in: turn monitors off (X11)'],
   ['builtin:lock', 'Built-in: lock the session'],
   ['builtin:wake', 'Built-in: wake a computer (Wake-on-LAN; args: MAC)'],
+  ['builtin:webhook', 'Built-in: call a webhook (args: action name in beardeck-feeds.json)'], // BEARDECK
 ];
 const PRESETS_MACOS = [
   ['', 'Pick a preset…'],
@@ -1375,6 +1376,7 @@ const PRESETS_MACOS = [
   ['builtin:monitor-off', 'Built-in: sleep the display'],
   ['builtin:lock', 'Built-in: lock (sleeps the display)'],
   ['builtin:wake', 'Built-in: wake a computer (Wake-on-LAN; args: MAC)'],
+  ['builtin:webhook', 'Built-in: call a webhook (args: action name in beardeck-feeds.json)'], // BEARDECK
 ];
 const presets = () => (osName === 'linux' ? PRESETS_LINUX : osName === 'macos' ? PRESETS_MACOS : PRESETS);
 const PRESETS = [
@@ -1390,6 +1392,7 @@ const PRESETS = [
   ['builtin:monitor-off', 'Built-in: turn monitors off'],
   ['builtin:lock', 'Built-in: lock the PC'],
   ['builtin:wake', 'Built-in: wake a computer (Wake-on-LAN; args: MAC)'],
+  ['builtin:webhook', 'Built-in: call a webhook (args: action name in beardeck-feeds.json)'], // BEARDECK
   ['builtin:phone-mic', 'Built-in: phone mic mute / unmute (args: mute or unmute to set it)'],
 ];
 

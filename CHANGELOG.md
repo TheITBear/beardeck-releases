@@ -1,5 +1,10 @@
 # BearDeck changelog
 
+## 0.12.0
+- **Teams and Google Meet**: ready-made *Meetings* and *Teams status* pages with buttons for microphone, camera and screen sharing, microphone and speaker selection, and the mic/camera indicators. See *Connect your apps › Teams and Google Meet*.
+- New macro steps `window:<title>` (bring a window forward by its title; the macro stops before pressing any key when no such window is open) and `back` (return to the previous window), so meeting hotkeys never land in the wrong window or browser tab.
+- New shortcut `builtin:webhook`: POSTs an action defined in `beardeck-feeds.json` (secret in a header, HTTPS only, no redirects) and refreshes the feeds right after. Used for the Teams status through n8n and Microsoft Graph; works with any webhook.
+
 ## 0.11.0
 - **Feeds**: the agent can fetch JSON from addresses you choose (an n8n webhook, Node-RED, Home Assistant, any HTTPS endpoint) and show every property as a pushed value. Outgoing HTTPS only, so it works from any network; secret in a header, redirects refused, size and rate limits, stale values removed. Set up in `beardeck-feeds.json`; status at `http://127.0.0.1:8765/api/beardeck/feeds`. See *Connect your apps › n8n*.
 

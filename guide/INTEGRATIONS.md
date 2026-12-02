@@ -11,6 +11,7 @@ what the widgets display.
 - [Home Assistant](#home-assistant)
 - [Webhooks](#webhooks) (push anything onto the panel)
 - [n8n](#n8n) (mail, Notion and hundreds of other apps)
+- [Teams and Google Meet](#teams-and-google-meet) (microphone, camera, devices, Teams status)
 
 ---
 
@@ -167,3 +168,82 @@ When n8n can reach the computer (same network, or both on Tailscale), it can als
 2. In n8n create a **Header Auth** credential: name `Authorization`, value `Bearer <webhook key>`.
 3. Add an **HTTP Request** node: `POST https://<computer>:8766/api/push/<key>` with that credential and a JSON body.
    The agent's certificate is self-signed: turn on *Ignore SSL issues* only for this node, only on a trusted network.
+
+---
+
+## Teams and Google Meet
+
+Ready-made files in [templates](../templates/): two pages, the buttons behind them, the Teams status feed and an n8n
+workflow.
+
+| You want | How | Works with |
+|---|---|---|
+| Mute / unmute | **Microphone** widget: mutes the microphone in Windows | Every app |
+| Pick microphone and speakers | **Microphone selection** / **Output selection**, role *Communications* | Teams and Meet set to *Default device* |
+| Mic, camera, share on/off | Buttons that press the app's own hotkey in the meeting window | Teams, Google Meet (Windows) |
+| Mic / camera in use | **Meeting status** or **On air** | Every app |
+| Teams status | Buttons → n8n → Microsoft Graph, current status back as a feed | Teams with a work or school account |
+
+Google Meet has no status that other apps can set, so for Meet there is microphone and camera only.
+
+### 1. Pages and buttons
+
+1. Settings page › **Advanced**: in the raw settings, add the entries of
+   [meetings-shortcuts.json](../templates/meetings-shortcuts.json) to the `"shortcuts"` list, then **Apply JSON** and
+   **Save**.
+2. Settings page › **Pages** › **Import** › [meetings-pages.json](../templates/meetings-pages.json) › Save. You get a
+   *Meetings* page and a *Teams status* page.
+
+The meeting buttons are macros like this one:
+
+```json
+{ "id": "meet-mic", "label": "Meet mic", "cmd": "builtin:macro", "steps": ["window:Meet - ", "keys:ctrl+d", "back"] }
+```
+
+- `window:<text>` brings forward the window whose title contains the text. If there is none, the macro **stops before
+  pressing anything**: Ctrl+D in another Chrome tab would add a bookmark. Chrome shows only the active tab's title, so
+  keep the Meet tab in front in its window (or install Meet as an app).
+- `back` returns to the window you were using.
+- Hotkeys: Teams `Ctrl+Shift+M` mic, `Ctrl+Shift+O` camera, `Ctrl+Shift+E` share; Meet `Ctrl+D` mic, `Ctrl+E` camera.
+  If your Teams version names its meeting window differently, change the text after `window:` (it is
+  `| Microsoft Teams` in the template).
+
+On a managed work computer, policies may block one app from sending keys to another.
+
+### 2. Teams status (optional, needs n8n)
+
+Microsoft lets apps set the status only through **Microsoft Graph**, with a sign-in to your organisation. n8n does the
+sign-in and keeps the token; the computer only knows a shared secret.
+
+**a. App registration** (an administrator of the Microsoft 365 tenant, or you if your organisation lets users consent):
+[Entra admin center](https://entra.microsoft.com) › *App registrations* › *New registration*
+
+- Name `BearDeck Teams`, *Accounts in this organizational directory only*.
+- *Redirect URI*: platform **Web**, `https://<your n8n>/rest/oauth2-credential/callback`.
+- *API permissions* › Microsoft Graph › *Delegated*: `Presence.ReadWrite`, `User.Read`, `offline_access` ›
+  **Grant admin consent**.
+- *Certificates & secrets* › *New client secret*: copy the value. Note the *Application (client) ID* and the
+  *Directory (tenant) ID*.
+
+**b. n8n**
+
+1. *Workflows* › *Import from file* › [n8n-teams-presence.json](../templates/n8n-teams-presence.json).
+2. Credential **OAuth2 API** for the two *HTTP Request* nodes: grant type *Authorization Code*, authorization URL
+   `https://login.microsoftonline.com/<tenant id>/oauth2/v2.0/authorize`, access token URL
+   `https://login.microsoftonline.com/<tenant id>/oauth2/v2.0/token`, client ID and secret from step a, scope
+   `offline_access User.Read Presence.ReadWrite`, authentication *Body*. **Connect** and sign in.
+3. Credential **Header Auth** for the two *Webhook* nodes: name `X-BearDeck-Key`, value a long random secret
+   (`openssl rand -hex 32`).
+4. Activate the workflow.
+
+**c. On the computer** merge [beardeck-feeds.teams.json](../templates/beardeck-feeds.teams.json) into
+`beardeck-feeds.json` (see [Feeds](#feeds-beardeck-fetches-from-n8n-recommended)): put your n8n address and the secret
+in the feed and in every action.
+
+The *Teams status* page now shows the current status (pushed value `teams`) and six buttons: Available, Busy, Do not
+disturb, Be right back, Away and **Automatic**, which hands the status back to Teams. A status you set lasts 8 hours.
+Teams must be open on some device, otherwise Microsoft shows you as offline.
+
+A button with `"cmd": "builtin:webhook"` and `"args": "<action name>"` POSTs that action's `body` to its `url`, with the
+secret in the header. It works for any webhook, not only Teams: the actions live in `beardeck-feeds.json`, never in the
+settings the phone can read.

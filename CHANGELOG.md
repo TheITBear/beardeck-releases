@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.13.1
+- From upstream: **Slack** widget (unread mentions and direct messages; the token stays on the computer), **Show humidity** in Weather, an **Align** option in Now Playing, choice of the Windows output for *Listen to PC audio*, Claude Code hooks inside **WSL** (off by default), the phone app installed only for the Android user on the screen, and a grouped settings index.
+
 ## 0.13.0
 - **Profiles**: save the shown pages, theme, brightness and notifications as a profile (Home, Work, Gaming…) in *Pages › Profiles*, and switch from there or with the new **Profiles** widget on the phone. Changes made while a profile is active stay in it.
 - **Screen brightness**: a fixed level in *Display* (0 = the phone's own setting), part of the profile.

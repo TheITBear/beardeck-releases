@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.12.2
+- The **Meeting controls** and **Meeting profiles** widgets now show the Teams and Meet microphone, camera and share buttons right away, with nothing to assign in the Control Deck settings.
+
 ## 0.12.1
 - The Teams and Google Meet buttons now ship with BearDeck: they are added once to every configuration, new or existing, and the settings offer two page templates, **Teams & Meet** and **Teams status** (*Pages › New page*). No file to import or JSON to edit. Deleted buttons stay deleted.
 

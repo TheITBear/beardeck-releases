@@ -615,6 +615,18 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
       <p class="lead" data-i18n="s.shortcuts.lead">The keys shown by Shortcut grid and Big button widgets. Click a key to edit it, drag to reorder. The phone only sends the key's id; commands never leave this computer.</p>
       <div class="deck" id="deck"></div>
       <div class="card editor" id="editor"></div>
+      <!-- BEARDECK: Claude Code tasks (BearDeck/ClaudeTasks.cs) -->
+      <div class="card" id="bdClaude" style="margin-top:14px">
+        <h3 style="margin-top:0">Claude Code tasks</h3>
+        <p class="hint" style="margin:0 0 10px">A prompt run by Claude Code (<code>claude -p</code>) in a folder of this computer. Start and stop it from the
+          <b>Build and test</b> widget on the phone, which also shows the answer. The phone can only start the tasks saved here.</p>
+        <div style="display:grid;gap:8px;max-width:620px">
+          <input id="bdClaudeName" type="text" maxlength="40" placeholder="Name (e.g. Review the PR)">
+          <input id="bdClaudeFolder" type="text" placeholder="Folder (e.g. C:\Users\me\repos\project)">
+          <textarea id="bdClaudePrompt" rows="3" maxlength="4000" placeholder="Prompt for Claude Code"></textarea>
+          <div><button type="button" class="btn" id="bdClaudeAdd">Add task</button></div>
+        </div>
+      </div>
     </section>
 
     <section id="rules">
@@ -916,6 +928,8 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <label class="check"><input type="checkbox" data-bind="display.volumeKeys"> <span data-i18n="s.display.volumeKeys">The phone's volume keys switch pages</span></label>
         <label class="check"><input type="checkbox" data-bind="display.autoBrightness"> <span data-i18n="s.display.autoBrightness">Brightness follows the room (light sensor)</span></label>
         <div class="field" style="max-width:420px"><label>Screen brightness (%, 0 = the phone's own setting)</label><input type="number" min="0" max="100" data-bind="display.brightness" data-type="int"></div><!-- BEARDECK -->
+        <label class="check"><input type="checkbox" data-bind="bearDeckAwayLock.enabled"> <span>Lock this computer when no phone has been connected for</span></label><!-- BEARDECK -->
+        <div class="field" style="max-width:420px"><label>Seconds without a phone before locking (15–3600)</label><input type="number" min="15" max="3600" data-bind="bearDeckAwayLock.seconds" data-type="int"></div><!-- BEARDECK -->
         <label class="check"><input type="checkbox" data-bind="display.nightWhenDark"> <span data-i18n="s.display.nightWhenDark">Show the night screen whenever the room is dark</span></label>
         <label class="check"><input type="checkbox" data-bind="display.nightWhenUnreachable"> <span data-i18n="s.display.nightWhenUnreachable">Show the night screen when the computer is unreachable</span></label>
         <div class="field" style="max-width:420px"><label data-i18n="s.display.unreachableNightDelay">Minutes before the night screen comes on</label><input type="number" min="1" max="30" data-bind="display.unreachableNightDelayMin" data-type="int"></div>
@@ -1217,7 +1231,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-prayer.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
-<script src="../demo.js" data-version="0.13.1"></script>
+<script src="../demo.js" data-version="0.14.0"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
@@ -5484,6 +5498,10 @@ function bdProfilesRender() {
 }
 $('bdProfileAdd').onclick = () => bdProfileCall('/api/settings/beardeck-profiles', 'POST', { name: $('bdProfileName').value, icon: $('bdProfileIcon').value });
 setInterval(bdProfilesRender, 1000); // cfg loads asynchronously and is replaced after a save
+
+// ---------------------------------------------------------------- BEARDECK: Claude Code tasks
+$('bdClaudeAdd').onclick = () => bdProfileCall('/api/settings/beardeck-claude-task', 'POST',
+  { name: $('bdClaudeName').value, folder: $('bdClaudeFolder').value, prompt: $('bdClaudePrompt').value });
 </script>
 </body>
 </html>

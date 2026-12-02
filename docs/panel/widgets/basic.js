@@ -1171,7 +1171,7 @@ W.profiles = {
         b.style.setProperty('--k', 'var(--accent, #2dd4bf)');
         b.type = 'button';
         b.setAttribute('aria-pressed', String(p.id === pr.active));
-        b.onclick = () => { haptic(); if (p.id !== pr.active) api('/api/beardeck/profile/switch/' + encodeURIComponent(p.id), 'POST', 8000).catch(() => toast(tp('Could not switch profile'))); };
+        b.onclick = () => { haptic(); if (p.id !== pr.active) api('/beardeck/profile/switch/' + encodeURIComponent(p.id), 'POST', 8000).catch(() => toast(tp('Could not switch profile'))); };
         return b;
       }));
     };

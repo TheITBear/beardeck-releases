@@ -346,7 +346,12 @@ const groups = {
 };
 function actionsView(box, options, type) {
   const grid = h('div', 'deck-actions'); box.append(grid); let signature = '';
+  // BEARDECK: Build and test shows the output of the task last started (Claude Code tasks among them)
+  const out = type === 'task-runner' ? h('pre', 'deck-output') : null; let shown = null, lastOut = '';
+  if (out) { out.hidden = true; out.style.cssText = 'margin:6px 0 0;max-height:40%;overflow:auto;white-space:pre-wrap;font-size:11px;opacity:.85'; box.append(out); }
+  const refreshOut = async () => { if (!shown) return; try { const text = await api('/controls/task-output/' + encodeURIComponent(shown), 'GET', 4000); if (text !== lastOut) { lastOut = text; out.textContent = text; out.hidden = !text; out.scrollTop = out.scrollHeight; } } catch (_) {} };
   return data => {
+    if (out && shown && (data.actions || []).some(a => a.id === shown && a.state === 'Running')) refreshOut();
     const permitted = groups[type] || [];
     let items = [...(data.actions || []), ...(data.shortcuts || []).map(s => ({ ...s, id: 'shortcut:' + s.id }))]
       .filter(item => permitted.includes(item.kind));
@@ -354,14 +359,14 @@ function actionsView(box, options, type) {
     if(type === 'meeting-profile') items = items.filter(item => !(item.kind === 'meeting' && item.id.startsWith('shortcut:')));
     if(type === 'focus-profile' || type === 'meeting-profile') items.push(...(data.profiles || []));
     if (options.ids?.length) items = items.filter(item => options.ids.includes(item.id));
-    const key = JSON.stringify(items); if (key === signature) return; signature = key;
+    const key = JSON.stringify(items); if (key === signature) return; signature = key; if (out) refreshOut();
     if (!items.length) { empty(grid, 'Assign controls in the computer’s Control Deck settings'); return; }
     grid.replaceChildren(...items.map(item => {
       const label = h('span', '', item.name), state = h('small', '', tp(item.state || 'Ready'));
-      const b = button('', async () => { await deckCommand(item.kind === 'profile' ? 'profile' : 'action', { id: item.id, op: item.kind === 'radio' ? 'toggle' : (type === 'app-dock' ? 'focus' : '') }); signature = ''; });
+      const b = button('', async () => { if (out) { shown = item.id; lastOut = ''; } await deckCommand(item.kind === 'profile' ? 'profile' : 'action', { id: item.id, op: item.kind === 'radio' ? 'toggle' : (type === 'app-dock' ? 'focus' : '') }); signature = ''; if (out) setTimeout(refreshOut, 1500); });
       b.disabled = item.available === false;
       b.append(label, state);
-      if (type === 'dev-servers') return h('div', 'deck-task', b, button(tp('Stop'), () => deckCommand('action', { id: item.id, op: 'stop' }), tp('Stop') + ' ' + item.name));
+      if (type === 'dev-servers' || (type === 'task-runner' && item.state === 'Running')) return h('div', 'deck-task', b, button(tp('Stop'), () => deckCommand('action', { id: item.id, op: 'stop' }), tp('Stop') + ' ' + item.name));
       if (type === 'soundboard') return h('div', 'deck-task', b, button(tp('Stop'), () => deckCommand('sound-stop', { id: item.id }), tp('Stop') + ' ' + item.name));
       return b;
     }));

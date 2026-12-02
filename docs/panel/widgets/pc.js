@@ -2096,7 +2096,11 @@ W.nextup = {
   create(box, { o }) {
     const only = String(o.calendars || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
     const when = h('div', 'nu-when'), title = h('div', 'nu-title'), meta = h('div', 'nu-meta'), bar = h('i'), track = h('div', 'track nu-track', bar);
-    box.append(h('div', 'w-title', o.title || en('Next up')), when, title, meta, track);
+    // BEARDECK: Join opens the Teams/Meet/Zoom link of this meeting on the computer (the agent picks it, see MeetingJoin.cs)
+    const join = h('button', 'nu-join', tp('Join'));
+    join.type = 'button'; join.hidden = true;
+    join.onclick = async () => { haptic(); try { await api('/beardeck/join', 'POST', 8000); } catch (_) { toast(tp('No meeting to join now')); } };
+    box.append(h('div', 'w-title', o.title || en('Next up')), when, title, meta, track, join);
     let key = '';
     const hm = (ms) => fmtHM(new Date(ms));
     return {
@@ -2105,12 +2109,13 @@ W.nextup = {
         const evs = (cal?.events || []).filter((e) => !e.allDay && e.end > now && (!only.length || only.includes(e.calendar.toLowerCase()))).sort((a, b) => a.start - b.start);
         const cur = evs.find((e) => e.start <= now), next = evs.find((e) => e.start > now);
         const ev = cur || next;
-        const k = JSON.stringify([ev?.start, ev?.title, Math.floor(now / 15000), !!cal]);
+        const k = JSON.stringify([ev?.start, ev?.title, ev?.link, Math.floor(now / 15000), !!cal]);
         if (k === key) return;
         key = k;
         box.classList.toggle('now', !!cur);
         track.hidden = !cur;
         if (!ev) {
+          join.hidden = true; // BEARDECK
           when.textContent = ''; meta.textContent = '';
           title.textContent = !cal ? t('w.loading') : cal.updated || evs.length ? t('w.noEvents') : tp('Add a calendar in Settings › General');
           return;
@@ -2123,6 +2128,7 @@ W.nextup = {
         meta.textContent = [`${hm(ev.start)}–${hm(ev.end)}`, ev.location, cur && next ? `then ${next.title} at ${hm(next.start)}` : ''].filter(Boolean).join(' · ');
         if (cur) bar.style.width = Math.min(100, ((now - ev.start) / (ev.end - ev.start)) * 100) + '%';
         box.style.setProperty('--nu', ev.color || 'rgb(var(--ambient))');
+        join.hidden = !(ev.link && (cur || ev.start - now <= 15 * 60000)); // BEARDECK
       },
     };
   },

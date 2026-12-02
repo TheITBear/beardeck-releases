@@ -1757,6 +1757,8 @@ body.waking::after { opacity: 0; pointer-events: auto; transition: opacity .2s e
 .nu-title { font-size: clamp(16px, 9cqmin, 34px); font-weight: 700; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .nu-meta { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: auto; }
 .nu-track { margin-top: 6px; }
+/* BEARDECK: Join on Next up */
+.nu-join { margin-top: 6px; align-self: flex-start; padding: 6px 16px; border-radius: 999px; border: 0; font-weight: 600; background: var(--nu, rgb(var(--ambient))); color: #fff; }
 .nu-track i { background: var(--nu, rgb(var(--ambient))); }
 .w-nextup > :not(.nu-title) { flex-shrink: 0; }
 @container (max-height: 110px) { .w-nextup .w-title { display: none; } .nu-title { -webkit-line-clamp: 1; font-size: clamp(15px, 14cqh, 22px); } .nu-meta { margin-top: 0; } .nu-track { margin-top: auto; } }

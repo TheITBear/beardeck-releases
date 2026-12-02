@@ -350,6 +350,8 @@ function actionsView(box, options, type) {
     const permitted = groups[type] || [];
     let items = [...(data.actions || []), ...(data.shortcuts || []).map(s => ({ ...s, id: 'shortcut:' + s.id }))]
       .filter(item => permitted.includes(item.kind));
+    // BEARDECK: the built-in Teams/Meet buttons belong to Meeting controls; profiles keep routines and macros
+    if(type === 'meeting-profile') items = items.filter(item => !(item.kind === 'meeting' && item.id.startsWith('shortcut:')));
     if(type === 'focus-profile' || type === 'meeting-profile') items.push(...(data.profiles || []));
     if (options.ids?.length) items = items.filter(item => options.ids.includes(item.id));
     const key = JSON.stringify(items); if (key === signature) return; signature = key;
@@ -880,14 +882,26 @@ integrationWidget('media-favorites', 'Spotify favorites', 'spotify/state', (root
   root.append(h('div','deck-track',data.current?.name || t('w.nothingPlaying')),h('div','deck-caption',data.current?.artist || ''));
   const b=button(tp('Save to library'),()=>send('favorite'));b.disabled=!data.current?.id;root.append(b);
 });
-W['meeting-timer'] = {needs:['tick'],create(box,{o}){
+W['meeting-timer'] = {needs:['tick','state'],create(box,{o}){
   const key='meeting-timer:'+ (o.timerId || 'default');
   const clock=h('div','deck-track');box.classList.add('control-deck');box.append(h('div','w-title',o.title || en('Meeting timer')),clock);
   let state=store.get(key,{elapsed:0,started:0});
   const persist=()=>store.set(key,state);
-  const start=button(state.started?tp('Pause'):tp('Start'),()=>{state=store.get(key,state);if(state.started){state.elapsed+=Date.now()-state.started;state.started=0;}else state.started=Date.now();persist();render();});
+  // BEARDECK: "auto" starts the timer when the microphone or camera is in use and stops it a minute after both are
+  // free (a short gap, a muted moment, does not stop it). A new meeting starts from zero; Pause holds it until the end.
+  const auto=o.auto!==false;let offSince=0;
+  const live=()=>{const p=D.state?.privacy;return !!(p?.mic||p?.camera);};
+  function follow(){
+    if(!auto)return;state=store.get(key,state);
+    if(live()){offSince=0;if(!state.started&&!state.hold){if(state.ended)state={elapsed:0,started:0};state.started=Date.now();state.auto=true;persist();}return;}
+    if(state.hold){state.hold=false;persist();}
+    if(!state.started||!state.auto)return;
+    offSince||=Date.now();
+    if(Date.now()-offSince>=60000){state.elapsed+=offSince-state.started;state.started=0;state.auto=false;state.ended=true;offSince=0;persist();}
+  }
+  const start=button(state.started?tp('Pause'):tp('Start'),()=>{state=store.get(key,state);if(state.started){state.elapsed+=Date.now()-state.started;state.started=0;state.hold=auto&&live();}else{state.started=Date.now();state.hold=false;state.ended=false;}state.auto=false;persist();render();});
   box.append(start,button(tp('Reset'),()=>{state={elapsed:0,started:0};persist();render();}));
-  function render(){state=store.get(key,state);const elapsed=state.elapsed+(state.started?Date.now()-state.started:0);clock.textContent=fmtTime(elapsed);start.textContent=state.started?t('w.pause'):t('w.start');start.setAttribute('aria-label',start.textContent);clock.classList.toggle('deck-overdue',elapsed>=(o.minutes || 30)*60000);}
+  function render(){follow();state=store.get(key,state);const elapsed=state.elapsed+(state.started?Date.now()-state.started:0);clock.textContent=fmtTime(elapsed);start.textContent=state.started?t('w.pause'):t('w.start');start.setAttribute('aria-label',start.textContent);clock.classList.toggle('deck-overdue',elapsed>=(o.minutes || 30)*60000);}
   render();return {update:render};
 }};
 

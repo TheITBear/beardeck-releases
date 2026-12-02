@@ -6716,7 +6716,7 @@ window.BearDeckLocaleData = Object.assign(window.BearDeckLocaleData || {}, {
       "OBS virtual camera": "Telecamera virtuale OBS",
       "ON AIR": "ON AIR",
       "Off": "Spegnito",
-      "Off air": "Fuori dall'aria",
+      "Off air": "Fuori onda",
       "On": "Acceso",
       "On battery": "Su batteria",
       "Only on the phone": "Solo al telefono",

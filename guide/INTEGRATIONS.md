@@ -179,7 +179,8 @@ Two page templates and the buttons ship with BearDeck; the Teams status needs th
 |---|---|---|
 | Mute / unmute | **Microphone** widget: mutes the microphone in Windows | Every app |
 | Pick microphone and speakers | **Microphone selection** / **Output selection**, role *Communications* | Teams and Meet set to *Default device* |
-| Mic, camera, share on/off | Buttons that press the app's own hotkey in the meeting window | Teams, Google Meet (Windows) |
+| Mic, camera, share, raise hand, leave; Meet captions | Buttons that press the app's own hotkey in the meeting window | Teams, Google Meet (Windows) |
+| Meeting timer | Starts when the microphone or camera is in use, stops a minute after the meeting | Every app |
 | Mic / camera in use | **Meeting status** or **On air** | Every app |
 | Teams status | Buttons → n8n → Microsoft Graph, current status back as a feed | Teams with a work or school account |
 
@@ -205,8 +206,12 @@ The meeting buttons are macros like this one:
   pressing anything**: Ctrl+D in another Chrome tab would add a bookmark. Chrome shows only the active tab's title, so
   keep the Meet tab in front in its window (or install Meet as an app).
 - `back` returns to the window you were using.
-- Hotkeys: Teams `Ctrl+Shift+M` mic, `Ctrl+Shift+O` camera, `Ctrl+Shift+E` share; Meet `Ctrl+D` mic, `Ctrl+E` camera.
-  If your Teams version names its meeting window differently, change the text after `window:` (it is
+- Hotkeys: Teams `Ctrl+Shift+M` mic, `Ctrl+Shift+O` camera, `Ctrl+Shift+E` share, `Ctrl+Shift+K` hand,
+  `Ctrl+Shift+H` leave; Meet `Ctrl+D` mic, `Ctrl+E` camera, `C` captions, `Ctrl+Alt+H` hand, `Ctrl+W` leave (Meet has no
+  leave hotkey: this closes its tab, or its window if Meet is installed as an app).
+- Not possible with hotkeys: presenting and translated captions in Meet (Meet has no hotkey for them), and choosing the
+  webcam (each app picks its own in its settings). Microphone and speakers: the two selection widgets on the page.
+- If your Teams version names its meeting window differently, change the text after `window:` (it is
   `| Microsoft Teams` in the template).
 
 On a managed work computer, policies may block one app from sending keys to another.

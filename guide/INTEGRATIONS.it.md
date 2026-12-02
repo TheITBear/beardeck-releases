@@ -182,7 +182,8 @@ Due modelli di pagina e i pulsanti sono inclusi in BearDeck; per lo stato di Tea
 |---|---|---|
 | Microfono on/off | Widget **Microphone**: muta il microfono in Windows | Tutte le app |
 | Scegliere microfono e casse | **Microphone selection** / **Output selection**, ruolo *Communications* | Teams e Meet impostati su *Dispositivo predefinito* |
-| Microfono, camera, condivisione | Pulsanti che premono la scorciatoia dell'app nella finestra della riunione | Teams, Google Meet (Windows) |
+| Microfono, camera, condivisione, alza la mano, esci; sottotitoli di Meet | Pulsanti che premono la scorciatoia dell'app nella finestra della riunione | Teams, Google Meet (Windows) |
+| Timer della riunione | Parte quando microfono o camera sono in uso, si ferma un minuto dopo la fine | Tutte le app |
 | Microfono / camera in uso | **Meeting status** o **On air** | Tutte le app |
 | Stato di Teams | Pulsanti → n8n → Microsoft Graph, stato attuale di ritorno come feed | Teams con account aziendale o scolastico |
 
@@ -209,8 +210,13 @@ I pulsanti della riunione sono macro come questa:
   solo il titolo della scheda attiva, quindi tieni la scheda di Meet davanti nella sua finestra (o installa Meet come
   app).
 - `back` torna alla finestra che stavi usando.
-- Scorciatoie: Teams `Ctrl+Shift+M` microfono, `Ctrl+Shift+O` camera, `Ctrl+Shift+E` condivisione; Meet `Ctrl+D`
-  microfono, `Ctrl+E` camera. Se la tua versione di Teams intitola diversamente la finestra della riunione, cambia il
+- Scorciatoie: Teams `Ctrl+Shift+M` microfono, `Ctrl+Shift+O` camera, `Ctrl+Shift+E` condivisione, `Ctrl+Shift+K`
+  mano, `Ctrl+Shift+H` esci; Meet `Ctrl+D` microfono, `Ctrl+E` camera, `C` sottotitoli, `Ctrl+Alt+H` mano, `Ctrl+W` esci
+  (Meet non ha una scorciatoia per uscire: chiude la sua scheda, o la sua finestra se Meet è installato come app).
+- Non si può fare con le scorciatoie: presentare e i sottotitoli tradotti in Meet (Meet non ha scorciatoie per questi) e
+  scegliere la webcam (ogni app la sceglie nelle sue impostazioni). Microfono e casse: i due widget di selezione nella
+  pagina.
+- Se la tua versione di Teams intitola diversamente la finestra della riunione, cambia il
   testo dopo `window:` (nel modello è `| Microsoft Teams`).
 
 Su un PC aziendale gestito le policy possono impedire a un'app di inviare tasti a un'altra.

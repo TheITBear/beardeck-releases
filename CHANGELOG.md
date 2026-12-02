@@ -1,5 +1,11 @@
 # BearDeck changelog
 
+## 0.12.3
+- **Teams & Meet** page: a row per app with short labels. New buttons: raise hand and leave for both, captions for Meet. Configurations that already had the buttons get the new ones and the shorter labels (labels you changed are kept).
+- **Meeting timer** starts by itself when the microphone or camera is in use and stops a minute after the meeting ends (option *Start and stop with the meeting*, on by default).
+- **Meeting profiles** no longer repeats the Teams/Meet buttons shown in **Meeting controls**; there they are named with the app (Teams Mic, Meet Mic…).
+- Italian: "Off air" reads *Fuori onda*.
+
 ## 0.12.2
 - The **Meeting controls** and **Meeting profiles** widgets now show the Teams and Meet microphone, camera and share buttons right away, with nothing to assign in the Control Deck settings.
 

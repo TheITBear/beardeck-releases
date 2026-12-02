@@ -176,7 +176,7 @@ Quando n8n raggiunge il computer (stessa rete, o entrambi su Tailscale), può an
 
 ## Teams e Google Meet
 
-File pronti in [templates](../templates/): due pagine, i pulsanti, il feed dello stato di Teams e un workflow n8n.
+Due modelli di pagina e i pulsanti sono inclusi in BearDeck; per lo stato di Teams servono i file in [templates](../templates/).
 
 | Vuoi | Come | Funziona con |
 |---|---|---|
@@ -188,13 +188,15 @@ File pronti in [templates](../templates/): due pagine, i pulsanti, il feed dello
 
 Google Meet non ha uno stato impostabile da altre app: per Meet ci sono solo microfono e camera.
 
-### 1. Pagine e pulsanti
+### 1. La pagina della riunione
 
-1. Pagina delle impostazioni › **Advanced**: nelle impostazioni grezze aggiungi le voci di
-   [meetings-shortcuts.json](../templates/meetings-shortcuts.json) alla lista `"shortcuts"`, poi **Apply JSON** e
-   **Save**.
-2. Pagina delle impostazioni › **Pages** › **Import** › [meetings-pages.json](../templates/meetings-pages.json) › Save.
-   Ottieni una pagina *Meetings* e una *Teams status*.
+I pulsanti sono già inclusi in BearDeck (scorciatoie `teams-mic`, `teams-cam`, `teams-share`, `meet-mic`, `meet-cam` e
+le sei dello stato di Teams), quindi non c'è niente da scrivere a mano:
+
+1. Pagina delle impostazioni › **Pages** › **New page** › modello **Teams & Meet** › **Save**.
+2. Facoltativo, dopo la configurazione del punto 2 qui sotto: modello **Teams status**.
+
+Se hai cancellato quelle scorciatoie, non ricompaiono da sole.
 
 I pulsanti della riunione sono macro come questa:
 

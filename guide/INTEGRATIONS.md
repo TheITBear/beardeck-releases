@@ -173,8 +173,7 @@ When n8n can reach the computer (same network, or both on Tailscale), it can als
 
 ## Teams and Google Meet
 
-Ready-made files in [templates](../templates/): two pages, the buttons behind them, the Teams status feed and an n8n
-workflow.
+Two page templates and the buttons ship with BearDeck; the Teams status needs the files in [templates](../templates/).
 
 | You want | How | Works with |
 |---|---|---|
@@ -186,13 +185,15 @@ workflow.
 
 Google Meet has no status that other apps can set, so for Meet there is microphone and camera only.
 
-### 1. Pages and buttons
+### 1. The meeting page
 
-1. Settings page › **Advanced**: in the raw settings, add the entries of
-   [meetings-shortcuts.json](../templates/meetings-shortcuts.json) to the `"shortcuts"` list, then **Apply JSON** and
-   **Save**.
-2. Settings page › **Pages** › **Import** › [meetings-pages.json](../templates/meetings-pages.json) › Save. You get a
-   *Meetings* page and a *Teams status* page.
+The buttons come with BearDeck (shortcuts `teams-mic`, `teams-cam`, `teams-share`, `meet-mic`, `meet-cam` and the six
+Teams status ones), so there is nothing to write by hand:
+
+1. Settings page › **Pages** › **New page** › template **Teams & Meet** › **Save**.
+2. Optional, after the setup in step 2 below: template **Teams status**.
+
+If you deleted those shortcuts, they do not come back by themselves.
 
 The meeting buttons are macros like this one:
 

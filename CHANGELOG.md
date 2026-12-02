@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.12.1
+- The Teams and Google Meet buttons now ship with BearDeck: they are added once to every configuration, new or existing, and the settings offer two page templates, **Teams & Meet** and **Teams status** (*Pages › New page*). No file to import or JSON to edit. Deleted buttons stay deleted.
+
 ## 0.12.0
 - **Teams and Google Meet**: ready-made *Meetings* and *Teams status* pages with buttons for microphone, camera and screen sharing, microphone and speaker selection, and the mic/camera indicators. See *Connect your apps › Teams and Google Meet*.
 - New macro steps `window:<title>` (bring a window forward by its title; the macro stops before pressing any key when no such window is open) and `back` (return to the previous window), so meeting hotkeys never land in the wrong window or browser tab.

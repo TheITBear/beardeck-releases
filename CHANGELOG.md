@@ -1,5 +1,11 @@
 # BearDeck changelog
 
+## 0.14.0
+- **Claude Code tasks**: save a name, a folder and a prompt in *Shortcuts*; start and stop them from the phone (**Build and test**, now with Stop and the answer) and a new **Claude Code** page template.
+- **Join**: the **Next up** widget opens the meeting's Teams, Meet or Zoom link on the computer, from 15 minutes before; it is also on the **Teams & Meet** template.
+- **Lock when you leave**: optional, locks the computer when no phone has been connected for a while.
+- Fix: the **Profiles** widget could not switch profiles (wrong address).
+
 ## 0.13.1
 - From upstream: **Slack** widget (unread mentions and direct messages; the token stays on the computer), **Show humidity** in Weather, an **Align** option in Now Playing, choice of the Windows output for *Listen to PC audio*, Claude Code hooks inside **WSL** (off by default), the phone app installed only for the Android user on the screen, and a grouped settings index.
 

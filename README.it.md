@@ -84,7 +84,7 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-Ultima versione: **v0.12.3** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Ultima versione: **v0.13.1** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | Per |
 |---|---|

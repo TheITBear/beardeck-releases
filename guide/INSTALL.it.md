@@ -157,3 +157,23 @@ Un profilo ricorda quali pagine sono visibili, il tema, la luminosità dello sch
 Cambi profilo dallo stesso riquadro o dal widget **Profiles** sul telefono. Quello che modifichi mentre un profilo è
 attivo resta in quel profilo. I profili appartengono a ogni computer: il telefono mostra quelli del computer a cui è
 collegato.
+
+## Attività Claude Code
+
+Impostazioni › **Shortcuts** › **Claude Code tasks**: un nome, una cartella e un prompt. Il telefono le avvia dal widget
+**Build and test** (o dal modello di pagina **Claude Code**), mostra *Running* con il pulsante **Stop** e la risposta
+quando Claude ha finito. Claude Code va installato con l'installer nativo (`claude.exe` nel PATH o in `~/.local/bin`). Se
+Claude chiede un permesso, la richiesta arriva sul telefono come le altre, una volta installato l'hook di BearDeck
+(Impostazioni › Claude).
+
+## Entra nella prossima riunione
+
+Il widget **Next up** (anche nel modello **Teams & Meet**) mostra **Join** da 15 minuti prima dell'inizio fino alla fine,
+se l'evento del calendario contiene un link Teams, Google Meet o Zoom. Il link lo apre il computer; il telefono non
+manda nessun indirizzo, quindi un evento del calendario non può far aprire altro.
+
+## Blocca il computer quando ti allontani
+
+Impostazioni › **General** › *Lock this computer when no phone has been connected for…*: spento di default. Serve se
+il telefono viene via con te (non fa nulla per un pannello che resta sulla scrivania). Blocca una volta per assenza e
+mai prima che un telefono si sia collegato.

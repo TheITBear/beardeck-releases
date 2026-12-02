@@ -153,3 +153,23 @@ A profile remembers which pages are shown, the theme, the screen brightness and 
 
 Switch from the same box or from the **Profiles** widget on the phone. What you change while a profile is active stays in
 that profile. Profiles belong to each computer: the phone shows the profiles of the computer it is connected to.
+
+## Claude Code tasks
+
+Settings › **Shortcuts** › **Claude Code tasks**: a name, a folder and a prompt. The phone starts it from the
+**Build and test** widget (or the **Claude Code** page template), shows *Running* with a **Stop** button, and the answer
+when Claude has finished. Claude Code must be installed with the native installer (`claude.exe` on PATH or in
+`~/.local/bin`). If Claude needs a permission, the request reaches the phone like any other once the BearDeck hook is
+installed (Settings › Claude).
+
+## Join the next meeting
+
+The **Next up** widget (also on the **Teams & Meet** template) shows **Join** from 15 minutes before a meeting until it
+ends, when the calendar entry carries a Teams, Google Meet or Zoom link. The computer opens the link; the phone never
+sends an address, so a calendar entry cannot make the computer open anything else.
+
+## Lock the computer when you leave
+
+Settings › **General** › *Lock this computer when no phone has been connected for…*: off by default. Useful when the
+phone goes with you (it does nothing for a panel that stays on the desk). It locks once per absence and never before a
+phone has connected.

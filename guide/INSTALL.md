@@ -185,3 +185,30 @@ The **Ask AI** widget asks Claude or ChatGPT and shows the answer on the panel; 
 
 The key stays on the computer (`beardeck-ai.json`) and is never shown again nor sent to the phone. The computer then
 connects to `api.anthropic.com` / `api.openai.com`, only when you ask something. At most 60 questions an hour each.
+
+## OctoPrint
+
+Settings › **Shortcuts** › **OctoPrint printers**: name, address (`http://octopi.local` at home, or an `https://`
+address for a printer elsewhere, such as a reverse proxy or OctoEverywhere), the API key (OctoPrint › Settings ›
+Application Keys) and, if it is not the usual one, the webcam snapshot address. Then add the **OctoPrint** widget:
+progress, time left and finish time, temperatures, webcam, **Pause/Resume** and **Hold to cancel**. The key stays on
+the computer; plain `http://` is accepted only inside the home network.
+
+## Social and WhatsApp notifications
+
+Settings › **General** › *Social notifications*, then the **Social** widget. It shows TikTok, Instagram, Facebook,
+Messenger and WhatsApp: how many notifications are waiting and the latest messages. **Only the apps installed on the
+phone or tablet showing the widget appear**, and their notifications never leave that device. The first time, the
+widget asks for notification access (*Allow notification access*).
+
+## Pen pad (draw and sign)
+
+The **Pen pad** widget turns a tablet with a pen into a drawing tablet for Windows: the pen arrives as a real Windows pen
+with pressure and eraser (Paint, OneNote, Acrobat and Edge to sign PDFs, Photoshop…). The pad stands for the main
+screen. With the *A finger draws too* option a phone without a pen works as well. Windows only.
+
+## Phone or tablet as a webcam
+
+Windows 11 does it by itself: Settings › Bluetooth & devices › **Mobile devices** › *Manage devices* › *Use as a
+connected camera* (Android 10 or later, *Link to Windows* app). BearDeck adds the **Phone cam** button, which opens that
+page; *Meeting status* shows when the camera is in use.

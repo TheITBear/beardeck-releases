@@ -190,3 +190,31 @@ Il widget **Ask AI** fa una domanda a Claude o a ChatGPT e mostra la risposta su
 La chiave resta sul computer (`beardeck-ai.json`) e non viene più mostrata né mandata al telefono. Il computer si
 collega a `api.anthropic.com` / `api.openai.com` solo quando fai una domanda. Al massimo 60 domande l'ora per
 assistente.
+
+## OctoPrint
+
+Impostazioni › **Shortcuts** › **OctoPrint printers**: nome, indirizzo (`http://octopi.local` in casa, oppure un
+indirizzo `https://` per una stampante altrove, per esempio un reverse proxy o OctoEverywhere), la chiave API (OctoPrint
+› Settings › Application Keys) e, se non è quello standard, l'indirizzo dello snapshot della webcam. Poi aggiungi il
+widget **OctoPrint**: avanzamento, tempo rimanente e ora di fine, temperature, webcam, **Pausa/Riprendi** e **tieni
+premuto per annullare**. La chiave resta sul computer; `http://` semplice è accettato solo nella rete di casa.
+
+## Notifiche social e WhatsApp
+
+Impostazioni › **General** › *Social notifications*, poi il widget **Social**. Mostra TikTok, Instagram, Facebook,
+Messenger e WhatsApp: quante notifiche ci sono e gli ultimi messaggi. **Compaiono solo le app installate sul telefono o
+tablet che mostra il widget**, e le loro notifiche non escono da quel dispositivo. La prima volta il widget chiede
+l'accesso alle notifiche (*Allow notification access*).
+
+## Pen pad (disegno e firma)
+
+Il widget **Pen pad** trasforma un tablet con la penna in una tavoletta grafica per Windows: la penna arriva come una
+vera penna Windows, con pressione e gomma (Paint, OneNote, Acrobat ed Edge per firmare i PDF, Photoshop…). Il riquadro
+corrisponde allo schermo principale. Con l'opzione *A finger draws too* funziona anche un telefono senza penna. Solo
+Windows.
+
+## Telefono o tablet come webcam
+
+Lo fa Windows 11: Impostazioni › Bluetooth e dispositivi › **Dispositivi mobili** › *Gestisci dispositivi* › *Usa come
+fotocamera connessa* (Android 10 o successivo, app *Collegamento a Windows*). BearDeck aggiunge il pulsante **Phone
+cam**, che apre quella pagina; *Meeting status* mostra quando la camera è in uso.

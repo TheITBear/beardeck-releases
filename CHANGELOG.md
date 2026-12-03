@@ -1,5 +1,11 @@
 # BearDeck changelog
 
+## 0.16.0
+- **OctoPrint** widget: OctoPi or any OctoPrint the computer reaches (remote over https too): progress, time left, finish time, temperatures, webcam, pause/resume and hold-to-cancel. Printers and keys in *Shortcuts › OctoPrint printers*.
+- **Social** widget: TikTok, Instagram, Facebook, Messenger and WhatsApp notifications (count and latest messages) from the apps installed on the device showing it; nothing leaves the device. Switch in *General*.
+- **Pen pad** widget: a tablet's pen draws and signs on Windows as a real pen, with pressure and eraser.
+- **Phone cam** button: opens Windows 11's Mobile devices page, where a phone or tablet becomes the webcam.
+
 ## 0.15.1
 - From upstream (68 changes): Bambu Lab and Klipper printer widgets, GitHub stars, Discord Quick View and Ping Ticker, Next alarm, automatic page rotation, a high-contrast white theme and an optional E-ink mode, a night-screen flashlight, USB plug/unplug reminders in Battery care, a source picker in Media remote, a "calendar event starts in N minutes" rule, month paging in Calendar, and many fixes.
 - Security from upstream: API keys and tokens no longer appear in plain reads of the settings; the phone app's data (with the keys to your computers) is left out of Android cloud backups and device transfers.

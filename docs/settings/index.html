@@ -644,6 +644,21 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div><button type="button" class="btn" id="bdClaudeAdd">Add task</button></div>
         </div>
       </div>
+      <!-- BEARDECK: OctoPrint (BearDeck/OctoPrint.cs) -->
+      <div class="card" id="bdOcto" style="margin-top:14px">
+        <h3 style="margin-top:0">OctoPrint printers</h3>
+        <p class="hint" style="margin:0 0 10px">For the <b>OctoPrint</b> widget: OctoPi and any OctoPrint the computer can reach, at home or remote
+          (https outside the home network). The API key (OctoPrint › Settings › Application Keys) stays on this computer.
+          Type an existing name to change it; leave the key empty to keep the saved one.</p>
+        <div id="bdOctoList" style="display:grid;gap:6px;margin-bottom:10px"></div>
+        <div style="display:grid;gap:8px;max-width:620px">
+          <input id="bdOctoName" type="text" maxlength="40" placeholder="Name (e.g. Ender 3)">
+          <input id="bdOctoUrl" type="text" placeholder="Address (e.g. http://octopi.local or https://print.example.com)">
+          <input id="bdOctoKey" type="password" autocomplete="off" placeholder="API key">
+          <input id="bdOctoSnap" type="text" placeholder="Webcam snapshot address (optional)">
+          <div><button type="button" class="btn" id="bdOctoSave">Save printer</button></div>
+        </div>
+      </div>
       <!-- BEARDECK: Ask AI (BearDeck/AskAi.cs) -->
       <div class="card" id="bdAi" style="margin-top:14px">
         <h3 style="margin-top:0">Ask AI</h3>
@@ -976,6 +991,9 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <label class="check"><input type="checkbox" data-bind="display.volumeKeys"> <span data-i18n="s.display.volumeKeys">The phone's volume keys switch pages</span></label>
         <label class="check"><input type="checkbox" data-bind="display.autoBrightness"> <span data-i18n="s.display.autoBrightness">Brightness follows the room (light sensor)</span></label>
         <div class="field" style="max-width:420px"><label>Screen brightness (%, 0 = the phone's own setting)</label><input type="number" min="0" max="100" data-bind="display.brightness" data-type="int"></div><!-- BEARDECK -->
+        <label class="check"><input type="checkbox" data-bind="bearDeckSocial"> <span>Social notifications: TikTok, Instagram, Facebook, Messenger and WhatsApp on the panel (Social widget)</span></label><!-- BEARDECK -->
+        <p class="hint" style="margin:-4px 0 10px 26px">Works only on the phones and tablets where those apps are installed: each one shows its own
+          notifications, which never leave the device. The first time, the device asks for notification access.</p><!-- BEARDECK -->
         <label class="check"><input type="checkbox" data-bind="bearDeckAwayLock.enabled"> <span>Lock this computer when no phone has been connected for</span></label><!-- BEARDECK -->
         <div class="field" style="max-width:420px"><label>Seconds without a phone before locking (15–3600)</label><input type="number" min="15" max="3600" data-bind="bearDeckAwayLock.seconds" data-type="int"></div><!-- BEARDECK -->
         <label class="check"><input type="checkbox" data-bind="display.nightWhenDark"> <span data-i18n="s.display.nightWhenDark">Show the night screen whenever the room is dark</span></label>
@@ -1296,7 +1314,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-ghstars.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
-<script src="../demo.js" data-version="0.15.1"></script>
+<script src="../demo.js" data-version="0.16.0"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
@@ -5897,6 +5915,24 @@ async function bdAiLoad() {
   }));
 }
 bdAiLoad();
+
+// ---------------------------------------------------------------- BEARDECK: OctoPrint printers
+async function bdOctoPost(body) {
+  const r = await fetch('/api/settings/beardeck-octoprint', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); toast(r.ok ? 'Saved' : (j.error || 'HTTP ' + r.status), !r.ok); if (r.ok) bdOctoLoad(); return r.ok;
+}
+async function bdOctoLoad() {
+  let list = []; try { list = await (await fetch('/api/settings/beardeck-octoprint', { cache: 'no-store' })).json(); } catch (_) {}
+  $('bdOctoList').replaceChildren(...(list.length ? list.map(p => {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center';
+    const x = Object.assign(document.createElement('button'), { type: 'button', className: 'btn sm', textContent: '✕', title: 'Remove ' + p.name });
+    x.onclick = () => confirm('Remove the printer "' + p.name + '"?') && bdOctoPost({ delete: p.name });
+    row.append(Object.assign(document.createElement('span'), { textContent: '🖨️ ' + p.name + ' — ' + p.url + (p.keySet ? '' : ' (no key)') }), x);
+    return row;
+  }) : [Object.assign(document.createElement('span'), { className: 'hint', textContent: 'No printers yet.' })]));
+}
+$('bdOctoSave').onclick = async () => { if (await bdOctoPost({ name: $('bdOctoName').value, url: $('bdOctoUrl').value, key: $('bdOctoKey').value, snapshot: $('bdOctoSnap').value })) $('bdOctoKey').value = ''; };
+bdOctoLoad();
 </script>
 </body>
 </html>

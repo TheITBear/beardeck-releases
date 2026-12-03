@@ -6,7 +6,7 @@ BearDeck has no accounts, no servers of its own, no telemetry, no analytics and 
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
 phone) connect to, so you can see exactly what leaves your machine and turn it off.
 
-Applies to BearDeck 0.15.1.
+Applies to BearDeck 0.16.0.
 
 ## What stays on your devices
 
@@ -353,6 +353,12 @@ but only while a page shows it.
 | Claude quota | `api.anthropic.com/api/oauth/usage`, every 3 minutes after a successful check (sooner after a failed one, as often as every 30 seconds while the network is down; less often when Anthropic asks it to wait; agents running on this computer share one schedule) while Claude Code is signed in on this computer, whether or not a page shows a quota widget | The OAuth token Claude Code stores in `~/.claude/.credentials.json`, or on macOS, when that file doesn't exist or its token is missing or expired, the "Claude Code-credentials" item from the default keychain search list (normally the login Keychain), read with `security find-generic-password`; read-only, BearDeck never refreshes it, and `agent.log` names only what the item holds (its top-level key names), never a value. Only the Claude Code command-line sign-in is used; the Claude Desktop app's own sign-in is never read. Each folder listed under Settings › General › Claude Code › other accounts (`claude.extraCredentialDirs`) is a token source too: the token in its `.credentials.json` is sent in a request of its own, on a schedule of its own (only that file is read, never the Keychain); the phone sees only the label you gave it | No switch yet for the default sign-in: it stops when Claude Code is signed out on this computer. An extra account keeps being checked whether or not the default one is signed in; removing its row in Settings stops the checks for that folder |
 
 ## Connections made only when you use a feature
+
+- **BearDeck extras.** Ask AI: `api.anthropic.com` / `api.openai.com`, only with a key set and only for a question you
+  send. OctoPrint: the printer addresses you enter, only while an OctoPrint widget shows them. Feeds and webhook actions:
+  the addresses in `beardeck-feeds.json`. The Social widget reads the notifications of TikTok, Instagram, Facebook,
+  Messenger and WhatsApp on the device that shows it, when you turn it on; they are not sent anywhere, the computer
+  included. The Pen pad sends only pen positions and pressure to the computer, over the paired connection.
 
 | Feature | Where | What is sent |
 |---|---|---|

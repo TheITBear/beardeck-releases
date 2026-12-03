@@ -1180,6 +1180,46 @@ W.profiles = {
   },
 };
 
+// BEARDECK: Ask AI. The question goes to the computer, which asks Claude or ChatGPT with the API key it keeps
+// (BearDeck/AskAi.cs); the answer is shown as plain text. Follow-up questions keep the conversation until Reset.
+W['ask-ai'] = {
+  create(box, { o }) {
+    const provider = o.provider === 'chatgpt' ? 'chatgpt' : 'claude';
+    const name = provider === 'chatgpt' ? 'ChatGPT' : 'Claude';
+    box.classList.add('ask-ai');
+    box.style.cssText += ';display:flex;flex-direction:column;gap:6px';
+    const log = h('div', 'ask-log'); log.style.cssText = 'flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35';
+    const input = h('textarea', 'ask-input'); input.rows = 2; input.maxLength = 2000; input.placeholder = tp('Ask') + ' ' + name + '…';
+    input.style.cssText = 'flex:1;resize:none;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 8px;font:inherit';
+    const send = h('button', 'ask-send', '➤'); send.type = 'button'; send.setAttribute('aria-label', tp('Send'));
+    const reset = h('button', 'ask-reset', tp('New chat')); reset.type = 'button';
+    for (const b of [send, reset]) b.style.cssText = 'border:0;border-radius:10px;padding:6px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit';
+    const bubble = (text, me) => {
+      const d = h('div', me ? 'ask-q' : 'ask-a', text);
+      d.style.cssText = `white-space:pre-wrap;padding:6px 9px;border-radius:10px;max-width:92%;${me ? 'align-self:flex-end;background:rgba(var(--ambient), .25)' : 'align-self:flex-start;background:rgba(255,255,255,.07)'}`;
+      log.append(d); log.scrollTop = log.scrollHeight; return d;
+    };
+    const ask = async () => {
+      const q = input.value.trim(); if (!q || send.disabled) return;
+      haptic(); input.value = ''; bubble(q, true); const wait = bubble('…', false); send.disabled = true;
+      try {
+        const r = await fetch(`${API}/beardeck/ask?provider=${provider}&q=${encodeURIComponent(q)}`, { method: 'POST', cache: 'no-store', headers: { ...PANEL_HEADERS, 'X-BearDeck-Timeout': '95000' } });
+        const j = await r.json().catch(() => ({}));
+        wait.textContent = r.ok ? j.answer : '⚠️ ' + (j.error || 'HTTP ' + r.status);
+      } catch (_) { wait.textContent = '⚠️ ' + tp('No answer from the computer'); }
+      send.disabled = false; log.scrollTop = log.scrollHeight;
+    };
+    send.onclick = ask;
+    input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } };
+    reset.onclick = () => { haptic(); log.replaceChildren(); fetch(`${API}/beardeck/ask/reset?provider=${provider}`, { method: 'POST', headers: PANEL_HEADERS }).catch(() => {}); };
+    const head = h('div', 'w-title', o.title || name); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center';
+    head.append(reset);
+    const row = h('div', 'ask-row', input, send); row.style.cssText = 'display:flex;gap:6px;align-items:stretch';
+    box.append(head, log, row);
+    return {};
+  },
+};
+
 W.worldclock = {
   needs: ['tick'],
   create(box, { o }) {

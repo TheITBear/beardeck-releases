@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.15.0
+- **Ask AI**: a widget that asks Claude (Anthropic API) or ChatGPT (OpenAI API) and shows the answer, with follow-up questions and *New chat*. The API keys are entered in *Shortcuts › Ask AI*, stay on the computer and never reach the phone; at most 60 questions an hour per assistant.
+
 ## 0.14.0
 - **Claude Code tasks**: save a name, a folder and a prompt in *Shortcuts*; start and stop them from the phone (**Build and test**, now with Stop and the answer) and a new **Claude Code** page template.
 - **Join**: the **Next up** widget opens the meeting's Teams, Meet or Zoom link on the computer, from 15 minutes before; it is also on the **Teams & Meet** template.

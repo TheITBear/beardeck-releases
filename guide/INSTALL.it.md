@@ -177,3 +177,16 @@ manda nessun indirizzo, quindi un evento del calendario non può far aprire altr
 Impostazioni › **General** › *Lock this computer when no phone has been connected for…*: spento di default. Serve se
 il telefono viene via con te (non fa nulla per un pannello che resta sulla scrivania). Blocca una volta per assenza e
 mai prima che un telefono si sia collegato.
+
+## Ask AI (Claude e ChatGPT)
+
+Il widget **Ask AI** fa una domanda a Claude o a ChatGPT e mostra la risposta sul pannello; **New chat** ricomincia.
+
+1. Prendi una chiave API: <https://console.anthropic.com> per Claude, <https://platform.openai.com/api-keys> per
+   ChatGPT. L'API si paga a consumo, a parte rispetto all'abbonamento Claude o ChatGPT.
+2. Impostazioni › **Shortcuts** › **Ask AI**: incolla la chiave, cambia il modello se vuoi, **Save**.
+3. Aggiungi il widget **Ask AI** a una pagina e scegli l'assistente.
+
+La chiave resta sul computer (`beardeck-ai.json`) e non viene più mostrata né mandata al telefono. Il computer si
+collega a `api.anthropic.com` / `api.openai.com` solo quando fai una domanda. Al massimo 60 domande l'ora per
+assistente.

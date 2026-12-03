@@ -627,6 +627,14 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div><button type="button" class="btn" id="bdClaudeAdd">Add task</button></div>
         </div>
       </div>
+      <!-- BEARDECK: Ask AI (BearDeck/AskAi.cs) -->
+      <div class="card" id="bdAi" style="margin-top:14px">
+        <h3 style="margin-top:0">Ask AI</h3>
+        <p class="hint" style="margin:0 0 10px">API keys for the <b>Ask AI</b> widget. They stay on this computer (beardeck-ai.json) and are never shown again
+          or sent to the phone. The API is billed by Anthropic / OpenAI per use, apart from a Claude or ChatGPT subscription.
+          At most 60 questions an hour per assistant. Leave the key empty to keep the saved one; type - to remove it.</p>
+        <div id="bdAiRows" style="display:grid;gap:10px;max-width:620px"></div>
+      </div>
     </section>
 
     <section id="rules">
@@ -1231,7 +1239,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/locale-zz-prayer.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
-<script src="../demo.js" data-version="0.14.0"></script>
+<script src="../demo.js" data-version="0.15.0"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls
@@ -5502,6 +5510,26 @@ setInterval(bdProfilesRender, 1000); // cfg loads asynchronously and is replaced
 // ---------------------------------------------------------------- BEARDECK: Claude Code tasks
 $('bdClaudeAdd').onclick = () => bdProfileCall('/api/settings/beardeck-claude-task', 'POST',
   { name: $('bdClaudeName').value, folder: $('bdClaudeFolder').value, prompt: $('bdClaudePrompt').value });
+
+// ---------------------------------------------------------------- BEARDECK: Ask AI keys
+async function bdAiLoad() {
+  let st = {}; try { st = await (await fetch('/api/settings/beardeck-ai', { cache: 'no-store' })).json(); } catch (_) {}
+  const names = { claude: 'Claude (Anthropic API key)', chatgpt: 'ChatGPT (OpenAI API key)' };
+  $('bdAiRows').replaceChildren(...Object.keys(names).map(p => {
+    const s = st[p] || {};
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    const label = Object.assign(document.createElement('b'), { textContent: names[p] + (s.set ? ' ✓' : ' — no key') }); label.style.minWidth = '230px';
+    const key = Object.assign(document.createElement('input'), { type: 'password', placeholder: s.set ? 'key saved' : 'API key', autocomplete: 'off' }); key.style.flex = '1';
+    const model = Object.assign(document.createElement('input'), { type: 'text', value: s.model || '', title: 'Model' }); model.style.width = '170px';
+    const save = Object.assign(document.createElement('button'), { type: 'button', className: 'btn', textContent: 'Save' });
+    save.onclick = async () => {
+      const r = await fetch('/api/settings/beardeck-ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: p, key: key.value, model: model.value }) });
+      const j = await r.json().catch(() => ({})); toast(r.ok ? 'Saved' : (j.error || 'HTTP ' + r.status), !r.ok); if (r.ok) bdAiLoad();
+    };
+    row.append(label, key, model, save); return row;
+  }));
+}
+bdAiLoad();
 </script>
 </body>
 </html>

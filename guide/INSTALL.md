@@ -173,3 +173,15 @@ sends an address, so a calendar entry cannot make the computer open anything els
 Settings › **General** › *Lock this computer when no phone has been connected for…*: off by default. Useful when the
 phone goes with you (it does nothing for a panel that stays on the desk). It locks once per absence and never before a
 phone has connected.
+
+## Ask AI (Claude and ChatGPT)
+
+The **Ask AI** widget asks Claude or ChatGPT and shows the answer on the panel; **New chat** starts over.
+
+1. Get an API key: <https://console.anthropic.com> for Claude, <https://platform.openai.com/api-keys> for ChatGPT.
+   The API is paid per use and billed apart from a Claude or ChatGPT subscription.
+2. Settings › **Shortcuts** › **Ask AI**: paste the key, change the model if you want, **Save**.
+3. Add the **Ask AI** widget to a page and pick the assistant.
+
+The key stays on the computer (`beardeck-ai.json`) and is never shown again nor sent to the phone. The computer then
+connects to `api.anthropic.com` / `api.openai.com`, only when you ask something. At most 60 questions an hour each.

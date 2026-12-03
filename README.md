@@ -9,6 +9,7 @@
   <br>
   <img alt="Google services not needed" src="https://img.shields.io/badge/Google%20services-not%20needed-1B2230?style=for-the-badge&labelColor=0F1318">
   <a href="guide/SECURITY.md"><img alt="Signed releases" src="https://img.shields.io/badge/releases-signed-1B2230?style=for-the-badge&labelColor=0F1318"></a>
+  <a href="https://buymeacoffee.com/fuscoraffaq"><img alt="Buy me a coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
   <a href="PRIVACY.md"><img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-1B2230?style=for-the-badge&labelColor=0F1318"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1B2230?style=for-the-badge&labelColor=0F1318"></a>
 </p>
@@ -104,5 +105,7 @@ with every download and are shown in the agent's settings page under **Licenses*
 
 Bug or idea? [Open an issue](https://github.com/TheITBear/beardeck-releases/issues/new/choose) (English or Italian).
 Security problem? Please report it privately: [Security](guide/SECURITY.md#report-a-vulnerability).
+
+BearDeck is free. If it is useful to you, you can [buy me a coffee ☕](https://buymeacoffee.com/fuscoraffaq): it keeps the updates coming.
 
 <p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · made by <b>The IT Bear</b> · built on open-source software by Ersin KOÇ · MIT licensed</sub></p>

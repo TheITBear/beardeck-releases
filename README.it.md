@@ -11,6 +11,7 @@
   <a href="guide/SECURITY.it.md"><img alt="Release firmate" src="https://img.shields.io/badge/release-firmate-1B2230?style=for-the-badge&labelColor=0F1318"></a>
   <a href="PRIVACY.md"><img alt="Nessuna telemetria" src="https://img.shields.io/badge/telemetria-nessuna-1B2230?style=for-the-badge&labelColor=0F1318"></a>
   <a href="LICENSE"><img alt="Licenza MIT" src="https://img.shields.io/badge/licenza-MIT-1B2230?style=for-the-badge&labelColor=0F1318"></a>
+  <a href="https://buymeacoffee.com/fuscoraffaq"><img alt="Offrimi un caffè" src="https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black"></a>
 </p>
 
 <p align="center">
@@ -104,5 +105,7 @@ in ogni download e si leggono nella pagina impostazioni dell'agent, alla voce **
 
 Un bug o un'idea? [Apri una issue](https://github.com/TheITBear/beardeck-releases/issues/new/choose) (anche in italiano).
 Un problema di sicurezza? Segnalalo in privato: [Sicurezza](guide/SECURITY.it.md#segnalare-una-vulnerabilità).
+
+BearDeck è gratis. Se ti è utile, puoi [offrirmi un caffè ☕](https://buymeacoffee.com/fuscoraffaq): aiuta a far arrivare gli aggiornamenti.
 
 <p align="center"><br><img src="logo.png" width="40" alt=""><br><sub>BearDeck · creato da <b>The IT Bear</b> · basato su software open source di Ersin KOÇ · licenza MIT</sub></p>

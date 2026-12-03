@@ -1,5 +1,9 @@
 # BearDeck changelog
 
+## 0.15.1
+- From upstream (68 changes): Bambu Lab and Klipper printer widgets, GitHub stars, Discord Quick View and Ping Ticker, Next alarm, automatic page rotation, a high-contrast white theme and an optional E-ink mode, a night-screen flashlight, USB plug/unplug reminders in Battery care, a source picker in Media remote, a "calendar event starts in N minutes" rule, month paging in Calendar, and many fixes.
+- Security from upstream: API keys and tokens no longer appear in plain reads of the settings; the phone app's data (with the keys to your computers) is left out of Android cloud backups and device transfers.
+
 ## 0.15.0
 - **Ask AI**: a widget that asks Claude (Anthropic API) or ChatGPT (OpenAI API) and shows the answer, with follow-up questions and *New chat*. The API keys are entered in *Shortcuts › Ask AI*, stay on the computer and never reach the phone; at most 60 questions an hour per assistant.
 

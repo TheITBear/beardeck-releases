@@ -1,5 +1,9 @@
 # BearDeck changelog
 
+## 0.16.1
+- Android app targets Android 16 (API 36), as Google Play requires for new apps.
+- The release also builds a signed **app bundle (.aab)** for the Google Play Console, as the `play-bundle` artifact of the workflow run (kept 7 days, not in the public release).
+
 ## 0.16.0
 - **OctoPrint** widget: OctoPi or any OctoPrint the computer reaches (remote over https too): progress, time left, finish time, temperatures, webcam, pause/resume and hold-to-cancel. Printers and keys in *Shortcuts › OctoPrint printers*.
 - **Social** widget: TikTok, Instagram, Facebook, Messenger and WhatsApp notifications (count and latest messages) from the apps installed on the device showing it; nothing leaves the device. Switch in *General*.

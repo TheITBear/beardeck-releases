@@ -1613,8 +1613,8 @@ W.profiles = {
 // (BearDeck/AskAi.cs); the answer is shown as plain text. Follow-up questions keep the conversation until Reset.
 W['ask-ai'] = {
   create(box, { o }) {
-    const provider = o.provider === 'chatgpt' ? 'chatgpt' : 'claude';
-    const name = provider === 'chatgpt' ? 'ChatGPT' : 'Claude';
+    const provider = ['chatgpt', 'hermes'].includes(o.provider) ? o.provider : 'claude';
+    const name = { claude: 'Claude', chatgpt: 'ChatGPT', hermes: 'Hermes' }[provider];
     box.classList.add('ask-ai');
     box.style.cssText += ';display:flex;flex-direction:column;gap:6px';
     const log = h('div', 'ask-log'); log.style.cssText = 'flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35';

@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.19.0
+- **Hermes Agent** in the Ask AI widget: ask the Hermes Agent running on your computer, with its tools, memory and skills, through its local API server (`127.0.0.1`, port 8642 or your own). Set the key and port in Settings › Shortcuts › Ask AI.
+
 ## 0.18.1
 - The settings page on the PC in Honey Glass too: ink and honey in dark mode, paper and amber in light mode (it follows the system), rounder cards, pill buttons, a honey mark on the open section.
 

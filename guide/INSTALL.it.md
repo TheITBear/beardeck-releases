@@ -191,6 +191,23 @@ La chiave resta sul computer (`beardeck-ai.json`) e non viene più mostrata né 
 collega a `api.anthropic.com` / `api.openai.com` solo quando fai una domanda. Al massimo 60 domande l'ora per
 assistente.
 
+### Hermes Agent
+
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) sullo stesso computer funziona come terzo assistente, con i
+suoi strumenti, la memoria e le skill, tramite il suo server API. Nessuna chiave cloud: BearDeck parla solo con
+`127.0.0.1`.
+
+1. In `~/.hermes/.env` (su Windows `%LOCALAPPDATA%\hermes\.env`): `API_SERVER_ENABLED=true` e
+   `API_SERVER_KEY=` una stringa casuale lunga.
+2. Avvialo con `hermes gateway` (una **Shortcut** con quel comando lo avvia con un tocco; `hermes doctor` controlla la
+   configurazione).
+3. Impostazioni › **Shortcuts** › **Ask AI** › **Hermes Agent**: la stessa chiave, la porta se hai cambiato
+   `API_SERVER_PORT` (8642 di default), **Save**. Poi scegli **Hermes Agent** nel widget.
+
+Hermes può usare il terminale e i file di questo computer: quello che chiedi dal telefono, lo può fare. Le risposte che
+richiedono più di circa 90 secondi vengono interrotte; i lavori lunghi affidali al pianificatore di Hermes ("ogni
+mattina alle 8…").
+
 ## OctoPrint
 
 Impostazioni › **Shortcuts** › **OctoPrint remote & controls**: nome, indirizzo (`http://octopi.local` in casa, oppure un

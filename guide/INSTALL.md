@@ -186,6 +186,20 @@ The **Ask AI** widget asks Claude or ChatGPT and shows the answer on the panel; 
 The key stays on the computer (`beardeck-ai.json`) and is never shown again nor sent to the phone. The computer then
 connects to `api.anthropic.com` / `api.openai.com`, only when you ask something. At most 60 questions an hour each.
 
+### Hermes Agent
+
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) on the same computer works as a third assistant, with its
+tools, memory and skills, through its own API server. No cloud key here: BearDeck only talks to `127.0.0.1`.
+
+1. In `~/.hermes/.env` (on Windows `%LOCALAPPDATA%\hermes\.env`): `API_SERVER_ENABLED=true` and
+   `API_SERVER_KEY=` a long random string.
+2. Start it with `hermes gateway` (a **Shortcut** with that command makes it one tap; `hermes doctor` checks the setup).
+3. Settings › **Shortcuts** › **Ask AI** › **Hermes Agent**: the same key, the port if you changed `API_SERVER_PORT`
+   (8642 by default), **Save**. Then pick **Hermes Agent** in the widget.
+
+Hermes can use the terminal and files of this computer: what you ask from the phone, it can do. Answers that take longer
+than about 90 seconds are cut off; give long jobs to Hermes's own scheduler ("every morning at 8…").
+
 ## OctoPrint
 
 Settings › **Shortcuts** › **OctoPrint remote & controls**: name, address (`http://octopi.local` at home, or an `https://`

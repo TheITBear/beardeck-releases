@@ -3932,7 +3932,10 @@ function applyWallpaper(w = {}) {
 
 function applyTheme() {
   const theme = cfg.display?.theme;
-  const name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism'].includes(theme) ? theme : 'default';
+  // BEARDECK: honey (dark) and honey-light, which runs on top of white (theme-honey.css)
+  let name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'honey'].includes(theme) ? theme : 'default';
+  if (theme === 'honey-light') name = 'white';
+  document.documentElement.classList.toggle('honey-light', theme === 'honey-light');
   document.body.dataset.theme = name;
   // on <html> too: theme-instrument.css sets its colours there, for everything under it (#1260)
   document.documentElement.dataset.theme = name;
@@ -3950,10 +3953,11 @@ export function applyDisplay() {
   // user chose a colour of their own (#1260)
   // and the terminal theme its phosphor green
   const stock = !d.accent || d.accent.toLowerCase() === '#2dd4bf';
-  const accent = (theme === 'instrument' || theme === 'terminal') && stock ? null : hexToRgb(d.accent);
+  const honey = theme === 'honey' || d.theme === 'honey-light'; // BEARDECK: honey amber unless the user picked a colour
+  const accent = (theme === 'instrument' || theme === 'terminal' || honey) && stock ? null : hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
   const beforeTint = artTint;
-  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : '45, 212, 191');
+  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : d.theme === 'honey-light' ? '180, 83, 9' : honey ? '245, 165, 36' : '45, 212, 191');
   document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
   artTint = d.artTint !== false;
   if (before !== DEFAULT_AMBIENT || beforeTint !== artTint || !artTint) setAmbient(artTint ? currentArtColor : null);

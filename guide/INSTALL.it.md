@@ -218,3 +218,7 @@ Windows.
 Lo fa Windows 11: Impostazioni › Bluetooth e dispositivi › **Dispositivi mobili** › *Gestisci dispositivi* › *Usa come
 fotocamera connessa* (Android 10 o successivo, app *Collegamento a Windows*). BearDeck aggiunge il pulsante **Phone
 cam**, che apre quella pagina; *Meeting status* mostra quando la camera è in uso.
+
+
+## Aspetto
+Il tema di BearDeck è **Honey Glass** (scuro) o **Honey Glass light** (chiaro): Impostazioni › Display › Tema. Le nuove installazioni partono con questo.

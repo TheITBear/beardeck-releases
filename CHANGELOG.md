@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.18.0
+- **Honey Glass**, BearDeck's own look: dark glass cards with a honey glow, or a light paper version; Inter type with bold, tight numbers; honey accent and toggles. It becomes the theme of new installs and of anyone still on the stock theme; a theme you picked is kept. Settings › Display › Theme switches between Honey Glass, Honey Glass light and the others.
+
 ## 0.17.0
 - New: Neumorphism theme, the computer's screen in a Camera widget, Apps page for the device, Equalizer, Websites and Clipboard widgets, a mute-only Microphone layout, steadier update downloads, Open on phone for chosen phones.
 - A built-in **OctoPrint printer** widget (local printers, read-only, set up in *Connections*) now sits beside the BearDeck one, which is renamed **OctoPrint remote & controls** (remote printers, webcam, pause/resume/cancel); pages that used it are moved over automatically.

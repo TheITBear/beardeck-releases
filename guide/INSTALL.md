@@ -212,3 +212,7 @@ screen. With the *A finger draws too* option a phone without a pen works as well
 Windows 11 does it by itself: Settings › Bluetooth & devices › **Mobile devices** › *Manage devices* › *Use as a
 connected camera* (Android 10 or later, *Link to Windows* app). BearDeck adds the **Phone cam** button, which opens that
 page; *Meeting status* shows when the camera is in use.
+
+
+## Look
+BearDeck's own theme is **Honey Glass** (dark) or **Honey Glass light**: Settings › Display › Theme. New installs start with it.

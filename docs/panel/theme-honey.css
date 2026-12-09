@@ -1,0 +1,86 @@
+/* BEARDECK: the Honey Glass theme (Settings › Display › Theme), BearDeck's own look. "honey" is dark; "honey-light"
+   runs on top of the white theme (main.js sets data-theme="white" plus the honey-light class on <html>) so every
+   light-mode rule and widget check for "white" keeps working. Chromium 83 like the rest of the panel: no :is(),
+   no color-mix(). */
+
+@font-face { font-family: "BD Inter"; src: url("fonts/Inter-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "BD Inter"; src: url("fonts/Inter-latin-ext.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---------- colours ---------- */
+html[data-theme="honey"] {
+  --bg: #0b0d11;
+  --card-rgb: 255, 255, 255;
+  --card-alpha: .05;
+  --card-hi: rgba(255, 255, 255, .09);
+  --line: rgba(255, 255, 255, .06);
+  --text: #f4f5f7;
+  --muted: #a3aab6;
+  --dim: #6b7280;
+  --ok: #2dd4bf;
+  --err: #e5484d;
+}
+html.honey-light body[data-theme="white"] {
+  --bg: #f5f3ef;
+  --text: #15171c;
+  --muted: #5e6573;
+  --dim: #6b7280;
+  --card-hi: #faf8f5;
+  --line: #e8e5df;
+  --err: #c9363b;
+}
+
+/* ---------- type: Inter everywhere, numbers tight and tabular ---------- */
+html[data-theme="honey"] body,
+html.honey-light body { font-family: "BD Inter", Roboto, system-ui, sans-serif; letter-spacing: -.005em; }
+html[data-theme="honey"] .w-stat .t-val,
+html.honey-light .w-stat .t-val { letter-spacing: -.03em; font-feature-settings: "tnum" 1; }
+html[data-theme="honey"] .w-title,
+html.honey-light .w-title { font-weight: 600; letter-spacing: .06em; }
+
+/* ---------- the glow: one soft honey light, top left ---------- */
+html[data-theme="honey"] body::before {
+  background:
+    radial-gradient(70% 90% at 0% 0%, rgba(var(--ambient), .14), transparent 65%),
+    radial-gradient(50% 60% at 100% 100%, rgba(var(--ambient), .05), transparent 70%);
+}
+html.honey-light body::before { display: none; }
+
+/* ---------- cards: glass in the dark, paper in the light ---------- */
+html[data-theme="honey"] .card,
+html.honey-light .card { border-radius: 22px; border-radius: clamp(14px, 9cqmin, 26px); }
+html.honey-light .card:not([data-widget-surface="glass"]):not([data-widget-surface="borderless"]):not(.w-shortcuts):not(.w-processes):not(.w-quotas):not(.bare-html) {
+  background: var(--tile-card, #fff);
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(21, 23, 28, .06), 0 8px 24px rgba(21, 23, 28, .06);
+}
+
+/* ---------- keys: rounded, calm, honey when on ---------- */
+html[data-theme="honey"] .key,
+html.honey-light .key { border-radius: 20px; }
+html[data-theme="honey"] .key { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .06); }
+html.honey-light .key { background: #fff; border-color: transparent; box-shadow: 0 1px 2px rgba(21, 23, 28, .06), 0 6px 18px rgba(21, 23, 28, .05); }
+html[data-theme="honey"] .key.toggle.on,
+html.honey-light .key.toggle.on { background: #f5a524; border-color: transparent; color: #1a1206; }
+html[data-theme="honey"] .key.toggle.on .k-label,
+html.honey-light .key.toggle.on .k-label { color: #1a1206; }
+
+/* ---------- page dots ---------- */
+html[data-theme="honey"] #dots i.on,
+html.honey-light #dots i.on { background: rgb(var(--ambient)); }
+html[data-theme="honey"] #dots.pagebar .dot.on { background: rgba(var(--ambient), .18); }
+html.honey-light #dots.pagebar .dot.on { background: rgba(var(--ambient), .22); color: #15171c; }
+
+/* ---------- big numbers: semibold and tight, not hairline ---------- */
+html[data-theme="honey"] .clock, html.honey-light .clock,
+html[data-theme="honey"] #nClock, html.honey-light #nClock { font-weight: 600; letter-spacing: -.045em; }
+html[data-theme="honey"] .wx-temp, html.honey-light .wx-temp,
+html[data-theme="honey"] .wc-t, html.honey-light .wc-t,
+html[data-theme="honey"] .cd-v, html.honey-light .cd-v,
+html[data-theme="honey"] .wc-main, html.honey-light .wc-main { font-weight: 600; letter-spacing: -.03em; }
+
+/* ---------- dark glass: a faint light along the top edge ---------- */
+html[data-theme="honey"] .card:not([data-widget-surface="borderless"]):not(.w-shortcuts):not(.w-processes):not(.w-quotas):not(.bare-html) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, 0) 40%);
+}

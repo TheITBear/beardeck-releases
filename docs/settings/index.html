@@ -563,6 +563,27 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
   .grid2 { grid-template-columns: 1fr; }
   .deck { --cols: 3 !important; }
 }
+/* BEARDECK: Honey Glass for the settings page; overrides only, so the stock rules above stay untouched */
+:root { --bg: #f5f3ef; --panel: #ffffff; --panel-2: #faf8f5; --line: #e8e5df; --text: #15171c; --muted: #5e6573;
+  --accent: #b45309; --accent-ink: #ffffff; --ok: #0f9d8a; --danger: #c9363b;
+  --shadow: 0 1px 2px rgba(21,23,28,.05), 0 8px 24px rgba(21,23,28,.05); }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0d11; --panel: #13161b; --panel-2: #1a1d23; --line: rgba(255,255,255,.07); --text: #f4f5f7; --muted: #a3aab6;
+    --accent: #f5a524; --accent-ink: #1a1206; --ok: #2dd4bf; --danger: #e5484d; --shadow: none; }
+  body { background: radial-gradient(1100px 700px at 0% 0%, rgba(245,165,36,.08), transparent 60%) fixed, var(--bg); }
+  .card { background-image: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,0) 50%); }
+}
+body { font-family: Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; letter-spacing: -.005em; }
+header h1 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+header img { border-radius: 8px; }
+h2 { font-size: 24px; font-weight: 700; letter-spacing: -.025em; }
+.card { border-radius: 20px; padding: 18px 20px; }
+.card h3 { font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.btn { border-radius: 999px; padding: 7px 16px; }
+.btn.sm { border-radius: 999px; padding: 4px 11px; }
+.icon-btn { border-radius: 10px; }
+nav a { border-radius: 10px; }
+nav a.on { border-color: transparent; box-shadow: inset 3px 0 0 var(--accent), var(--shadow); }
 </style>
 </head>
 <body>
@@ -1463,7 +1484,7 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
 <script src="../panel/i18n.js"></script>
 <script src="../panel/appearance.js"></script>
 <script src="../panel/tones.js"></script>
-<script src="../demo.js" data-version="0.18.0"></script>
+<script src="../demo.js" data-version="0.18.1"></script>
 <script>
 'use strict';
 // Declared before any other top-level statement runs: when the saved stage is "live", setStage() below calls

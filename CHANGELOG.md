@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.18.1
+- The settings page on the PC in Honey Glass too: ink and honey in dark mode, paper and amber in light mode (it follows the system), rounder cards, pill buttons, a honey mark on the open section.
+
 ## 0.18.0
 - **Honey Glass**, BearDeck's own look: dark glass cards with a honey glow, or a light paper version; Inter type with bold, tight numbers; honey accent and toggles. It becomes the theme of new installs and of anyone still on the stock theme; a theme you picked is kept. Settings › Display › Theme switches between Honey Glass, Honey Glass light and the others.
 

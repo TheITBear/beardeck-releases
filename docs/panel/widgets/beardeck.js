@@ -13,7 +13,7 @@ const deg = (v, target) => (v == null ? '—' : Math.round(v) + (target ? '/' + 
 
 // OctoPrint (OctoPi or remote): the agent reads each printer (BearDeck/OctoPrint.cs) only while this widget asks, and
 // returns names and state, never an address or a key. The webcam picture comes through the agent too.
-W.octoprint = {
+W['octoprint-bd'] = { // BEARDECK: not 'octoprint', which is BearDeck's own (local, read-only) widget
   needs: ['tick'],
   create(box, { o }) {
     box.classList.add('octoprint');

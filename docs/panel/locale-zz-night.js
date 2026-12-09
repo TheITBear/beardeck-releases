@@ -22,7 +22,7 @@ window.BearDeckLocaleData = Object.assign(pbNightMerge(window.BearDeckLocaleData
   },
   "tr": {
     "strings": {
-      "s.r.onlyWhileNight": "Sadece süresi dolana kadar (sonra gece ekranı kapanır)"
+      "s.r.onlyWhileNight": "Yalnızca sürdüğü sürece (sonra gece ekranı kapanır)"
     },
     "catalog": {
       "show the night screen": "gece ekranını göster",

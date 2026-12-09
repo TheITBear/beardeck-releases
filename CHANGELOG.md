@@ -1,5 +1,9 @@
 # BearDeck changelog
 
+## 0.17.0
+- New: Neumorphism theme, the computer's screen in a Camera widget, Apps page for the device, Equalizer, Websites and Clipboard widgets, a mute-only Microphone layout, steadier update downloads, Open on phone for chosen phones.
+- A built-in **OctoPrint printer** widget (local printers, read-only, set up in *Connections*) now sits beside the BearDeck one, which is renamed **OctoPrint remote & controls** (remote printers, webcam, pause/resume/cancel); pages that used it are moved over automatically.
+
 ## 0.16.1
 - Android app targets Android 16 (API 36), as Google Play requires for new apps.
 - The release also builds a signed **app bundle (.aab)** for the Google Play Console, as the `play-bundle` artifact of the workflow run (kept 7 days, not in the public release).

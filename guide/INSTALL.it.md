@@ -193,10 +193,10 @@ assistente.
 
 ## OctoPrint
 
-Impostazioni › **Shortcuts** › **OctoPrint printers**: nome, indirizzo (`http://octopi.local` in casa, oppure un
+Impostazioni › **Shortcuts** › **OctoPrint remote & controls**: nome, indirizzo (`http://octopi.local` in casa, oppure un
 indirizzo `https://` per una stampante altrove, per esempio un reverse proxy o OctoEverywhere), la chiave API (OctoPrint
 › Settings › Application Keys) e, se non è quello standard, l'indirizzo dello snapshot della webcam. Poi aggiungi il
-widget **OctoPrint**: avanzamento, tempo rimanente e ora di fine, temperature, webcam, **Pausa/Riprendi** e **tieni
+widget **OctoPrint remote & controls**: avanzamento, tempo rimanente e ora di fine, temperature, webcam, **Pausa/Riprendi** e **tieni
 premuto per annullare**. La chiave resta sul computer; `http://` semplice è accettato solo nella rete di casa.
 
 ## Notifiche social e WhatsApp

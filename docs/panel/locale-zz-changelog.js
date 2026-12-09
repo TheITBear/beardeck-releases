@@ -13,7 +13,7 @@ window.BearDeckLocaleData = Object.assign(pbNightMerge(window.BearDeckLocaleData
   },
   "tr": {
     "strings": {
-      "s.updates.changelog": "Değişiklikleri gör",
+      "s.updates.changelog": "Değişiklik günlüğünü gör",
       "s.upd.changelogTitle": "Yenilikler",
       "s.upd.changelogLoading": "Sürüm notları yükleniyor…",
       "s.upd.changelogFailed": "Sürüm notları yüklenemedi.",

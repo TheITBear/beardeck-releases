@@ -188,9 +188,9 @@ connects to `api.anthropic.com` / `api.openai.com`, only when you ask something.
 
 ## OctoPrint
 
-Settings › **Shortcuts** › **OctoPrint printers**: name, address (`http://octopi.local` at home, or an `https://`
+Settings › **Shortcuts** › **OctoPrint remote & controls**: name, address (`http://octopi.local` at home, or an `https://`
 address for a printer elsewhere, such as a reverse proxy or OctoEverywhere), the API key (OctoPrint › Settings ›
-Application Keys) and, if it is not the usual one, the webcam snapshot address. Then add the **OctoPrint** widget:
+Application Keys) and, if it is not the usual one, the webcam snapshot address. Then add the **OctoPrint remote & controls** widget:
 progress, time left and finish time, temperatures, webcam, **Pause/Resume** and **Hold to cancel**. The key stays on
 the computer; plain `http://` is accepted only inside the home network.
 

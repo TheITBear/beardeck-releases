@@ -1630,6 +1630,7 @@ W.profiles = {
 // BEARDECK: Ask AI. The question goes to the computer, which asks Claude or ChatGPT with the API key it keeps
 // (BearDeck/AskAi.cs); the answer is shown as plain text. Follow-up questions keep the conversation until Reset.
 W['ask-ai'] = {
+  needs: [], // answers come back from its own request, nothing is pushed
   create(box, { o }) {
     const provider = ['chatgpt', 'hermes'].includes(o.provider) ? o.provider : 'claude';
     const name = { claude: 'Claude', chatgpt: 'ChatGPT', hermes: 'Hermes' }[provider];

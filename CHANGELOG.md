@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.20.2
+- Fix: the **Ask AI** widget filled the panel with errors (`m.def.needs is not iterable`) and stopped the page's other widgets from updating, like the Pen pad before 0.19.1. The release check now refuses any widget built this way.
+
 ## 0.20.1
 - The website in Honey Glass for real (the 0.18.0 version missed it): new title and description, line icons instead of emoji, new cards for meetings and for Home/Work/Play profiles, Ask AI with Hermes in the AI card, honey links.
 

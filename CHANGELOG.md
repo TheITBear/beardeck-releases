@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.19.1
+- Fix: a page with the **Pen pad** widget filled the panel with errors (`m.def.needs is not iterable`) and stopped the other widgets on the page from updating.
+
 ## 0.19.0
 - **Hermes Agent** in the Ask AI widget: ask the Hermes Agent running on your computer, with its tools, memory and skills, through its local API server (`127.0.0.1`, port 8642 or your own). Set the key and port in Settings › Shortcuts › Ask AI.
 

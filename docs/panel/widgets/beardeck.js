@@ -138,6 +138,7 @@ W.social = {
 // Pen pad: the pen (and, if allowed, a finger) draws on the PC as a Windows pen with pressure; the pad stands for the
 // main screen. The positions go on the trackpad's channel (BearDeck/PenInput.cs).
 W['pen-pad'] = {
+  needs: [], // nothing pushed: the pen goes out, nothing comes back
   create(box, { o }) {
     box.style.cssText += ';display:flex;flex-direction:column;gap:4px';
     const pad = h('div', 'pen-surface');

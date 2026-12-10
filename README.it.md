@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.webp" alt="BearDeck: il tuo vecchio telefono o tablet Android diventa un pannello da scrivania per PC, homelab e agent AI" width="100%">
+  <img src="assets/banner.webp" alt="BearDeck: il tuo PC, a portata di dito. Un telefono o tablet Android come pannello da scrivania per PC, homelab e agent AI" width="100%">
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-Ultima versione: **v0.20.0** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Ultima versione: **v0.20.1** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | Per |
 |---|---|

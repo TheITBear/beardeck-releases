@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BearDeck: your old Android phone or tablet as a desk panel</title>
-<meta name="description" content="Turn an old Android phone or tablet into a touch panel for your PC, homelab and AI agents. Windows, Linux, Android. No Google services needed, no cloud, signed releases.">
+<title>BearDeck: your PC, at your fingertips</title>
+<meta name="description" content="Turn an Android phone or tablet into a touch panel for your PC, homelab and AI agents. Windows, Linux, Android. No Google services needed, no cloud, signed releases.">
 <link rel="icon" href="favicon.ico">
 <meta property="og:type" content="website">
-<meta property="og:title" content="BearDeck: your old Android phone or tablet as a desk panel">
+<meta property="og:title" content="BearDeck: your PC, at your fingertips">
 <meta property="og:description" content="Live system stats, shortcuts, media, calendars, Claude Code sessions, Home Assistant and webhooks on an old Android phone or tablet. No cloud, signed releases.">
 <meta property="og:image" content="https://theitbear.github.io/beardeck-releases/assets/social-preview.jpg">
 <meta property="og:url" content="https://theitbear.github.io/beardeck-releases/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://theitbear.github.io/beardeck-releases/assets/social-preview.jpg">
 <style>
-  :root { color-scheme: dark; --bg:#0b0e13; --card:#121720; --line:#232b38; --fg:#e8ecf1; --muted:#9aa4b2;
-          --amber:#F5A524; --teal:#2DD4BF; --radius:18px; }
+  @font-face { font-family:"BD Inter"; src:url("assets/fonts/Inter-latin.woff2") format("woff2"); font-weight:100 900; font-display:swap; }
+  :root { color-scheme: dark; --bg:#0b0d11; --card:rgba(255,255,255,.05); --line:rgba(255,255,255,.08); --fg:#f4f5f7; --muted:#a3aab6;
+          --amber:#F5A524; --teal:#2DD4BF; --radius:24px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 "Segoe UI", Inter, system-ui, -apple-system, Roboto, sans-serif; }
-  a { color: var(--teal); }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 "BD Inter", Inter, system-ui, -apple-system, Roboto, sans-serif; letter-spacing:-.005em; }
+  a { color: var(--amber); }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  header.top { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px); background: rgba(11,14,19,.75); border-bottom: 1px solid var(--line); }
+  header.top { position: sticky; top: 0; z-index: 5; backdrop-filter: blur(10px); background: rgba(11,13,17,.72); border-bottom: 1px solid var(--line); }
   header.top .wrap { display:flex; align-items:center; gap:14px; height:60px; }
   header.top img { width:32px; height:32px; border-radius:8px; }
   header.top b { font-size:18px; letter-spacing:-.01em; }
@@ -32,26 +33,25 @@
   .lang button { background:none; border:0; color:var(--muted); padding:4px 10px; cursor:pointer; font:inherit; font-size:13px; }
   .lang button.on { background:var(--card); color:var(--fg); }
   .hero { position:relative; overflow:hidden; padding: 72px 0 40px;
-          background: radial-gradient(900px 480px at 80% 10%, rgba(45,212,191,.16), transparent 60%),
-                      radial-gradient(700px 480px at 0% 100%, rgba(245,165,36,.13), transparent 60%); }
+          background: radial-gradient(ellipse 70% 85% at 0% 0%, rgba(245,165,36,.16), rgba(245,165,36,0) 70%); }
   .hero .wrap { display:grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items:center; }
-  h1 { font-size: clamp(38px, 5vw, 58px); line-height:1.05; letter-spacing:-.03em; margin:0 0 18px; }
+  h1 { font-size: clamp(40px, 5.4vw, 64px); line-height:1.03; letter-spacing:-.04em; font-weight:700; margin:0 0 18px; }
   h1 span { color: var(--amber); }
-  .lead { font-size: 19px; color:#c4ccd6; margin: 0 0 26px; }
+  .lead { font-size: 19px; color:var(--muted); margin: 0 0 26px; }
   .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-  .btn { display:inline-flex; align-items:center; gap:10px; padding: 13px 20px; border-radius: 12px; font-weight: 650; text-decoration:none; }
-  .btn.primary { background: var(--amber); color: #111; }
+  .btn { display:inline-flex; align-items:center; gap:10px; padding: 14px 24px; border-radius: 999px; font-weight: 600; text-decoration:none; }
+  .btn.primary { background: var(--amber); color: #1a1206; }
   .btn.ghost { border:1px solid var(--line); color: var(--fg); background: var(--card); }
   .small { color: var(--muted); font-size: 14px; margin-top: 12px; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; }
-  .chip { font-size:13px; padding:5px 11px; border:1px solid var(--line); border-radius:999px; color:#aeb8c4; background: rgba(18,23,32,.7); }
+  .chip { font-size:13px; padding:5px 11px; border:1px solid var(--line); border-radius:999px; color:var(--muted); background: var(--card); }
   .hero img.shot { width:100%; filter: drop-shadow(0 30px 50px rgba(0,0,0,.55)); transform: rotate(-3deg); }
   section { padding: 64px 0; }
-  h2 { font-size: 32px; letter-spacing: -.02em; margin: 0 0 8px; }
+  h2 { font-size: 34px; letter-spacing: -.03em; font-weight: 700; margin: 0 0 8px; }
   .sub { color: var(--muted); margin: 0 0 32px; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-  .card .ic { font-size: 26px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .card .ic { width: 44px; height: 44px; border-radius: 14px; display:flex; align-items:center; justify-content:center; color: var(--amber); background: rgba(245,165,36,.12); margin-bottom: 4px; }
   .card h3 { margin: 10px 0 6px; font-size: 18px; }
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
   .gallery { display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 26px; }
@@ -62,7 +62,7 @@
   .steps { counter-reset: s; display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:16px; }
   .steps .card { position:relative; padding-top: 52px; }
   .steps .card::before { counter-increment: s; content: counter(s); position:absolute; top:18px; left:22px; width:26px; height:26px;
-          border-radius:50%; background: var(--amber); color:#111; font-weight:800; display:grid; place-items:center; font-size:14px; }
+          border-radius:50%; background: var(--amber); color:#1a1206; font-weight:700; display:grid; place-items:center; font-size:14px; }
   .sec { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:16px; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
   footer .wrap { display:flex; flex-wrap:wrap; gap: 18px; align-items:center; }
@@ -93,12 +93,12 @@
 
 <div class="hero"><div class="wrap">
   <div>
-    <h1 data-en>Your old Android phone or tablet, reborn as a <span>desk panel</span>.</h1>
-    <h1 data-it>Il tuo vecchio telefono o tablet Android diventa un <span>pannello da scrivania</span>.</h1>
-    <p class="lead" data-en>Live system stats, one-tap shortcuts, music, calendars, your Claude Code sessions, Home Assistant and anything your automations push to it. It talks only to your own computer.</p>
-    <p class="lead" data-it>Statistiche del PC in diretta, scorciatoie con un tocco, musica, calendari, le sessioni di Claude Code, Home Assistant e tutto ciò che le tue automazioni gli inviano. Parla solo con il tuo computer.</p>
+    <h1 data-en>Your PC, <span>at your fingertips</span>.</h1>
+    <h1 data-it>Il tuo PC, <span>a portata di dito</span>.</h1>
+    <p class="lead" data-en>Turn an Android phone or tablet into a desk panel. Live system stats, one-tap shortcuts, music, calendars, your Claude Code sessions, Home Assistant and anything your automations push to it. It talks only to your own computer.</p>
+    <p class="lead" data-it>Trasforma un telefono o un tablet Android in un pannello da scrivania. Statistiche del PC in diretta, scorciatoie con un tocco, musica, calendari, le sessioni di Claude Code, Home Assistant e tutto ciò che le tue automazioni gli inviano. Parla solo con il tuo computer.</p>
     <div class="cta">
-      <a class="btn primary" id="dl" href="https://github.com/TheITBear/beardeck-releases/releases/latest">⬇️ <span id="dl-label">Download</span></a>
+      <a class="btn primary" id="dl" href="https://github.com/TheITBear/beardeck-releases/releases/latest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg><span id="dl-label">Download</span></a>
       <a class="btn ghost" href="panel/"><span data-en>Try the live demo</span><span data-it>Prova la demo</span></a>
       <a class="btn ghost" href="https://buymeacoffee.com/fuscoraffaq" target="_blank" rel="noopener">☕ <span data-en>Buy me a coffee</span><span data-it>Offrimi un caffè</span></a>
     </div>
@@ -120,22 +120,28 @@
   <p class="sub" data-en>162 widgets and 34 page templates. Build your pages with a drag-and-drop editor and a live preview.</p>
   <p class="sub" data-it>162 widget e 34 modelli di pagina. Costruisci le tue pagine con un editor drag-and-drop e anteprima dal vivo.</p>
   <div class="grid">
-    <div class="card"><div class="ic">🖥️</div><h3 data-en>Your computer, live</h3><h3 data-it>Il computer, in diretta</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3 data-en>Your computer, live</h3><h3 data-it>Il computer, in diretta</h3>
       <p data-en>CPU, GPU, RAM, temperatures, disks, network, processes, battery of mice and headsets.</p>
       <p data-it>CPU, GPU, RAM, temperature, dischi, rete, processi, batteria di mouse e cuffie.</p></div>
-    <div class="card"><div class="ic">🎛️</div><h3 data-en>A stream deck you already own</h3><h3 data-it>Uno stream deck che hai già</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div><h3 data-en>A stream deck you already own</h3><h3 data-it>Uno stream deck che hai già</h3>
       <p data-en>Apps, files, keys and macros; volume and audio devices; media; lock, sleep, screen off.</p>
       <p data-it>App, file, tasti e macro; volume e dispositivi audio; musica; blocco, sospensione, schermo spento.</p></div>
-    <div class="card"><div class="ic">🤖</div><h3 data-en>AI agents in sight</h3><h3 data-it>Gli agent AI sott'occhio</h3>
-      <p data-en>Claude Code limits and live sessions; approve or deny permission prompts from the phone.</p>
-      <p data-it>Limiti e sessioni di Claude Code; approvi o neghi i permessi dal telefono.</p></div>
-    <div class="card"><div class="ic">📅</div><h3 data-en>Your day</h3><h3 data-it>La tua giornata</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="3"/><path d="M10 12h4"/></svg></div><h3 data-en>AI agents in sight</h3><h3 data-it>Gli agent AI sott'occhio</h3>
+      <p data-en>Claude Code limits and live sessions, approvals from the phone, and Ask AI: Claude, ChatGPT or the Hermes Agent on your computer.</p>
+      <p data-it>Limiti e sessioni di Claude Code, approvazioni dal telefono e Ask AI: Claude, ChatGPT o l'Hermes Agent sul tuo computer.</p></div>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></svg></div><h3 data-en>Meetings, handled</h3><h3 data-it>Meeting sotto controllo</h3>
+      <p data-en>Teams and Google Meet: mute, camera, hand, leave, the next meeting with Join, an On Air sign that lights with your mic or camera.</p>
+      <p data-it>Teams e Google Meet: microfono, webcam, mano alzata, esci, il prossimo meeting con Partecipa, un cartello On Air che si accende con microfono o webcam.</p></div>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><h3 data-en>Home, Work, Play</h3><h3 data-it>Casa, Lavoro, Gioco</h3>
+      <p data-en>Profiles switch pages, theme, brightness and notifications in one tap. The PC locks when the phone leaves.</p>
+      <p data-it>I profili cambiano pagine, tema, luminosità e notifiche con un tocco. Il PC si blocca quando il telefono si allontana.</p></div>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3 data-en>Your day</h3><h3 data-it>La tua giornata</h3>
       <p data-en>Google, Outlook and iCloud calendars, world clocks, timers, notes and checklists.</p>
       <p data-it>Calendari Google, Outlook e iCloud, fusi orari, timer, note e checklist.</p></div>
-    <div class="card"><div class="ic">🏠</div><h3 data-en>Home &amp; homelab</h3><h3 data-it>Casa e homelab</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></div><h3 data-en>Home &amp; homelab</h3><h3 data-it>Casa e homelab</h3>
       <p data-en>Home Assistant, MQTT, Docker, ping monitors, cameras, Wake-on-LAN.</p>
       <p data-it>Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN.</p></div>
-    <div class="card"><div class="ic">🔌</div><h3 data-en>Anything else</h3><h3 data-it>Tutto il resto</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/></svg></div><h3 data-en>Anything else</h3><h3 data-it>Tutto il resto</h3>
       <p data-en>Webhooks: scripts, CI jobs, n8n and Home Assistant automations push values to any widget.</p>
       <p data-it>Webhook: script, job CI, automazioni n8n e Home Assistant inviano valori a qualsiasi widget.</p></div>
   </div>
@@ -168,13 +174,13 @@
 <section style="padding-top:0"><div class="wrap">
   <h2 data-en>Private and safe by design</h2><h2 data-it>Privato e sicuro per scelta</h2>
   <div class="sec" style="margin-top:28px">
-    <div class="card"><h3 data-en>🔐 Signed updates</h3><h3 data-it>🔐 Aggiornamenti firmati</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3 data-en>Signed updates</h3><h3 data-it>Aggiornamenti firmati</h3>
       <p data-en>Every release's checksums are signed; the agent refuses anything that does not verify. Auto-install is off by default.</p>
       <p data-it>I checksum di ogni release sono firmati; l'agent rifiuta tutto ciò che non si verifica. L'installazione automatica è spenta di default.</p></div>
-    <div class="card"><h3 data-en>📡 Only your computer</h3><h3 data-it>📡 Solo il tuo computer</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></div><h3 data-en>Only your computer</h3><h3 data-it>Solo il tuo computer</h3>
       <p data-en>USB or Wi-Fi over TLS with a pinned certificate and a key made at pairing. No account, no cloud relay.</p>
       <p data-it>USB o Wi-Fi su TLS con certificato fissato e una chiave creata all'abbinamento. Nessun account, nessun relay cloud.</p></div>
-    <div class="card"><h3 data-en>🙈 No telemetry</h3><h3 data-it>🙈 Nessuna telemetria</h3>
+    <div class="card"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A9.5 9.5 0 0 1 21 12a14 14 0 0 1-3 3.6M6.6 6.6A14 14 0 0 0 3 12a9.5 9.5 0 0 0 9 6c1.5 0 2.9-.3 4.1-.9"/></svg></div><h3 data-en>No telemetry</h3><h3 data-it>Nessuna telemetria</h3>
       <p data-en>Every outgoing connection is documented and can be turned off.</p>
       <p data-it>Ogni connessione in uscita è documentata e si può disattivare.</p></div>
   </div>

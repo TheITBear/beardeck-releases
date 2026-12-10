@@ -1,5 +1,8 @@
 # BearDeck changelog
 
+## 0.20.1
+- The website in Honey Glass for real (the 0.18.0 version missed it): new title and description, line icons instead of emoji, new cards for meetings and for Home/Work/Play profiles, Ask AI with Hermes in the AI card, honey links.
+
 ## 0.20.0
 - New: **Task board** (Trello cards, read-only, and a "a Trello card is due" rule), **Computer time** (time per app today and over 7 days, off until switched on), a **Depth** theme beside Honey Glass, full artwork in Now Playing, an initial value for Pushed value widgets, a minimum scale for network charts, the crop of a page picture and of the wallpaper, a configurable OLED pixel shift, the vibration when an AI session finishes.
 - Lighter on the computer: the GPU is read only while something shows it; USB phones are followed as they come and go; the configuration file is checked less often.
@@ -16,6 +19,7 @@
 
 ## 0.18.0
 - **Honey Glass**, BearDeck's own look: dark glass cards with a honey glow, or a light paper version; Inter type with bold, tight numbers; honey accent and toggles. It becomes the theme of new installs and of anyone still on the stock theme; a theme you picked is kept. Settings › Display › Theme switches between Honey Glass, Honey Glass light and the others.
+- New website and README look: Honey Glass colours and type, fresh screenshots, banner and social preview; the live demo runs in Honey Glass.
 
 ## 0.17.0
 - New: Neumorphism theme, the computer's screen in a Camera widget, Apps page for the device, Equalizer, Websites and Clipboard widgets, a mute-only Microphone layout, steadier update downloads, Open on phone for chosen phones.

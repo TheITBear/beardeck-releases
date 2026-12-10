@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.webp" alt="BearDeck: your old Android phone or tablet, reborn as a desk panel for your PC, homelab and AI agents" width="100%">
+  <img src="assets/banner.webp" alt="BearDeck: your PC, at your fingertips. An Android phone or tablet as a desk panel for your PC, homelab and AI agents" width="100%">
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ More: [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT](guide/refere
 
 ## Downloads
 
-Latest: **v0.20.0** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Latest: **v0.20.1** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | For |
 |---|---|

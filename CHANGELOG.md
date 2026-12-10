@@ -1,5 +1,10 @@
 # BearDeck changelog
 
+## 0.20.0
+- New: **Task board** (Trello cards, read-only, and a "a Trello card is due" rule), **Computer time** (time per app today and over 7 days, off until switched on), a **Depth** theme beside Honey Glass, full artwork in Now Playing, an initial value for Pushed value widgets, a minimum scale for network charts, the crop of a page picture and of the wallpaper, a configurable OLED pixel shift, the vibration when an AI session finishes.
+- Lighter on the computer: the GPU is read only while something shows it; USB phones are followed as they come and go; the configuration file is checked less often.
+- Fixes: the play/pause state no longer flickers after a tap; Revert in Settings also brings back a removed picture; missing Settings icons are back.
+
 ## 0.19.1
 - Fix: a page with the **Pen pad** widget filled the panel with errors (`m.def.needs is not iterable`) and stopped the other widgets on the page from updating.
 

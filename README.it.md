@@ -58,7 +58,7 @@ Huawei e altri dispositivi senza servizi Google**; sul tablet le pagine hanno pi
   </tr>
 </table>
 
-<p align="center"><i>Ogni pagina la costruisci tu: 160 widget, 34 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
+<p align="center"><i>Ogni pagina la costruisci tu: 162 widget, 34 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
 
 ## Perché BearDeck
 
@@ -85,7 +85,7 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-Ultima versione: **v0.19.1** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Ultima versione: **v0.20.0** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | Per |
 |---|---|

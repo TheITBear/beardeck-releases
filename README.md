@@ -58,7 +58,7 @@ tablet the pages get more room for widgets.
   </tr>
 </table>
 
-<p align="center"><i>Every page is yours to build: 162 widgets, 34 page templates, a drag-and-drop editor with live preview.</i></p>
+<p align="center"><i>Every page is yours to build: 168 widgets, 36 page templates, a drag-and-drop editor with live preview.</i></p>
 
 ## Why BearDeck
 
@@ -85,7 +85,7 @@ More: [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT](guide/refere
 
 ## Downloads
 
-Latest: **v0.20.2** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Latest: **v0.21.0** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | For |
 |---|---|

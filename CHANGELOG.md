@@ -1,5 +1,13 @@
 # BearDeck changelog
 
+## 0.21.0
+- **Hermes**: Hermes Agent sessions in the AI sessions widget, a **Hermes office** widget (gateway, your profiles as agents, kanban) and a Hermes page template, beside Ask AI.
+- New widgets: **Mail** (unread count of IMAP accounts, with a "there is unread mail" rule), **Gitea** (review requests, your pull requests, notifications), **Jellyfin**, the **phone's music queue**, Home Assistant **voice commands** (Tap to Talk), lyrics, pets; OpenCode, Cline, MiniMax and more in the AI providers; central-bank exchange rates; network speed units; a music visualizer page.
+- **Light, dark or follow the system** for the settings page and a **System** panel theme; Honey Glass follows the same switch.
+- Each phone now has its own identity: phones can be blocked one by one, USB and Wi-Fi phones are told apart.
+- Camera widget: tap to enlarge one camera, a browser tab as a camera (opt-in).
+- Lighter on the computer: fewer idle checks of adb, the GPU and the network counters.
+
 ## 0.20.2
 - Fix: the **Ask AI** widget filled the panel with errors (`m.def.needs is not iterable`) and stopped the page's other widgets from updating, like the Pen pad before 0.19.1. The release check now refuses any widget built this way.
 

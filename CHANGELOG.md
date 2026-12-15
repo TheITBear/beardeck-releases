@@ -1,5 +1,16 @@
 # BearDeck changelog
 
+## 0.23.1
+- The 0.23.0 build stopped on a name that the BearDeck rename makes ambiguous; fixed, nothing else changes.
+
+## 0.23.0
+- **Browser panel** (off by default): open the panel in any browser over Wi-Fi or Tailscale, paired with a code from Settings, and add it to the home screen.
+- **Plugins** (stage 1–3): install, review and remove plugin widgets in Settings; a plugin runs only once you approve its files.
+- **Sub pages**: a key can open a page with the controls of its app. **Pages in a ring**, mouse-wheel page turns, fade or zoom between pages, own page-button titles.
+- **Now playing**: pick and resume the phone's media players, optional skip buttons, a Show volume option.
+- **Settings**: a setup guide for new installs, a better widget list (search, categories, recently used, drag onto the canvas), the layout canvas first.
+- Rules read as a sentence, with calendar-event and phone-battery conditions; a Second brain page template; a blinking colon for the Clock; OpenCode sessions; CPU temperature from MSI Afterburner; standby for Wi-Fi panels; local MCP clients can ask a question on the phone (Windows).
+
 ## 0.22.1
 - The 0.22.0 Android build stopped on a check for Android 5 (opening a Social message); fixed, nothing else changes.
 

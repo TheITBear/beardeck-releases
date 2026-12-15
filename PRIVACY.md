@@ -6,7 +6,7 @@ BearDeck has no accounts, no servers of its own, no telemetry, no analytics and 
 receives any data from you. This page lists every place the agent (on your computer) and the Android app (on your
 phone) connect to, so you can see exactly what leaves your machine and turn it off.
 
-Applies to BearDeck 0.22.1.
+Applies to BearDeck 0.23.1.
 
 ## What stays on your devices
 
@@ -26,6 +26,20 @@ Applies to BearDeck 0.22.1.
   once (a file held open by another program) is no longer sent, and the deletion is retried the next time that page's
   picture is requested or the settings are saved. If even a marker for it can't be written, it is still not sent for the
   rest of that run.
+- **Plugins**: a plugin you install in **Settings › Plugins** is kept in `<config dir>/plugins/<id>` on this computer, and
+  what you approved is recorded in `config.json`. BearDeck downloads no plugin, checks for no update and sends nothing about
+  plugins anywhere. A plugin that is switched on, whose files still match what you approved, has its files (its widgets'
+  pages and pictures, its declared reads and its own widget texts) sent only to your own phone over USB or the paired Wi-Fi
+  link, and to a browser you paired for the browser panel (the same list of paths as a phone), when a page that phone or
+  browser shows uses one of its widgets: the agent announces and serves a plugin only for the pages of the device that asks.
+  The Settings preview names no device, so it sees all pages, and runs the plugin in the browser on this computer. On the phone a plugin gets only the pushed values and readings it lists,
+  shown to you before you switch it on (each reading whole: the playing media includes the album and the length), plus its own
+  widget options. It cannot reach the computer or other widgets, and it has no ordinary network access. A plugin you don't trust could still send what it lists, its own widget
+  settings, and what you type into it, off your phone through side channels browsers leave open (WebRTC from a frame it adds
+  itself, and the DNS and connection hints, are not closed); install plugins only from
+  people you trust. A plugin that lists the playing media (app, title and artist) is marked as reading personal data when
+  you install it. On a device where BearDeck cannot keep a plugin's frame from navigating away, or cannot restart a panel that a
+  plugin freezes (iOS, and Android before 10), plugins are off and their widgets say so.
 - **Discord login**: if you use the Discord widget, `discord-token.json` next to `config.json` holds the access and
   refresh token Discord gave BearDeck (on macOS and Linux readable only by your user).
 - **Command Code account**: if you use the Command Code quota card, the agent reads the account summary the Command Code app
@@ -108,6 +122,14 @@ Applies to BearDeck 0.22.1.
 - **Phones on USB**: for **Disconnect** in Settings › System › Phones, the agent keeps in `usb-phones.json`, next to
   `config.json` and readable only by you, each phone's adb serial with the BearDeck device ids its app has sent over
   USB, and in `blocked-usb.json` the serials of disconnected phones until **Allow**. Neither file leaves this computer.
+- **Phone names in Settings** (Settings › Phone connection): while the settings page is open (or another program on this
+  computer asks the agent's local `/api/info`, as the installers' health check does), the agent asks each phone adb
+  lists, over adb and about once per connection and every 30 minutes, for its serial number, model and the name set on it
+  (`getprop ro.serialno`, `getprop ro.product.model` and `settings get global device_name`), to show the name beside the
+  serial and to see that two adb entries are one phone. Ignored devices are asked too. The answers stay in the agent's
+  memory for as long as adb lists the phone, are not written to disk or the log, and go only to this computer's local
+  port (never to a phone or over Wi-Fi). The Settings › Phones card shows each phone's app version, taken from the version
+  the app sends in its own requests.
 - **Game library**: the Game library widget reads Steam's own files on this computer (the installed games' manifests,
   `localconfig.vdf` for when each was last played, covers from Steam's library cache, and the game running now). On
   Windows it also reads what the Epic Games Launcher (its manifests), the EA app, GOG Galaxy, Ubisoft Connect and the
@@ -155,6 +177,16 @@ Applies to BearDeck 0.22.1.
   load comes from the GPU usage counters in other processes' `/proc/<pid>/fdinfo` (the counters only, nothing those
   programs draw or compute); processes of other users are read only when Linux allows the agent to read them (normally
   as root or with `CAP_SYS_PTRACE`).
+- **Browser panel** (Settings › General › Wi-Fi & Tailscale › Browser panel, off by default): a browser on another
+  device that you pair with a one-time code shows the same panel data as the phone, over the same Wi-Fi / Tailscale
+  port (HTTPS with the agent's own certificate, or Tailscale's when you use `tailscale serve`). The browser keeps a key
+  of its own in a cookie (`__Host-beardeck-browser`: HttpOnly, Secure, SameSite=Strict, kept up to 400 days), never in
+  the address or the page's storage. The agent keeps only that key's SHA-256, with the name you typed, when it was
+  paired and when it was last seen, in `browsers.json` next to `config.json` (readable only by your user on macOS and
+  Linux). A paired browser reaches the panel's data and buttons (stats, sessions, media, shortcuts, approvals, widgets'
+  data and pictures), but not the terminal, trackpad, dictation, Home Assistant voice, the computer's sound, the
+  clipboard, the phone bridge, the webhook API, pairing or the phone app's update. **Revoke** next to a browser in that
+  card ends its access at once; turning the switch off ends every browser's.
 - **ADB over Wi-Fi** (Settings › Phone connection › Wi-Fi ADB, Android 11 or later): the agent runs `adb pair` or
   `adb connect` with the IP address and port you enter (an address on your network or Tailscale; host names and internet
   addresses are refused), and adb then talks to the phone's Wireless debugging port. The six-digit pairing code goes to
@@ -191,6 +223,15 @@ Applies to BearDeck 0.22.1.
   result or a failed tool) and keeps nothing else: no command, output, file content or prompt is stored, logged or
   sent. The phone gets only that state on the session's row. *Remove hook* takes the hooks out, and while they are not
   installed the agent drops anything sent to that address unread.
+- **MCP questions (Windows)** are off by default. Copying the private address creates a random key
+  beside the config and puts the address on the Windows clipboard, marked sensitive. Only give it to
+  trusted clients. A client can send the key in the URL or as a bearer token. A saved URL may show up
+  in client listings. Processes can inherit a token stored in an environment variable. Any local program
+  with the key can ask a question over loopback and receive its own reply. A separate switch allows free
+  text. The paired phone clears the question when the card closes and the answer after the confirmation
+  fades. BearDeck never logs or saves question or answer text. The client may keep the URL and send
+  answers to a model provider or save them in chat history.
+  No new external service is contacted by BearDeck. Turn off MCP questions in Settings to stop requests.
 - **Answer Claude Code's questions** (off by default): with Settings › General › "Answer Claude Code's questions on
   the phone" on, a Claude Code question (the `AskUserQuestion` tool, through the permission hook) that has one question
   and one set of choices is shown with its choices as buttons. The phone gets the question, the choices and their
@@ -325,7 +366,13 @@ Applies to BearDeck 0.22.1.
   `~/.local/state/opencode/service.json`; that password never leaves the computer. Only session metadata is requested
   (the folder, title, model, token counters, start and update times and the outcome); prompts, replies and tool
   arguments are never fetched, and sessions older than three hours are ignored. A stopped WSL distro is never started
-  for this. Titles reach the phone only while Settings › General › "Show OpenCode session titles" is also on;
+  for this. OpenCode run in a terminal has no background service, so the agent also opens OpenCode's own database
+  (`~/.local/share/opencode/opencode.db`, or under `$XDG_DATA_HOME`) read-only, never writing or checkpointing it,
+  and reads the same metadata from its session table, plus the role, finish reason, error name and completion
+  time of each recent session's newest message, and the update times of that message's parts, to tell a working
+  session from an idle one; message text, prompts, tool output and the accounts and credentials stored in that file
+  are never selected, and the title column is read only while titles are shared. Titles reach the phone only while
+  Settings › General › "Show OpenCode session titles" is also on;
   otherwise the widget shows the project folder. The data goes only to your phone over the same local USB / paired
   Wi-Fi link as other panel data.
 - **OpenCode permission prompts and questions (off by default):** when OpenCode's background service asks for
@@ -358,7 +405,10 @@ Applies to BearDeck 0.22.1.
   reads the phone's clipboard only when you ask it to (Send to Mac in the text-selection menu, the Share sheet, a
   Quick Settings tile or a button on the service's notification); it never sends a clip Android marks as sensitive.
   Text that another app hands to Send to Mac (the selection menu, the Share sheet) is shown first and sent only when
-  you tap **Send to Mac**. To pick up again after a dropped connection, the phone keeps the number of the last
+  you tap **Send to Mac**. **Paste a pairing link** (in the app's Wi-Fi connection screen, for pairing without a
+  camera) reads the clipboard once, when you tap it, and only checks whether it holds a BearDeck pairing link: any
+  other text is dropped at once, and a link is shown for your confirmation and then used only to pair, never logged
+  or stored. To pick up again after a dropped connection, the phone keeps the number of the last
   clipboard event in memory (not the text) and sends it when it reconnects. **On Android 9 and older, every app on the
   phone can read the clipboard at any time**, not only the app in front: there, text you copy on the Mac is readable
   by all apps installed on the phone. Android 10 and later let only the app in front (and the keyboard) read it.
@@ -395,7 +445,9 @@ Applies to BearDeck 0.22.1.
   computer plays; the choice is kept on the phone for that widget and wins over the automatic order from then on (a
   saved computer choice keeps the computer's side shown, even when it plays nothing). Its buttons then control that app
   on the phone. The song stays on the phone: it is not sent to the computer,
-  stored, or logged, and nothing is read from notifications for it.
+  stored, or logged, and nothing is read from notifications for it. While it is on, the app also reads the names and
+  icons of the media players installed on the phone and keeps the package name of the pinned one, and a tap on a player
+  starts playback or opens its app; all of it stays on the phone.
   While it is on, the app also keeps the play queue that app publishes on its media session (each track's title and
   artist, the queue's name and which track plays) and hands it to a **Phone queue** widget while that widget is on
   the panel; a tap on a track asks that app to play it, and only a track in that queue can be asked for. The queue is
@@ -446,7 +498,11 @@ Applies to BearDeck 0.22.1.
 - **Listening to the computer's sound on the phone** (Listen to PC audio; Windows, and Linux on PipeWire): off until
   **Allow PC audio listening** is turned on in the desktop settings (on Linux its own switch, `controls.linuxListening`,
   so a choice made before Linux could listen is not taken as consent), and then only while you start it on the phone
-  from a Listen to PC audio widget on a page it shows: the agent checks the widget, not only the phone's token. The
+  from a Listen to PC audio widget on a page it shows, or from a media widget with its Listen option on: the agent
+  checks the widget, not only the phone's token.
+  By default listening also stops as soon as that widget leaves the screen; a widget with **Keep playing on other
+  pages** on (off by default) keeps playing while another page is shown, still stopping when the panel is hidden,
+  and the panel shows a 🎧 sign the whole time (tap it, or any Listen button, to stop). The
   agent streams what one output plays: on Windows the output picked under **Settings › Control Deck › Output to listen
   to** (the default output unless one is picked), through loopback; on Linux the default output's monitor through
   `parec`, never moved or first linked to a microphone. It goes to that phone only, over your USB or Wi-Fi connection,
@@ -506,7 +562,9 @@ Applies to BearDeck 0.22.1.
   presses a key (moving between desktops or pages). While you gesture, the agent reads the Mac's Trackpad, `com.apple.dock`
   and `com.apple.symbolichotkeys` preferences (at most once every 2 seconds) to do what your own trackpad would do. Only
   the gesture settings are kept, in memory, and nothing is stored or sent.
-- **Local services**: LibreHardwareMonitor's web server (`127.0.0.1`, port 8085 by default), a running Antigravity language server
+- **Local services**: LibreHardwareMonitor's web server (`127.0.0.1`, port 8085 by default), MSI Afterburner's monitoring
+  shared memory (read only, for the CPU temperature and power while LibreHardwareMonitor isn't running; BearDeck has no
+  switch of its own for it: it stops while Afterburner isn't running or LibreHardwareMonitor answers), a running Antigravity language server
   (loopback, over HTTP or HTTPS), the Docker / Podman socket, OBS WebSocket and the Discord desktop app's local connection (a named pipe
   or socket on this computer) are local connections.
 
@@ -540,6 +598,15 @@ WorkBuddy phone approvals, the hook sends pending
 prompt details (session ID, workspace, working directory, tool, action details and any description) to the local
 agent. The paired phone receives the prompt and replies over USB or pinned TLS over Wi-Fi. Turn off **Ask on
 the phone** in WorkBuddy's settings section, disable the widget's approval option or remove the hook to stop it.
+
+WorkBuddy's own SQLite store at `~/.workbuddy/workbuddy.db` is not read yet. This PR adds only the read-only
+infrastructure for it: when a reader is wired up, the agent will open the store (and its `workbuddy.db-wal`
+write-ahead log, where committed writes may live) with `query_only` set — never writing, migrating or
+checkpointing it — and use only the `sessions` table's own fields: status, timestamps, identifiers, and the
+chat's title only while chat-title sharing is on. No prompt text or chat content would be read from the
+database, and nothing from it is written to disk by BearDeck. No such reader is active in this PR: the WorkBuddy
+session-history and live-status readers still use only the session JSON and transcript JSONL described above,
+so no WorkBuddy data is read from this database yet.
 
 WorkBuddy's **Always allow** is off by default (Settings › General › WorkBuddy › *Offer Always allow on the phone for
 requests that only read files on this computer*). With it on, the card of a request that only reads files here

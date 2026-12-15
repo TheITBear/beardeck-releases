@@ -58,7 +58,7 @@ output port. Missing integrations display their setup state. See the [setup and 
 
 ## Pages & templates
 
-Every page is a 12 × 6 grid. Start a page from one of the 33 templates (or from scratch) and change anything.
+Every page is a 12 × 6 grid. Start a page from one of the 34 templates (or from scratch) and change anything.
 
 | | |
 |---|---|
@@ -87,7 +87,8 @@ More templates: **Clock**, **Focus** (pomodoro + note), **Calm** (breathing), **
 **Getting around.** Swipe; press the phone's **volume keys** to flip pages; tap the page dots (or long-press an empty
 spot) for an overview of all pages and jump straight to one. Webhooks and rules can switch pages too; they count down
 first (*"switching to AI in 3…"*, with Stay and Go now) and never pull a page away while you are using the panel.
-Settings › Display › Page navigation can also show a page bar with each page's name, or hide the dots. The dots and the
+Settings › Display › Page navigation can also show a page bar with each page's name, or hide the dots; **Pages in a
+ring** makes the swipe past the last page bring in the first one under your finger, like any other page turn. The dots and the
 Allow / Deny buttons can go at the top, or down the left or right side, in Settings › Display. The panel
 returns to the home page when idle (each page can stay longer, or for good), can dim to a clock at night and keeps the
 screen on (unless [power standby](#power-standby) is on).
@@ -109,7 +110,7 @@ The default **Bytes per second** shows the same rate as 22 KB/s. The minimum net
 |---|---|
 | **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch · **Next alarm** (the phone's next alarm, the one in the status bar, with a countdown; tap to open it in the app that set it; phone app only) |
 | **Weather & sky** | Weather · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
-| **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use. With **Show a text field and keys**, type with the phone's keyboard too, with Enter, Backspace, Esc, Tab, the arrows and Ctrl / Alt / Shift for the next key) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · **Computer time** (Windows: time per app today and over the last 7 days, off until you [turn it on](#computer-time)) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
+| **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use. With **Show a text field and keys**, type with the phone's keyboard too, with Enter, Backspace, Esc, Tab, the arrows and Ctrl / Alt / Shift for the next key) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them. Every combo is held for 40 ms, which a game polling the keyboard needs to see it; if a game still ignores the keys, turn on **Game mode: send hardware scan codes** there. A game running as administrator blocks input from a normal program (Windows UIPI), so BearDeck has to run as administrator too for its keys to reach it) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · **Computer time** (Windows: time per app today and over the last 7 days, off until you [turn it on](#computer-time)) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile · Gauge · Chart · GPU details · Memory & disks · Top processes · Processes · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
 | **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell, zcode, MiniMax Code, Command Code, Hermes, Cline; side by side, or with its **Layout** option set to List, one per row with room for the whole title) · GitHub · **GitHub stars** (the star counts of public repositories you list, with the change since yesterday and over a week; see [below](#github-stars)) · **Gitea** (the pull requests of your own Gitea server: the ones waiting for your review, your own with their CI state, and the unread notifications; read-only; see [below](#gitea) and GITEA.md) · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
 | **Personal** | **Agenda** (Google / Outlook / iCloud calendars) · Note (edit it from the phone) · Checklist (resets daily; ✎ in its header adds, renames and removes items from the phone, for every phone) · Counter · Breathe · Quote · Title · Phone battery · **Apps (this device)** (the apps installed on the phone or tablet that runs the panel, with search, or only the ones named in **Apps to show**; tap one to open it; phone app only) · **Computers** (switch between paired computers) · **Photo frame** (a slideshow from a photo folder on the PC or an Immich album) |
 | **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **Bambu Lab printer** (the print's progress, the time left and when it will be done, the layer, the temperatures and the printer's camera of your Bambu Lab printers; see [below](#bambu-lab-printers) and BAMBU.md) · **Klipper printer** (Klipper printers with Moonraker, such as the Snapmaker U1: the progress, the time left and when it will be done, the layer, each tool head's filament and the temperatures; see [below](#klipper-printers) and KLIPPER.md) · **OctoPrint printer** (printers run by OctoPrint, such as OctoPi: the progress, the time left and when it will be done, the file and the temperatures; see [below](#octoprint-printers) and OCTOPRINT.md) · **Website status** (whether your websites are up, from a plain HTTP check the computer makes; it can hide itself while every site is up; see [below](#website-status) and WEBSITES.md) · **Jellyfin** (what is playing on your Jellyfin server, what you can continue watching and what was added last, with posters; see [below](#jellyfin) and JELLYFIN.md) · **Mail** (unread counts of your IMAP accounts, counts only; see [below](#mail) and MAIL.md) · **Task board** (your Trello cards by due date, read-only; see [below](#task-board-trello) and TRELLO.md) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB, with optional CBR rates for RUB, BCRA rates for ARS and Colombian TRM rates for COP) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
@@ -373,7 +374,8 @@ Redirect or discard the command's output if you do not want account details reco
 **Native Antigravity quotas** use a running app/hub's advertised HTTP port and CSRF token, the HTTPS port of newer IDE
 servers (2.32 picks it at start-up, so the agent tries the loopback ports that server process listens on and accepts
 its self-signed certificate only for loopback addresses), or a signed-in `agy` CLI (1.1.11 or later). The CLI fallback
-runs `agy -p /usage --output-format json`, without a model prompt, and also finds `agy` when its folder is not on
+runs `agy usage --json` (agy 1.5.22 or later) or `agy -p /usage --output-format json` (older versions), without a
+model prompt, and also finds `agy` when its folder is not on
 PATH: in `%USERPROFILE%\.gemini\bin`, where the current Windows installer and its self-update put it, in
 `%LOCALAPPDATA%\agy\bin` from older Windows installers, and in `~/.gemini/bin` on macOS and Linux. To sign in, run
 `agy` in a terminal, by its full path when its folder is not on PATH (for example `%USERPROFILE%\.gemini\bin\agy.exe`
@@ -387,6 +389,30 @@ failures retain the last measurements with an error.
 
 Tap an AI session to see its model, timing and token details. Token counters describe the local session rather than
 the account allowance. Prompt/response text and tool arguments are not included in this panel data.
+
+**Plugin widgets.** A plugin is a folder or `.zip` that adds widgets to **Settings › Layout › Add a widget** under
+**Plugins**. Install one in **Settings › General › Plugins**, read what it reads, switch it on, and place its widget like
+any other; the phone then fetches the plugin's files from your computer over USB or the paired Wi-Fi link (a browser you
+paired gets them too, and the Settings preview runs the plugin in the browser on the computer). The plugin's widget runs
+on the phone in a sandbox with no ordinary network access, no storage and no way to navigate, and it is given only the widget's own
+options, the pushed values whose keys it declared and the readings it declared (`pc`, `audio`, `ping`, and `media`, which
+is marked as personal data when you install it). Each reading is passed whole: `media` includes the album and the length,
+and `pc` every CPU, GPU, memory, disk, network and uptime reading with the device names. The rest of the panel, the settings
+and the other widgets stay out of reach. A plugin that is switched off, removed or changed since you approved it delivers
+nothing: its widget says *Plugin … is off or not installed* in place of the widget, and a Smart Stack card does the same. A
+plugin that needs a newer plugin API than the panel knows says *Update the BearDeck app to show this widget*.
+
+A plugin whose frame tries to leave its sandbox (a link tapped in it counts) is paused on that phone until its files change
+or you switch it off and on again (keep the phone's panel connected, switch the plugin off, wait until its widget says it is
+off on the phone, then switch it on: the phone lifts the pause only when it sees the plugin gone), and so is one that was running when the panel had to be restarted twice in a row (a power
+cut counts too). Restarting a panel that a plugin froze is something only the app can do. The **Android app on Android 10 and
+later** does it once the system notices the freeze, which it does when you touch the screen. **Older Android and the iOS app**
+cannot, so no plugin runs there and its widget says so; the same goes for an Android 10 phone whose WebView runs in a single
+process (low memory), which the app checks. A **browser panel** and the Settings preview leave it to you: reload
+the tab. Where an engine cannot keep a plugin inside its frame (checked when the panel starts), plugins are off on that device
+too. The agent reads the plugin folders at start, on **Rescan** and when you install, switch or remove a plugin: a file you
+edit or delete by hand is noticed at the next of those, and until then the copy you approved keeps being served. Install plugins only from people you trust: PLUGINS-DESIGN.md says what a plugin can and cannot do,
+and what it could still send off the phone (WebRTC from a frame it adds itself, and DNS and connection hints, are not closed).
 
 **Custom HTML** runs your own HTML, CSS and JavaScript in a sandbox. It cannot reach the panel, the agent or the
 phone; it gets their data through `window.beardeck`: `beardeck.on('state' | 'push' | 'weather' | 'work' | 'quotas', fn)`
@@ -574,10 +600,27 @@ Select an area heading to collapse or expand its rows. The browser remembers whi
 matches inside those areas, and opening a setting by its link expands its area. Save still applies changes across every
 section.
 
+- **Setup guide**: on a computer with no phone connected yet and the shipped pages, a **Set up BearDeck** card sits above
+  the page tabs: connect the phone (the USB state live, or **Turn on Wi-Fi pairing**, which asks first, then switches
+  Wi-Fi on, saves, restarts the agent and opens the pairing codes), pick a **look** and your city, then **Save and open
+  on phone**. A look is a short list of the templates below: it switches on its pages, adds the ones you do not have yet
+  (once, never a second copy) and switches the others off. Nothing is deleted, so another look or **Keep the standard
+  pages** brings the old ones back with their edits; looks are offered only while the pages are the shipped ones or the
+  last look's. **Skip** hides the card for this browser tab, **Don't show again** for good, and **Setup guide** under
+  **Layout** in the index opens it again.
 - **Pages**: add pages from templates, reorder, show/hide, export and import them as files, choose how long each page
   may stay before the panel goes home; arrange widgets on a phone-sized canvas (drag to move, drag
-  the corner to resize) and set their options. The widget palette is grouped by category and searchable.
+  the corner to resize) and set their options. The widget list is grouped by category and searched by words in any
+  order ("weather forecast"; every word must match the name, description, type or category, in the panel language or in
+  English, accents ignored), with category chips and the widgets the page already has under **On this page**; the ones
+  you added last come first under **Recently used** (kept in this browser). Click a widget to add it in the first free
+  spot, or drag it onto the canvas to place it on the cell you drop it on (it moves in at an edge, shrinks toward its
+  minimum size when it has to, and is refused on a taken cell). `/` jumps to the search; the arrow keys move over the list.
   Drop a widget onto another of the same size to swap their positions.
+  The canvas comes first: above it a single row holds the page's icon, name, **Shown** and **Home page**, and **Page settings**
+  opens the rest (move the page, **Replace with template**, duplicate, export, **Clear**, delete, **Back home after**, the
+  photo background and the page appearance). Below the canvas the inspector and the widget list sit side by side, the list
+  staying in view next to a long inspector. The page tabs scroll in their own box when there are many.
   **Landscape** and **Upright** switch the canvas between the two ways the phone can be held. Upright, a page is
   packed automatically from its landscape layout, as the panel does it; move or resize a widget there and the page
   gets an upright layout of its own (6 × 12), which a phone or tablet held upright uses as it is. In a custom
@@ -586,7 +629,7 @@ section.
   widget on that screen. Use the list below the canvas to put it back. **Remove**
   deletes the widget from both layouts. A widget placed on both shares its options, appearance,
   and shortcut references. **Back to automatic** replaces a custom upright arrangement.
-  **Clear** and **Replace with template** apply to both layouts.
+  **Clear** and **Replace with template** (under **Page settings**) apply to both layouts.
   Leaving the last widget off the custom upright layout returns the page to automatic packing. When creating a custom layout,
   widgets that do not fit are listed below the canvas and remain available to place by hand.
   **General → Display → Orientation** controls whether the phone stays in landscape or portrait, or switches layouts as
@@ -606,6 +649,15 @@ section.
   A key that runs a program or opens an address can also **take a number** (a seek position, a volume, a page): tick
   *Takes a number from a Custom HTML page or a script* and give the lowest and highest number and the step. See
   [Numbers for a shortcut](#numbers-for-a-shortcut).
+  A key can also **open a sub page**, a page with the controls of its app: make a page, turn on **Sub page** for it under
+  **Page settings** in **Pages** and save, then pick it under *Opens sub page* on the key. A tap runs the key and opens the page; holding the
+  key only opens the page (or tick *Only when held*, so a tap just runs the key). A key with no command only opens its
+  page. The sub page opens only on the phone you tap; what the key runs can still reach other phones, like a macro with a
+  `page:` step, which switches them all. **Back** in the place of the page dots, Android's Back and the volume keys
+  return to the page you came from, and a sub page can have keys that open other sub pages. A sub page is left out of
+  swiping, the dots, the overview, page rotation and the pages chosen per phone under **Phones**; rules, webhooks, a
+  macro's `page:` step and a Page buttons widget that has it ticked can still open it. BearDeck apps from before this
+  show a sub page as an ordinary page.
 - **Webhooks**: the webhook key, copy-paste examples, test buttons and the values pushed so far.
 - **General**: weather location search, the temperature unit (°C or °F) and the forecast model; calendars (ICS links from Google, Outlook or iCloud), Home Assistant, OBS, [MQTT](MQTT.md), Bambu Lab printers, Klipper printers, OctoPrint printers, Website status, Jellyfin, Trello, Mail and Gitea
   connections; night mode, with an optional flashlight icon on the night screen (the phone's flash, or a white screen when
@@ -619,7 +671,8 @@ section.
   panel when the phone is plugged in, which you can turn off for a phone you also
   use for app testing; no root needed); on macOS, optionally follow the computer lock (sleep the phone on lock,
   wake it and open BearDeck on unlock, with an ADB connection; phones secured by a PIN or password must be unlocked
-  manually). Lock sync needs the agent to run in the macOS GUI session; [battery care](#rules);
+  manually). Lock sync needs the agent to run in the macOS GUI session; on Windows, optionally follow the computer's
+  [lock, sleep and resume](#follow-the-computers-lock-sleep-and-resume-windows); [battery care](#rules);
   [AI agent permission prompts](#ai-agent-permission-prompts);
   phones (several at once, each with its own pages and home page); Wi-Fi & Tailscale; updates.
 - **The panel on a monitor:** `http://127.0.0.1:8765/panel/?device=monitor` (any name of letters and digits, up to 32 of them) opens the
@@ -638,6 +691,56 @@ the phone picks up changes within a few seconds.
 Use UTF-8 when editing this file externally. Saved page and shortcut icons use JSON Unicode escapes to survive
 ANSI-based editors; the settings editor displays the actual symbols. On startup, known double-encoded forms of
 the four affected default icons are repaired, with the original file kept in `config.json.bak`.
+
+## Browser panel (any phone, tablet or computer)
+
+The panel also runs in a browser, without the app: an iPhone or iPad, an old tablet, a spare monitor's computer. The
+agent serves it on its Wi-Fi & Tailscale port, so that port must be on (see [Setup](../INSTALL.md)).
+
+**Turn it on.** In **Settings › General › Wi-Fi & Tailscale**, turn on **Browser panel** and click **Save** (with
+Wi-Fi just turned on, also **Restart to apply** at the top). It is off by default; while it is off, the panel's
+address and every browser request on the Wi-Fi port answer *not found*.
+
+**Pair a browser.** Click **Add a browser**. The dialog shows the address to open on the other device,
+`https://<this computer's address>:8766/panel/` (with a QR code), and a one-time code such as `ABCD-EFGH`. Open the
+address, type the code and a name for the device, and tap **Pair**. A code works once, for 5 minutes; ten wrong codes
+end it, and **Add a browser** makes a new one. Each paired browser gets a key of its own (in a cookie), separate from
+the phone's key and the webhook key. Paired browsers are listed under the switch with when they were paired and last
+seen; **Revoke** ends one at once, an open panel included. **New key (unpair phones)** does not unpair browsers.
+
+**The certificate warning.** On your network the agent uses its own certificate (the one the app pins), which a
+browser doesn't know: it warns once, as *Not secure* / *This connection is not private*. Check that the fingerprint
+starts with the check code the dialog shows, then continue (Chrome: **Advanced › Proceed**; Safari: **Show Details ›
+visit this website**). Some browsers ask again after a while, and iOS may not keep a page added to the Home Screen
+from such a site; the Tailscale route below has none of this.
+
+**Tailscale (recommended).** With Tailscale on this computer and HTTPS certificates turned on for your tailnet, let
+Tailscale serve the panel with a real certificate, pointed only at the agent's Wi-Fi listener:
+
+```
+tailscale serve --bg --https=443 https+insecure://127.0.0.1:8766
+```
+
+(`https+insecure` because the agent's own certificate is not one Tailscale knows; the link stays on this computer.)
+Then add this computer's tailnet name, such as `pc.tailnet.ts.net`, under **Extra names for the browser panel**, save,
+and open `https://pc.tailnet.ts.net/panel/` on a device in your tailnet. Tailscale passes the name on in the request's
+`Host`, which the agent checks against its own addresses, its own name and that list; any other name is refused (that
+keeps a foreign site that points its name at your computer from using a paired browser's cookie). A browser pairs once
+per address: one paired at the IP address pairs again at the tailnet name. `tailscale serve reset` stops it.
+
+**Add to Home Screen.** On an iPhone or iPad, open the panel in Safari, tap **Share › Add to Home Screen**; on
+Android, Chrome's menu › **Add to Home screen** (or **Install app**). It then opens full screen, without the address
+bar. While the panel is on screen, a browser that supports it keeps the screen on (Screen Wake Lock); set the device's
+auto-lock as well if it should never sleep.
+
+**What works in a browser.** Everything that comes from the computer: stats, sessions, quotas, media and volume,
+shortcuts, Control Deck, approvals (prompts reach a panel only while the phone app is connected, as before), widgets'
+data and pictures. What needs the phone itself works only in the app: the phone's battery, music and play queue,
+apps, flashlight, vibration, the phone's own media volume, wake-on-LAN from the phone and the phone's settings. A few
+computer features stay with the app too, because a browser key never reaches them: the terminal (Console), the
+trackpad, dictation, Home Assistant voice, listening to the computer's sound, the clipboard history and the phone
+bridge. A Web page widget whose address is the panel's own address is not shown in a browser panel (it would share
+the browser's session).
 
 ## Power standby
 
@@ -665,6 +768,37 @@ the selected phone.
 
 The phone app holds no `WAKE_LOCK` permission, so the phone relights through the agent's wake key or when USB power
 returns. A phone paired over Wi-Fi only (no USB) can stay dark until you touch it.
+
+### Direct Wi-Fi standby on Android
+
+In the phone app, open **Wi-Fi** from the page overview and enable **Let the display sleep when the Wi-Fi agent
+stops answering**. This option starts off. The app uses the agent's **Standby grace** and releases its own screen hold
+after the agent stays unreachable. Android's display timeout then turns off the screen. Turn off Android's developer
+option **Stay awake** while charging if it keeps the screen lit. An opted-in, paired dashboard can also enter standby
+when opened while the computer is already off. Before the agent supplies settings, it uses the default 30-second
+grace. If an agent restart lasts longer than the silence threshold plus the grace (about 42 seconds by default),
+the display may stay dark until you touch it.
+
+### Follow the computer's lock, sleep and resume (Windows)
+
+**Settings › Device › Kiosk › Follow the computer lock, sleep and resume** is the Windows counterpart of the macOS lock
+option. It is off by default and works over adb (USB or Wi-Fi ADB) on the phone chosen in **Phone connection › Phone
+to use** only; with no phone chosen it does nothing.
+
+- **Lock** puts the phone to sleep; **unlock** wakes it and brings the panel forward. A swipe-only lock screen is
+  stepped over; a PIN, pattern or password lock screen is never passed, and still asks you.
+- **Sleep:** when the computer suspends, BearDeck sends one best-effort sleep key to the phone. When it resumes, the phone
+  is woken again, after the unlock if Windows locks the session on resume. A USB phone that is still reconnecting then
+  is tried again for about a minute.
+- Only a phone BearDeck put to sleep itself is woken. A phone that connects while the session is locked goes to sleep
+  instead of lighting up.
+- **Shutdown, restart and sign-out** stay with [Power standby](#power-standby) (*Sleep when the agent stops
+  answering*): once Windows starts ending the session no process may start (adb would fail with 0xc0000142, #179), so
+  no key is sent then; the panel lets go of the screen when the agent stops answering.
+- With **Power standby** on, a locked session also makes the panel of that phone let go of its screen hold (after the
+  standby grace) until you unlock, which needs no key event; the phone's own screen timeout then turns it off. Power
+  standby for Windows lock is only available to the phone chosen in **Phone to use** over USB or Wi-Fi ADB, so a panel that connects
+  only over the agent's Wi-Fi port is not covered.
 
 ## Wake-on-LAN
 
@@ -726,6 +860,55 @@ hooks and keeping a backup next to the file. Codex requires new or changed hooks
 Codex session and trust the BearDeck hook from `/hooks` (CLI) or **Settings › Hooks** (desktop app). Requires a Codex
 release with `PermissionRequest` command hooks (tested with Codex 0.170.0; on older builds that gate hooks behind a
 feature flag, enable `codex_hooks = true` under `[features]` in `~/.codex/config.toml`).
+
+**Questions via MCP (Windows only).** This optional tool lets a local
+MCP client ask one question on the paired phone. It works independently of the Codex permission hook.
+
+1. In the same settings, turn on **Ask on the phone** and **Allow local apps to ask questions via
+   ask_on_phone**. To allow answers outside the choices, also enable typed replies. Save your settings.
+2. Click **Copy private MCP address** to create the installation key. The copied address includes the
+   key. You can use the full address in a trusted Streamable HTTP client, but it may appear in that
+   client's server list.
+
+   For Codex CLI, keep the key out of the URL and `codex mcp list` by using a
+   [bearer token](https://developers.openai.com/codex/mcp/). Add or update this entry in your user
+   `config.toml`. Use your settings port in place of `8765` if different.
+
+   ```toml
+   [mcp_servers.beardeck]
+   url = "http://127.0.0.1:8765/api/codex/mcp"
+   bearer_token_env_var = "BEARDECK_MCP_KEY"
+   ```
+
+   In a new PowerShell window, load the key and launch Codex. If you start BearDeck with `--config`,
+   read the key beside that config instead. Programs started from this window can inherit the key.
+
+   ```powershell
+   $env:BEARDECK_MCP_KEY = Get-Content -Raw -LiteralPath "$env:APPDATA\BearDeck\codex-mcp.key"
+   codex
+   ```
+
+   BearDeck accepts either `Authorization: Bearer <key>` or the copied URL with `?key=`. Requests
+   with both are rejected. After changing the settings port, copy the address again and update the
+   client URL. For bearer authentication, keep only the part before `?key=`.
+
+3. If **Only when I am away from the PC** is on, turn it off and save before testing, or leave the
+   keyboard and mouse idle for a full minute before the tool runs. Otherwise the question stays in chat.
+   Try “Use ask_on_phone to ask whether I prefer a grid or a list.” The **Local MCP** card is a
+   question only. Choose one of up to six answers or type a reply if enabled. Existing chat questions
+   stay in chat. The tool cannot grant permissions. On skip, timeout (at most 50 seconds), another
+   pending MCP question or no connected phone, the client is asked to continue in chat. For 10 seconds
+   after a skip or timeout, further MCP questions also stay in chat so the phone can stay quiet.
+
+Treat the key and the full copied address like passwords. The client gets the reply and may save or forward it.
+Never enter secrets. To stop new requests, switch off MCP questions and save. If the key leaked,
+remove `codex-mcp.key` beside your BearDeck config while questions are off. If Windows says the file
+is in use, keep questions off and retry the deletion. Once the file is gone, turn MCP questions back
+on and **save** before clicking **Copy private MCP address**. Update the client with the new address
+or reload the environment variable and start a new Codex session.
+BearDeck needs no restart. It checks the key again before showing the question and before returning
+the answer. If a card is already open, you can dismiss it. The old address won't receive the answer.
+Linux and macOS agents do not expose these routes.
 
 When Claude Code asks for permission (run a command, edit a file, use an MCP tool…), the phone shows the request —
 project, tool and the command or file — with **Allow** and **Deny**. Turn it on in **Settings › General › Claude Code
@@ -1014,6 +1197,7 @@ Copilot CLI guide.
 | the CPU stays above a percentage for 15 s | |
 | the CPU temperature stays at or above a limit (85 °C by default) for 15 s, read from the hardware sensors; no reading, no trigger | |
 | the phone's battery temperature is at or above a limit (40 °C by default), from the battery report the Android app sends every 30 s; a report older than 3 minutes no longer counts. The iOS app sends no battery report, so this never fires for an iOS panel | |
+| the phone's battery level is at or below a limit (20 % by default) while the phone is not charging (it ends as soon as charging starts, so to act while the phone charges use Battery care), or at or above a limit (80 % by default), charging or not: from the same battery report, so a report older than 3 minutes no longer counts and an iOS panel never triggers them | |
 | you have been away from the keyboard for N minutes | |
 | it is between two times (`22:00-07:00`) | |
 | a pushed value is on, or above / at least / below / at most / equal to a value (a webhook from Home Assistant, a doorbell…) | run a shortcut |
@@ -1024,7 +1208,51 @@ Copilot CLI guide.
 | always (with the days and hours below, for schedules) | |
 
 Every rule can also be limited to **some days** and **some hours**, act only when its condition **lasts N seconds**,
-**rest** for a while before acting again, and has a **priority** and its own **countdown** for page switches.
+**hold** for N seconds after its condition ends (it stays active, so a page or a pushed value stays too; without a hold a
+rule ends 4 s after its condition), **rest** for a while before acting again, and has a **priority** and its own
+**countdown** for page switches.
+
+**A sentence under each rule.** Under every rule, **Settings › Rules** writes in plain words what it does, from its own
+settings and in the language of the page, and keeps it up to date while you edit: *When the CPU load is 90% or higher
+for 30 s, show the notification “CPU busy”. It stays active for 20 s after the condition ends. Only on Mon, Tue.* It
+reads out groups, **not**, the wait, the hold, the days and hours, the rest time and the undo of a **while active** rule,
+and the CPU's own 15 s wait. It is only a description: nothing in it is saved or sent anywhere.
+
+**More than one condition.** **+ Condition** next to a rule's condition turns it into a group: **all of these are
+true** (and) or **any of these is true** (or). **+ Group** puts a group inside a group, up to three levels, and a rule
+has at most 20 conditions in all. **not** in front of a condition or a group turns it around: "not away from the PC"
+holds while you are at the computer. A condition with nothing to read (no sensor reading, OBS not connected, no recent
+battery report from the phone) does not hold, so with **not** it does. `{detail}` joins what the conditions that hold
+report (`31 · open`); a condition with **not** reports nothing. A CPU condition anywhere in the rule gives the whole
+rule the CPU's 15 s wait, unless the rule sets its own. Removing all conditions but one makes it a plain rule again.
+
+**A release value for pushed numbers.** A pushed value that is *above*, *at least*, *below* or *at most* a number can
+have a separate **release at** value, so a value hovering around the limit does not turn the rule on and off: *above
+35, release at 32* turns on above 35 and stays on until the value goes below 32 (at 32 it is still on). Empty releases
+at the same value, as before. The release value has to be on the side the value comes back from (at or below the
+threshold for above, at or above for below); settings refuse one on the wrong side. The release value works inside
+groups too, and a value that goes away (deleted, or expired by its `ttl`) releases it.
+
+In the settings file a condition is `when` with its `match`, `value`, `op`, `arg` and `releaseArg`, or `"when": "all"`
+/ `"any"` with `conditions`; `"not": true` turns either around, and `holdSec` is the rule's hold. A rule with one
+condition is written as before. Settings refuse an unknown condition, an empty group, groups nested more than three
+deep, more than 20 conditions and a release value that cannot work; such a rule in a file edited by hand loads turned
+off, with the reason in the agent's log.
+
+```json
+{
+  "id": "server-room", "name": "Server room too warm", "then": "notify", "text": "{detail}", "level": "warn",
+  "whileActive": false, "holdSec": 60,
+  "when": "all",
+  "conditions": [
+    { "when": "push", "match": "server-temp", "op": ">", "arg": "35", "releaseArg": "32" },
+    { "when": "any", "conditions": [
+      { "when": "idle", "value": 10 },
+      { "when": "app-in-front", "match": "Teams", "not": true }
+    ] }
+  ]
+}
+```
 
 **Page switches are calm.** The phone counts down before a rule changes the page (*"Claude needs me — switching to
 AI in 3…"*, tap **Stay** to keep the page or **Go now**), waits while you are using the panel, keeps a minimum time
@@ -1032,7 +1260,10 @@ between two automatic switches and lets the higher-priority rule go first; rules
 dropped, so a burst of rules never bounces the screen back and forth. Settings › General › Page switching sets the
 countdown, how long to wait after a touch, the minimum time between switches, the home page and how long a rule may
 keep its page (30 minutes by default, so a rule that never ends can't hold the panel for good; 0 keeps it for as long
-as the rule lasts). The phone's overview (and the Rules widget) pauses all rules for an hour.
+as the rule lasts). The phone's overview (and the Rules widget) pauses all rules for an hour. The same Page switching
+card's **Page change animation** picks how every change the panel makes on its own moves — a dot tap near or far, the
+volume keys, `/api/goto`, a rule and the idle return: **Slide** (the default) scrolls, **Fade** and **Zoom** fade or
+scale out and back in on the new page. A finger swipe always slides, and reduced motion or e-ink keep the slide too.
 
 **Automatic rotation** (Settings › Display › Page switching) steps through the pages on their own, for a desk panel that
 always shows something different. **Pages in the rotation** picks which pages cycle; the rest stay one swipe away and
@@ -1072,12 +1303,21 @@ Only listed receivers and devices are asked. A device on a receiver is first ask
 listed one is asked for its battery. A device behind a receiver that does not answer is left alone until it has
 disconnected and come back, or the receiver has been plugged in again.
 
+AULA and AJAZZ wireless keyboards (the AULA F108 Pro, the AJAZZ AK820 MAX) can be shown there as well (a second switch
+in the same place, also off by default). Their 2.4 GHz dongle answers on a vendor HID collection: BearDeck asks it for
+the battery level. Nothing is changed on the keyboard, and it answers only while it is switched to 2.4 GHz mode.
+
 ## Security & privacy
 
 - The agent listens on `127.0.0.1` only. Requests with a foreign `Host` header (DNS rebinding) or a cross-site
   `Origin` (CSRF) are rejected; only the settings page itself is accepted from browsers.
 - The optional Wi-Fi port (8766) only serves the panel API, only over TLS pinned to the paired certificate, and only
   with the paired key. Settings, shortcut tests and pairing stay local. **New key** in the settings unpairs all phones.
+- The **browser panel** (off by default) serves the panel's own files on that port, and the panel API only to a
+  browser paired with a one-time code, through an HttpOnly, Secure, SameSite=Strict cookie of its own, from the
+  panel's own origin (Origin and Sec-Fetch-Site are checked; `Origin: null` is refused) and at one of this computer's
+  addresses or names (no DNS rebinding). A browser reaches less than the phone: no terminal, trackpad, dictation,
+  clipboard, webhook, pairing or app-update paths. See [Browser panel](#browser-panel-any-phone-tablet-or-computer).
 - The phone only ever sends a shortcut **id** (and, for a key that takes one, a number the agent checks and writes
   out itself); commands are defined on the PC. Command widgets work the same way:
   the phone asks for a widget's output and never sees the command.

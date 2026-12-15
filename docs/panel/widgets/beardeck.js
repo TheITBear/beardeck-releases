@@ -91,7 +91,7 @@ W['octoprint-bd'] = { // BEARDECK: not 'octoprint', which is BearDeck's own (loc
 // on request, SocialNotifications.kt): only the apps installed here, nothing sent to the computer.
 const SOCIAL = {
   whatsapp: ['WhatsApp', '#25D366'], instagram: ['Instagram', '#E1306C'], facebook: ['Facebook', '#1877F2'],
-  messenger: ['Messenger', '#0084FF'], tiktok: ['TikTok', '#FE2C55'],
+  messenger: ['Messenger', '#0084FF'], tiktok: ['TikTok', '#FE2C55'], muse: ['Muse', '#7B61FF'],
 };
 W.social = {
   needs: ['tick'],
@@ -100,6 +100,7 @@ W.social = {
     const only = Array.isArray(o.apps) && o.apps.length ? new Set(o.apps) : null;
     let sig = '';
     const render = () => {
+      if (box.contains(document.activeElement)) return; // a reply is being typed: don't redraw under it
       let d = null;
       if (cfg.beardeckSocial === true && bridge?.social) { try { d = JSON.parse(bridge.social() || 'null'); } catch (_) {} }
       const key = JSON.stringify([cfg.beardeckSocial, !!bridge?.social, d]); if (key === sig) return; sig = key;
@@ -124,7 +125,23 @@ W.social = {
         const items = o.text === false ? [] : a.items.slice(0, 3).map((n) => {
           const line = h('div', null, h('b', null, n.title ? n.title + ': ' : ''), n.text);
           line.style.cssText = 'font-size:12px;opacity:.85;padding-left:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-          return line;
+          if (n.key && bridge.socialOpen) { line.style.cursor = 'pointer'; line.onclick = () => { haptic(); bridge.socialOpen(n.key); }; }
+          if (!n.reply || o.reply === false || !bridge.socialReply) return line;
+          // Android's own Reply button of that notification; the keyboard's microphone dictates
+          const input = h('input'); input.type = 'text'; input.enterKeyHint = 'send'; input.placeholder = tp('Reply…');
+          input.style.cssText = 'flex:1;min-width:0;border:0;border-radius:14px;padding:6px 10px;background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:12px';
+          const send = h('button', null, tp('Send')); send.type = 'button';
+          send.style.cssText = `border:0;border-radius:14px;padding:6px 12px;background:${color};color:#fff;font:inherit;font-size:12px;font-weight:600`;
+          const go = () => {
+            const text = input.value.trim(); if (!text) return;
+            haptic();
+            const ok = bridge.socialReply(n.key, text);
+            input.value = ''; input.placeholder = ok ? tp('Sent') : tp('Could not send: open the app'); input.blur(); sig = '';
+          };
+          send.onclick = go; input.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+          const row = h('div', null, input, send); row.style.cssText = 'display:flex;gap:6px;padding-left:11px';
+          const wrap = h('div', null, line, row); wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px';
+          return wrap;
         });
         const card = h('div', null, head, ...items); card.style.cssText = 'display:flex;flex-direction:column;gap:3px';
         return card;

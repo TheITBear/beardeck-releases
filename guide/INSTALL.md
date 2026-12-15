@@ -215,6 +215,12 @@ Messenger and WhatsApp: how many notifications are waiting and the latest messag
 phone or tablet showing the widget appear**, and their notifications never leave that device. The first time, the
 widget asks for notification access (*Allow notification access*).
 
+**Muse** (Meta's AI agent, `com.facebook.aura`) is in the list too. Tap a message to open that conversation in its app.
+A message whose notification has Android's own **Reply** button (WhatsApp, Messenger, Muse…) gets a reply field: type,
+or tap the keyboard's microphone to dictate, then **Send**. BearDeck presses that Reply button for you; nothing goes out
+until you send. It works while the notification is still there: once you read it in the app, it is gone from the
+widget too. Turn replies off with the widget's *Reply from the panel* option.
+
 ## Pen pad (draw and sign)
 
 The **Pen pad** widget turns a tablet with a pen into a drawing tablet for Windows: the pen arrives as a real Windows pen

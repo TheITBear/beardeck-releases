@@ -223,6 +223,12 @@ Messenger e WhatsApp: quante notifiche ci sono e gli ultimi messaggi. **Compaion
 tablet che mostra il widget**, e le loro notifiche non escono da quel dispositivo. La prima volta il widget chiede
 l'accesso alle notifiche (*Allow notification access*).
 
+**Muse** (l'agente AI di Meta, `com.facebook.aura`) è nell'elenco. Tocca un messaggio per aprire quella conversazione
+nella sua app. Un messaggio la cui notifica ha il pulsante **Rispondi** di Android (WhatsApp, Messenger, Muse…) mostra
+un campo di risposta: scrivi, oppure tocca il microfono della tastiera per dettare, poi **Send**. BearDeck preme per te
+quel pulsante Rispondi; non parte niente finché non invii. Funziona finché la notifica c'è: se la leggi nell'app,
+sparisce anche dal widget. Le risposte si disattivano con l'opzione *Reply from the panel* del widget.
+
 ## Pen pad (disegno e firma)
 
 Il widget **Pen pad** trasforma un tablet con la penna in una tavoletta grafica per Windows: la penna arriva come una

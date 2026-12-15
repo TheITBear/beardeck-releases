@@ -1,5 +1,11 @@
 # BearDeck changelog
 
+## 0.22.1
+- The 0.22.0 Android build stopped on a check for Android 5 (opening a Social message); fixed, nothing else changes.
+
+## 0.22.0
+- **Social widget**: **Muse** (Meta's AI agent) joins WhatsApp, Messenger, Instagram, Facebook and TikTok; tap a message to open that conversation; messages with Android's Reply button can be answered from the panel (type or dictate with the keyboard's microphone), only when you press Send.
+
 ## 0.21.0
 - **Hermes**: Hermes Agent sessions in the AI sessions widget, a **Hermes office** widget (gateway, your profiles as agents, kanban) and a Hermes page template, beside Ask AI.
 - New widgets: **Mail** (unread count of IMAP accounts, with a "there is unread mail" rule), **Gitea** (review requests, your pull requests, notifications), **Jellyfin**, the **phone's music queue**, Home Assistant **voice commands** (Tap to Talk), lyrics, pets; OpenCode, Cline, MiniMax and more in the AI providers; central-bank exchange rates; network speed units; a music visualizer page.

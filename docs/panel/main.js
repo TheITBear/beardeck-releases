@@ -193,7 +193,7 @@ export let pushVersion = null;
 export const D = { state: null, quotas: null, llamaswap: null, work: null, procs: null, push: {}, weather: null, calendar: null, notes: store.get('notes', []) };
 
 export const HIST = 90;
-export const hist = { cpu: [], gpu: [], ram: [], swap: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [] };
+export const hist = { cpu: [], gpu: [], ram: [], swap: [], vram: [], down: [], up: [], ping: [], gputemp: [], cputemp: [], hotspot: [], gpupower: [], gpuclock: [], cpupower: [], pcbattery: [] };
 export const pushHist = (k, v) => { const a = hist[k]; a.push(v ?? 0); if (a.length > HIST) a.shift(); };
 // the agent numbers its samples (pc.seq); a state sent again for a media or volume change carries the same one and
 // adds no point, so the charts move once per sample. Agents before seq send none: every state adds a point, as before
@@ -894,6 +894,36 @@ export const cpuSensors = (pc) => [pc?.cpuTemp != null ? `${Math.round(pc.cpuTem
   pc?.cpuPower != null ? `${Math.round(pc.cpuPower)} ${tp('W')}` : null].filter(Boolean).join(' · ');
 export const netMax = () => Math.max(1, ...hist.down, ...hist.up) * 1.15;
 
+/**
+ * The disk a widget's Drive option names, from pc.disks. Empty is the system drive, the one the agent marks isSystem
+ * (Windows' own drive, whatever its letter; "/" elsewhere). An agent from before that mark: "/", else C:, else the
+ * first one listed. A picked drive that is not listed now (unplugged) is null, not another drive.
+ */
+export function diskOf(s, drive) {
+  const disks = Array.isArray(s?.pc?.disks) ? s.pc.disks.filter((d) => d && typeof d.name === 'string' && d.totalGb > 0) : [];
+  if (typeof drive === 'string' && drive) return disks.find((d) => d.name === drive) || null;
+  return disks.find((d) => d.isSystem === true) || disks.find((d) => d.name === '/') || disks.find((d) => /^c:$/i.test(d.name)) || disks[0] || null;
+}
+const diskPct = (d) => (d && Number.isFinite(d.usedGb) ? Math.min(100, Math.max(0, (d.usedGb / d.totalGb) * 100)) : null);
+export const diskHistKey = (name) => 'disk:' + name;
+/** The disk usage metric for one drive (see diskOf); METRICS.disk is the system drive's. */
+export function diskMetric(drive) {
+  const pick = (s) => diskOf(s, drive);
+  return { label: 'DISK', name: 'Disk', color: '--disk', unit: '%', max: () => 100,
+    val: (s) => diskPct(pick(s)), pct: (s) => diskPct(pick(s)),
+    sub: (s) => { const d = pick(s); return d ? `${Math.round(d.usedGb)} / ${Math.round(d.totalGb)} ${tp('GB')}` : tp('No disk data'); },
+    // the drive's own name, for a label; "/" says nothing a plain DISK doesn't
+    title: (s) => { const d = pick(s); return d && d.name !== '/' ? d.name : ''; },
+    get hist() {
+      const d = pick(D.state);
+      const k = diskHistKey(d ? d.name : '');
+      if (!hist[k]) hist[k] = [];
+      return k;
+    } };
+}
+/** A widget's metric: the Drive option picks the disk for "disk", the rest come from METRICS as they are. */
+export const metricOf = (key, o) => (key === 'disk' ? diskMetric(o?.drive) : METRICS[key]);
+
 export const METRICS = {
   cpu: { label: 'CPU', name: 'Processor', color: '--cpu', unit: '%', max: () => 100, val: (s) => s.pc?.cpu,
     sub: (s) => {
@@ -916,6 +946,7 @@ export const METRICS = {
   swap: { label: 'SWAP', name: 'Swap', color: '--swap', unit: 'GB', max: (s) => s.pc?.swapTotalGb || 1, val: (s) => s.pc?.swapUsedGb, fmt: swapGb,
     pct: (s) => (s.pc?.swapTotalGb ? (s.pc.swapUsedGb / s.pc.swapTotalGb) * 100 : null),
     sub: (s) => (s.pc?.swapTotalGb ? `${swapGb(s.pc.swapUsedGb)} / ${swapGb(s.pc.swapTotalGb)} ${tp('GB')}` : tp('No swap')) },
+  disk: diskMetric(''),
   vram: { label: 'VRAM', name: 'Video memory', color: '--gpu', unit: '%', max: () => 100,
     val: (s) => { const m = gpuMem(gpuOf(s)); return m ? (m.used / m.total) * 100 : null; },
     sub: (s) => { const m = gpuMem(gpuOf(s)); return m ? memText(m) : tp('No GPU data'); } },
@@ -955,6 +986,15 @@ export const METRICS = {
     sub: (s) => (s.pc?.cpuTemp == null ? tp('needs LibreHardwareMonitor') : shortCpu(s.pc?.cpuName)) },
   cpupower: { label: 'CPU POWER', name: 'CPU power', color: '--cpupower', unit: 'W', max: () => Math.max(...hist.cpupower, 50), val: (s) => s.pc?.cpuPower,
     sub: (s) => (s.pc?.cpuPower != null ? shortCpu(s.pc?.cpuName) : s.os === 'windows' ? tp('needs LibreHardwareMonitor') : tp('No power data')) },
+  pcbattery: { label: 'Computer battery', name: 'Computer battery', color: '--ram', highIsGood: true,
+    unit: (s) => s.pc?.battery?.percent == null ? '' : '%', max: () => 100, val: (s) => s.pc?.battery?.percent,
+    sub: (s) => {
+      const b = s.pc?.battery;
+      if (b?.percent == null) return t('w.pcBattery.empty');
+      const status = b.status === 'charging' ? t('w.pcBattery.charging') : b.status === 'plugged' ? t('w.pcBattery.plugged')
+        : b.status === 'battery' ? t('w.pcBattery.onBattery') : '';
+      return [status, b.secondsRemaining == null ? '' : fmtDur(b.secondsRemaining * 1000)].filter(Boolean).join(' · ');
+    } },
 };
 
 export function metricText(m, s) {
@@ -3390,7 +3430,7 @@ export function noteFrameTouch() { lastTouch = lastFrameTouch = Date.now(); }
 export function frameSwipe(dir) {
   if (mainCount < 2 || curPage < 0) return;
   noteFrameTouch();
-  if (curPage >= mainCount) return; // a swipe on a sub page goes nowhere
+  if (curPage >= mainCount || !swipeCanTurn()) return; // a swipe on a sub page goes nowhere, nor any with swipes off
   const base = navBase() < mainCount ? navBase() : curPage;
   if (ringOn()) { ringCenter(); goPage((base + dir + mainCount) % mainCount, false, true); return; }   // raw: a swipe slides, it never fades
   const i = base + dir;
@@ -3627,6 +3667,10 @@ export function requestPage(d) {
   const page = byId >= 0 ? byId : resolvePage(d.page);
   if (page < 0) return;
   if (rule) {
+    // Keep the request object that owns the countdown. Dismissal removes it, so a later retry is welcome.
+    if (d.hold && navQueue.some((r) => r.kind === 'goto' && r.hold && r.rule === rule && r.page === page
+      && r.priority === (d.priority ?? 5) && r.countdown === d.countdown && r.now === !!d.now
+      && r.name === (d.name || null) && r.detail === (d.detail || ''))) return;
     // the rule ended and came back before its "back" ran: just stay
     const back = navQueue.find((r) => r.kind === 'back' && r.rule === rule);
     navQueue = navQueue.filter((r) => r.rule !== rule);
@@ -4253,13 +4297,100 @@ function swipeTurnsPage(el) {
   return true;
 }
 
+/** Whether a sideways move that starts on el belongs to el (a slider, the volume bar, a list, the station carousel), not to the pager. */
+function swipeOwnedByTarget(el) {
+  return !!el.closest?.('input, textarea, select, [contenteditable], .s-list, .vb, .radio-carousel-track, .ac-dial') || !swipeTurnsPage(el);
+}
+
+/**
+ * How far a finger must slide sideways before the pager starts to turn the page (#1875). "normal" is the browser's
+ * own pan, which starts after a few pixels, so a tap whose finger slips a little can be read as a quick swipe.
+ * "short" and "long" hold the pan back until the finger has slid that far sideways; "off" leaves page turns to the
+ * dots, the page bar and the volume keys.
+ */
+export function pageSwipe() {
+  const mode = cfg.display?.pageSwipe;
+  return mode === 'off' || mode === 'short' || mode === 'long' ? mode : 'normal';
+}
+/** The sideways travel (CSS px) the pan is held back for: none for "normal", about 3 mm or a sixth of the page. */
+function swipeHoldPx() {
+  const mode = pageSwipe();
+  return mode === 'short' ? Math.max(24, pageWidth() / 24) : mode === 'long' ? Math.max(64, pageWidth() / 6) : 0;
+}
+/** The travel a quick swipe needs to wrap at either end: today's 40 px, or further when the pan is held back further. */
+function swipeMinPx() { return Math.max(40, swipeHoldPx()); }
+function swipeCanTurn() { return pageSwipe() !== 'off'; }
+function applyPageSwipe() { document.body.classList.toggle('no-page-swipe', !swipeCanTurn()); }
+
+// The pan held back for "short" and "long": a finger that has not yet slid far enough sideways can't start the
+// native scroll, so a tap that slips stays on its page. Mostly up-and-down moves are let go at once, so lists scroll.
+let swipeHold = null; // { x, y, at, target, free, moved }
+pager.addEventListener('touchstart', (e) => {
+  // only where a sideways slide would turn the page: sliders, dials and text fields keep their own moves
+  swipeHold = swipeHoldPx() > 0 && e.touches.length === 1 && !swipeOwnedByTarget(e.target)
+    ? { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now(), target: e.target, free: false, moved: false } : null;
+}, { passive: true });
+pager.addEventListener('touchmove', (e) => {
+  if (!swipeHold || swipeHold.free) return;
+  if (e.touches.length !== 1 || !e.cancelable) { swipeHold.free = true; return; }
+  const dx = Math.abs(e.touches[0].clientX - swipeHold.x);
+  const dy = Math.abs(e.touches[0].clientY - swipeHold.y);
+  if ((dy > 10 && dy > dx) || dx >= swipeHoldPx()) { swipeHold.free = true; return; }
+  e.preventDefault();
+  swipeHold.moved = true;
+}, { passive: false });
+
+// The browser gives up a tap once the finger has moved past its own small slop, even though the held-back pan never
+// started, so a slipped tap would do nothing at all. It stays a tap: when no click follows a quick touch that only
+// slipped, and the finger lifted still within the hold distance, the panel clicks where the finger came down. A real
+// click on the same target that still comes later is dropped, so a tap never counts twice; a click anywhere else, or
+// after the next touch has started, is left alone.
+let slipTap = null;    // { target }: a slipped tap waiting to see whether the browser clicks by itself
+let slipClick = null;  // { at, target }: the panel's click for a slipped tap, until its late twin or the next touch
+let touchSeq = 0;      // bumped by every touch start, so a slipped tap can tell that a newer touch began
+/** Whether a click on el belongs to the tap that came down on target. */
+function sameTap(target, el) {
+  if (!(el instanceof Node)) return false;
+  return target === el || target.contains(el) || (el !== document.body && el !== document.documentElement && el.contains(target));
+}
+pager.addEventListener('touchend', (e) => {
+  const h = swipeHold;
+  swipeHold = null;
+  if (!h || h.free || !h.moved || e.touches.length || Date.now() - h.at > 500) return;
+  // the last touchmove can come well before the lift: a finger released far from where it came down is no tap
+  const end = e.changedTouches?.[0];
+  if (end) {
+    const dx = Math.abs(end.clientX - h.x), dy = Math.abs(end.clientY - h.y);
+    if (dx >= swipeHoldPx() || (dy > 10 && dy > dx)) return;
+  }
+  const mine = slipTap = { target: h.target, seq: touchSeq };
+  setTimeout(() => {
+    if (slipTap !== mine) return;   // the browser clicked after all
+    slipTap = null;
+    if (!h.target.isConnected) return;
+    // a touch that started since this one lifted owns its own click: only guard against the late twin if none did
+    if (mine.seq === touchSeq) slipClick = { at: Date.now(), target: h.target };
+    h.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: h.x, clientY: h.y }));
+  }, 80);
+}, { passive: true });
+pager.addEventListener('touchcancel', () => { swipeHold = null; }, { passive: true });
+window.addEventListener('touchstart', () => { slipClick = null; touchSeq++; }, { capture: true, passive: true });
+window.addEventListener('click', (e) => {
+  if (!e.isTrusted) return;
+  if (slipTap && sameTap(slipTap.target, e.target)) { slipTap = null; return; }
+  const c = slipClick;
+  if (c && Date.now() - c.at < 400 && sameTap(c.target, e.target)) {
+    slipClick = null;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }
+}, true);
+
 pager.addEventListener('touchstart', (e) => {
   swipeTracking = false;
   if (e.touches.length !== 1 || mainCount < 2 || curPage >= mainCount) return;
   // Dragging a slider, the volume bar, a list or the station carousel must never flip (or wrap) the page.
   // The position bar and the volume's cover let a quick swipe through (#881); a held drag on them is caught below.
-  if (volDragging || e.target.closest?.('input, textarea, select, [contenteditable], .s-list, .vb, .radio-carousel-track, .ac-dial')
-    || !swipeTurnsPage(e.target)) return;
+  if (volDragging || swipeOwnedByTarget(e.target)) return;
   swipeStartX = e.touches[0].clientX;
   swipeStartY = e.touches[0].clientY;
   swipeStartSlot = slotOf(curPage);
@@ -4285,7 +4416,7 @@ function finishSwipe(x, y) {
   const dy = y - swipeStartY;
   const dt = Date.now() - swipeStartTime;
 
-  if (dt < 700 && Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+  if (swipeCanTurn() && dt < 700 && Math.abs(dx) >= swipeMinPx() && Math.abs(dx) > Math.abs(dy) * 1.3) {
     // at the row's real ends: in a ring the page is never there once the pager has settled, so this is the rare
     // swipe that came before the ring could turn
     const n = mainCount, slot = slotOf(curPage);
@@ -4580,9 +4711,12 @@ window.addEventListener('blur', clearActiveInput);
 
 // ---------------------------------------------------------------- clock tick & night mode
 export function parseHM(s) { const [hh, mm] = (s || '0:0').split(':').map(Number); return hh * 60 + (mm || 0); }
+// the night schedule is the user's once some settings are known: before the first config arrives on a phone that has
+// never had one, the default schedule must not black out the panel and take its first touches
+let nightKnown = PREVIEW || !!store.get('cfg', null);
 export function isNight(now) {
   const n = cfg.night || {};
-  if (!n.enabled) return false;
+  if (!n.enabled || !nightKnown) return false;
   const t = now.getHours() * 60 + now.getMinutes();
   const a = parseHM(n.start), b = parseHM(n.end);
   return a <= b ? t >= a && t < b : t >= a || t < b;
@@ -5111,12 +5245,21 @@ function applyTheme() {
   const chosen = cfg.display?.theme;
   const theme = chosen === 'system' ? (systemIsLight() ? 'white' : 'default') : chosen;
   // BEARDECK: honey (dark) and honey-light, which runs on top of white (theme-honey.css)
-  let name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth', 'honey'].includes(theme) ? theme : 'default';
+  let name = ['amoled', 'midnight', 'warm', 'graphite', 'white', 'instrument', 'terminal', 'neumorphism', 'depth', 'umber', 'slate', 'paper', 'honey'].includes(theme) ? theme : 'default';
   if (theme === 'honey-light') name = 'white';
   document.documentElement.classList.toggle('honey-light', theme === 'honey-light');
-  document.body.dataset.theme = name;
-  // on <html> too: theme-instrument.css sets its colours there, for everything under it (#1260)
-  document.documentElement.dataset.theme = name;
+  // Paper is the White theme's light rules with its own colours (style.css, body[data-palette="paper"])
+  const paper = name === 'paper';
+  for (const el of [document.body, document.documentElement]) {
+    el.dataset.theme = paper ? 'white' : name;
+    if (paper) el.dataset.palette = 'paper'; else delete el.dataset.palette;
+  }
+  // on <html>: style.css maps it to --panel-font. A widget that measured its text in the old font (Stocks) refits on the event.
+  const fontStyle = cfg.display?.fontStyle || 'system';
+  if (document.documentElement.dataset.fontStyle !== fontStyle) {
+    document.documentElement.dataset.fontStyle = fontStyle;
+    window.dispatchEvent(new Event('beardeck-fontstyle'));
+  }
   depthMotion(name === 'depth');
   return name;
 }
@@ -5133,10 +5276,11 @@ export function applyDisplay() {
   // and the terminal theme its phosphor green
   const stock = !d.accent || d.accent.toLowerCase() === '#2dd4bf';
   const honey = theme === 'honey' || d.theme === 'honey-light'; // BEARDECK: honey amber unless the user picked a colour
-  const accent = (theme === 'instrument' || theme === 'terminal' || honey) && stock ? null : hexToRgb(d.accent);
+  const quietAccent = { umber: '214, 160, 110', slate: '122, 162, 196', paper: '15, 118, 110' }[theme];
+  const accent = (theme === 'instrument' || theme === 'terminal' || quietAccent || honey) && stock ? null : hexToRgb(d.accent);
   const before = DEFAULT_AMBIENT;
   const beforeTint = artTint;
-  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : d.theme === 'honey-light' ? '180, 83, 9' : honey ? '245, 165, 36' : '45, 212, 191');
+  DEFAULT_AMBIENT = accent || (theme === 'instrument' ? '255, 106, 43' : theme === 'terminal' ? '51, 255, 102' : d.theme === 'honey-light' ? '180, 83, 9' : honey ? '245, 165, 36' : quietAccent || '45, 212, 191');
   document.documentElement.style.setProperty('--accent', `rgb(${DEFAULT_AMBIENT})`);
   displayTint = tintLevel(d.artTint);
   tintBoundsOf = null; // the theme may have changed its text colours: read them again
@@ -5148,6 +5292,7 @@ export function applyDisplay() {
   const fill = d.widgetFill ?? 100;
   document.body.style.setProperty('--global-tile-fill', String(Math.max(0, Math.min(100, fill)) / 100));
   document.body.classList.toggle('no-shadows', d.noShadows === true);
+  applyPageSwipe();
   if (langChanged) { buildLayout(); renderApproval(); }
   ringSettle(); // the ring switched on or off, or reduced motion changed under it
   setActive(); // and pages that just became (or stopped being) neighbours catch up
@@ -5185,6 +5330,7 @@ export async function loadConfig() {
     const first = cfgVersion === null;
     cfg = { ...DEFAULT_CFG, ...r.config };
     cfgVersion = r.version;
+    nightKnown = true;
     appliedConfigRequest = request;
     const changed = JSON.stringify(cfg) !== before;
     if (first || changed) {
@@ -5194,6 +5340,9 @@ export async function loadConfig() {
         nightBeforeBuild();
         buildLayout();
         applyDisplay();
+        // the night screen follows the new settings now, not at the next tick: a schedule turned off (or the
+        // default one, shown before the first config arrives) must not take the next touch
+        reconcileUnreachableNight();
       }
       loadWeather();
     }
@@ -5391,6 +5540,14 @@ export function applyState(s, replayGen = null) {
       pushHist('gpupower', pc.gpu?.power ?? pc.gpu?.powerPct);
       pushHist('gpuclock', pc.gpu?.clock);
       pushHist('cpupower', pc.cpuPower);
+      if (pc.battery?.percent != null) pushHist('pcbattery', pc.battery.percent);
+      // one series per drive, so a chart of any drive has its history whichever one a widget picks
+      for (const dk of Array.isArray(pc.disks) ? pc.disks : []) {
+        if (!dk || typeof dk.name !== 'string' || !(dk.totalGb > 0)) continue;
+        const k = diskHistKey(dk.name);
+        if (!hist[k]) hist[k] = [];
+        pushHist(k, diskPct(dk));
+      }
     }
   }
   emit('state');

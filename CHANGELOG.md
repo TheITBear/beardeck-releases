@@ -1,5 +1,13 @@
 # BearDeck changelog
 
+## 0.25.0
+- **Font choice**: System, Rounded, Serif or Mono in Settings › Display; with Honey Glass the System choice keeps Inter.
+- **Three quiet themes**: Umber, Slate and Paper, next to Honey Glass.
+- **Turn pages by swiping** (Off, Short, Normal, Long), a **Weather** page template, disk used and the computer battery as metrics, a per-widget option to hide the Agenda end time.
+- Notifications widget: swipe one away, tap to read it. Rules for people joining or leaving a Discord voice channel.
+- The panel now follows the phone's rotation lock; one key turns the computer screens off and on (Windows).
+- Linux: listen to PC audio natively with PipeWire.
+
 ## 0.24.0
 - **Claude Code on other machines**: approvals and reply cards from Claude Code running on another computer, one named key per machine (off until you add one).
 - **Resize cards on the phone**: a switch in Settings › Display, then drag a card's corner (off by default).

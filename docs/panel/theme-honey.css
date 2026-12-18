@@ -33,7 +33,7 @@ html.honey-light body[data-theme="white"] {
 
 /* ---------- type: Inter everywhere, numbers tight and tabular ---------- */
 html[data-theme="honey"] body,
-html.honey-light body { font-family: "BD Inter", Roboto, system-ui, sans-serif; letter-spacing: -.005em; }
+html.honey-light body { font-family: var(--panel-font, "BD Inter", Roboto, system-ui, sans-serif); /* Settings › Display › Font wins over Inter */ letter-spacing: -.005em; }
 html[data-theme="honey"] .w-stat .t-val,
 html.honey-light .w-stat .t-val { letter-spacing: -.03em; font-feature-settings: "tnum" 1; }
 html[data-theme="honey"] .w-title,

@@ -1,5 +1,12 @@
 # BearDeck changelog
 
+## 0.24.0
+- **Claude Code on other machines**: approvals and reply cards from Claude Code running on another computer, one named key per machine (off until you add one).
+- **Resize cards on the phone**: a switch in Settings › Display, then drag a card's corner (off by default).
+- **Album art tint**: Vivid and Immersive levels with the cover's colours, a level per page.
+- Widgets that hide when they have nothing to show (Lyrics, Notifications, Agenda, Next up, AI sessions); the sung lyric line in the media widget; live FPS and play time in Games; an optional Agenda countdown; a rounded-tile icon style for keys.
+- Quota conditions in rules (low quota, error, stale data); Kimi for Coding, OpenCode Go and extra Codex profiles; Kiro sessions; Logitech device batteries; sub pages folded in the page list.
+
 ## 0.23.1
 - The 0.23.0 build stopped on a name that the BearDeck rename makes ambiguous; fixed, nothing else changes.
 

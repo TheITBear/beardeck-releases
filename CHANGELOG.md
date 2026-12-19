@@ -1,5 +1,12 @@
 # BearDeck changelog
 
+## 0.26.0
+- **Security**: a phone on the USB cable is used only after you click **Trust** for it in the settings page (a banner shows it until you do); on Windows and Linux, programs of other accounts can no longer reach the local port; only the phone itself, with its key, can say it is connected.
+- **Control the computer from its screen** in the Camera widget, with a Keys row (shortcuts and held modifiers); a **Numpad** widget; a **TrueNAS** widget and page template.
+- A Bluetooth headset microphone as the phone mic; output selection per app in the mixer; fullscreen video in web page widgets; an optional click on every tap.
+- **Translations** can be corrected in Settings › System › Translations, and the phones show the corrections.
+- GitHub Copilot sessions and quotas (opt-in), dual-ring quota layouts, processes grouped by app, approval card text size, night-screen text colour, four lyric styles, a New Year fireworks show.
+
 ## 0.25.0
 - **Font choice**: System, Rounded, Serif or Mono in Settings › Display; with Honey Glass the System choice keeps Inter.
 - **Three quiet themes**: Umber, Slate and Paper, next to Honey Glass.

@@ -1,8 +1,8 @@
-import { API, PANEL_HEADERS, api, bridge, cfg, fmtHM, h, haptic, toast, tp } from '../main.js';
+import { API, PANEL_HEADERS, api, bridge, cfg, fmtDur, fmtHM, fmtMem, h, haptic, toast, tp } from '../main.js';
 import { W } from '../registry.js';
 import { every } from './helpers.js';
 
-// ---------------------------------------------------------------- BEARDECK widgets: OctoPrint, Social, Pen pad
+// ---------------------------------------------------------------- BEARDECK widgets: OctoPrint, Situation room, Social, Pen pad
 
 const fmtLeft = (s) => {
   if (s == null || !isFinite(s)) return '—';
@@ -187,5 +187,103 @@ W['pen-pad'] = {
     };
     pad.onpointerup = pad.onpointercancel = (e) => { if (!down || !accept(e)) return; down = false; send('up', e); };
     return {};
+  },
+};
+
+// Situation room: Proxmox VE, Zabbix and Veeam B&R (BearDeck/Infra.cs). The computer reads each server with the token it
+// keeps and returns names and states only. A Zabbix problem can be acknowledged with a long press when the widget allows it.
+const SEV = ['#94a3b8', '#60a5fa', '#facc15', '#fb923c', '#f87171', '#dc2626']; // not classified … disaster
+const SEV_NAMES = ['Not classified', 'Information', 'Warning', 'Average', 'High', 'Disaster'];
+const INFRA_ERRORS = { auth: 'Token or password refused', untrusted: 'Certificate not trusted: open Test in the settings', timeout: 'The server does not answer', notApi: 'Not the expected API', redirect: 'The address redirects' };
+const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+const ago = (ms) => (ms ? fmtDur(Date.now() - ms) : '—');
+const infraBar = (p, warn = 80, bad = 92) => {
+  const bar = h('div'); bar.style.cssText = 'height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;flex:1;min-width:30px';
+  const fill = h('i'); fill.style.cssText = `display:block;height:100%;width:${Math.min(100, p)}%;background:${p >= bad ? '#f87171' : p >= warn ? '#fb923c' : 'var(--accent)'}`;
+  bar.append(fill); return bar;
+};
+const infraRow = (...c) => { const d = h('div', null, ...c); d.style.cssText = 'display:flex;gap:8px;align-items:center;font-size:12px;min-width:0'; return d; };
+const clip = (text) => { const s = h('span', null, text); s.style.cssText = 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'; return s; };
+const chip = (n, label, color) => {
+  const c = h('div', null, h('b', null, String(n)), h('span', null, label));
+  c.style.cssText = `display:flex;flex-direction:column;align-items:center;flex:1;padding:4px 2px;border-radius:10px;background:${n ? color + '33' : 'rgba(255,255,255,.05)'};font-size:11px`;
+  c.firstChild.style.cssText = 'font-size:20px;line-height:1.1'; return c;
+};
+
+function proxmoxView(d) {
+  const nodes = d.nodes.map((n) => infraRow(h('span', null, n.online ? '🟢' : '🔴'), clip(n.name),
+    h('span', null, 'CPU ' + Math.round(n.cpu * 100) + '%'), infraBar(Math.round(n.cpu * 100)),
+    h('span', null, 'RAM ' + pct(n.mem, n.maxmem) + '%'), infraBar(pct(n.mem, n.maxmem))));
+  const guests = infraRow(h('b', null, '▶ ' + d.running), h('span', null, tp('running')), h('b', null, '■ ' + d.stopped), h('span', null, tp('stopped')));
+  const top = d.top.slice(0, 4).map((g) => infraRow(h('span', null, g.type === 'lxc' ? '📦' : '🖥️'), clip(g.name), h('span', null, Math.round(g.cpu * 100) + '%'), h('span', null, fmtMem(g.mem / 1048576))));
+  const disks = d.storage.slice(0, 3).map((s) => infraRow(h('span', null, '💾'), clip(s.name + (s.node ? ' · ' + s.node : '')), infraBar(pct(s.used, s.total)), h('span', null, pct(s.used, s.total) + '%')));
+  return [...nodes, guests, ...top, ...disks];
+}
+
+function zabbixView(srv, allowAck, ack) {
+  const d = srv.data;
+  const chips = h('div', null, ...[5, 4, 3, 2].map((i) => chip(d.counts[i], tp(SEV_NAMES[i]), SEV[i])));
+  chips.style.cssText = 'display:flex;gap:4px';
+  if (!d.problems.length) return [chips, h('div', 'empty', '✅ ' + tp('No problems'))];
+  const items = d.problems.map((p) => {
+    const row = infraRow(h('i'), clip(p.name), h('span', null, ago(p.clock)));
+    row.firstChild.style.cssText = `width:8px;height:8px;border-radius:50%;flex:none;background:${SEV[p.severity]}`;
+    const box = h('div', null, row, infraRow(h('span', null, (p.ack ? '✔︎ ' : '') + p.host)));
+    box.lastChild.style.opacity = '.6';
+    box.style.cssText = `padding:4px 6px;border-radius:8px;background:rgba(255,255,255,.04);${p.ack ? 'opacity:.55' : ''}`;
+    if (allowAck && !p.ack) {
+      // acknowledging changes the problem in Zabbix: a long press, like cancelling a print
+      let timer = 0;
+      box.onpointerdown = () => { timer = setTimeout(() => ack(srv, p), 900); };
+      box.onpointerup = box.onpointerleave = () => clearTimeout(timer);
+    }
+    return box;
+  });
+  const list = h('div', null, ...items); list.style.cssText = 'display:flex;flex-direction:column;gap:4px;overflow:auto;min-height:0';
+  return [chips, list];
+}
+
+function veeamView(d) {
+  const chips = h('div', null, chip(d.failed, tp('Failed'), '#f87171'), chip(d.warning, tp('Warning'), '#fb923c'), chip(d.success, tp('Success'), '#4ade80'), chip(d.running, tp('Running'), '#60a5fa'));
+  chips.style.cssText = 'display:flex;gap:4px';
+  const icon = { Failed: '❌', Warning: '⚠️', Success: '✅' };
+  const jobs = d.jobs.map((j) => infraRow(h('span', null, j.status.toLowerCase() === 'running' ? '⏳' : icon[j.result] || '•'), clip(j.name),
+    h('span', null, j.lastRun ? ago(j.lastRun) : tp('never'))));
+  const list = h('div', null, ...jobs); list.style.cssText = 'display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0';
+  return [chips, list];
+}
+
+W.infra = {
+  needs: ['tick'],
+  create(box, { o }) {
+    box.classList.add('infra');
+    box.style.cssText += ';display:flex;flex-direction:column;gap:6px;overflow:hidden';
+    let data = null, failed = false, sig = '';
+    const want = String(o.server || '').trim().toLowerCase(), kind = ['proxmox', 'zabbix', 'veeam'].includes(o.kind) ? o.kind : '';
+    const ack = async (srv, p) => {
+      haptic();
+      try {
+        const r = await fetch(`${API}/beardeck/infra/ack?name=${encodeURIComponent(srv.name)}&id=${encodeURIComponent(p.id)}`, { method: 'POST', headers: PANEL_HEADERS });
+        const j = await r.json().catch(() => ({}));
+        toast(r.ok ? tp('Acknowledged') : j.error || 'HTTP ' + r.status);
+        if (r.ok) { p.ack = true; sig = ''; render(); }
+      } catch (_) { toast(tp('No answer from the computer')); }
+    };
+    const render = () => {
+      const key = JSON.stringify([data, failed, Math.floor(Date.now() / 60000)], (k, v) => (k === 'at' ? undefined : v));
+      if (key === sig) return; sig = key;
+      if (!data) { box.replaceChildren(h('div', 'empty', failed ? tp('Not available') : tp('Loading…'))); return; }
+      const srv = (data.servers || []).find((s) => (want ? s.name.toLowerCase() === want : !kind || s.kind === kind));
+      if (!srv) { box.replaceChildren(h('div', 'empty', tp('Add the server in the computer’s settings: Shortcuts › Situation room'))); return; }
+      const title = h('div', 'w-title', (o.title || srv.name) + ' · ' + { proxmox: 'Proxmox', zabbix: 'Zabbix', veeam: 'Veeam' }[srv.kind]);
+      if (!srv.ok) { box.replaceChildren(title, h('div', 'st-error', tp(INFRA_ERRORS[srv.error] || 'The server does not answer'))); return; }
+      const body = srv.kind === 'proxmox' ? proxmoxView(srv.data) : srv.kind === 'zabbix' ? zabbixView(srv, o.control === true, ack) : veeamView(srv.data);
+      box.replaceChildren(title, ...body);
+    };
+    const tick = every(30000, async () => {
+      try { data = await api('/beardeck/infra', 'GET', 20000); failed = false; } catch (_) { failed = true; }
+      render();
+    });
+    return { update: () => { tick(); render(); } };
   },
 };

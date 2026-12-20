@@ -12,6 +12,9 @@ quello che i widget mostrano.
 - [Webhook](#webhook) (qualsiasi dato sul pannello)
 - [n8n](#n8n) (posta, Notion e centinaia di altre app)
 - [Teams e Google Meet](#teams-e-google-meet) (microfono, camera, dispositivi, stato di Teams)
+- [Pulsanti webhook](#pulsanti-webhook) (n8n, Home Assistant, Make: un pulsante che avvia un workflow)
+- [Situation room](#situation-room) (Proxmox VE, Zabbix, Veeam)
+- [Ask AI a voce](#ask-ai-a-voce) (Claude, ChatGPT, Hermes)
 
 ---
 
@@ -258,3 +261,46 @@ Teams deve essere aperto su almeno un dispositivo, altrimenti Microsoft ti mostr
 Un pulsante con `"cmd": "builtin:webhook"` e `"args": "<nome azione>"` invia in POST il `body` di quell'azione al suo
 `url`, con il segreto nell'header. Funziona con qualsiasi webhook, non solo Teams: le azioni stanno in
 `beardeck-feeds.json`, mai nelle impostazioni che il telefono può leggere.
+
+---
+
+## Pulsanti webhook
+
+Un pulsante sul telefono che invia in POST un JSON a un webhook: un workflow n8n, un webhook di Home Assistant, Make,
+qualsiasi indirizzo https.
+
+1. **n8n**: nodo *Webhook*, metodo POST, *Authentication* › **Header Auth** con nome `X-BearDeck-Key` e un segreto lungo
+   (`openssl rand -hex 32`). Copia l'URL di produzione e attiva il workflow.
+2. **Impostazioni › Shortcuts › Webhook actions**: nome (es. `luci-studio`), indirizzo, header, segreto e, se serve, un
+   body JSON (`{"room": "studio"}`; vuoto = `{"action": "<nome>"}`). **Test** lo invia una volta e dice se il webhook ha
+   risposto OK. **Save action**.
+3. **＋** accanto all'azione aggiunge un pulsante al deck; premi **Save** in alto.
+
+Il segreto resta in `beardeck-feeds.json` sul computer e non viene più mostrato; il telefono conosce solo il nome
+dell'azione. Solo https (http solo verso questo computer), niente redirect. Dopo ogni pulsante i [feed](#feed-beardeck-legge-da-n8n-consigliato)
+vengono riletti subito, così il risultato compare sul pannello in pochi secondi.
+
+## Situation room
+
+Il widget **Situation room** (modello di pagina con lo stesso nome) mostra un server per riquadro:
+
+| Server | Cosa mostra | Account da creare |
+|---|---|---|
+| **Proxmox VE** | nodi (CPU, RAM, online), guest accesi e spenti, i più carichi, storage più pieni | Datacenter › Permissions › API Tokens: un token per un utente con ruolo **PVEAuditor** (sola lettura). Utente = id del token `utente@pam!beardeck`, segreto = il suo valore. Indirizzo `https://pve:8006` |
+| **Zabbix 6.4+** | problemi aperti per gravità, con host e da quanto | Users › API tokens. Indirizzo dell'interfaccia web. Per riconoscere un problema dal telefono (pressione lunga, opzione del widget) l'utente del token deve avere permesso di scrittura sul gruppo host |
+| **Veeam B&R 12** | job di backup con l'ultimo risultato, falliti e con avvisi per primi | un utente con ruolo **Backup Viewer**. Indirizzo `https://vbr:9419` (REST API) |
+
+**Impostazioni › Shortcuts › Situation room**: tipo, nome, indirizzo, utente/token, segreto, poi **Test**. Proxmox e Veeam
+hanno di solito un certificato autofirmato: Test mostra la sua impronta SHA-256; confrontala con quella del server
+(Proxmox: nodo › System › Certificates) e premi **Trust this certificate**, poi Test e Save. Il segreto parte solo
+dopo il controllo del certificato e non arriva mai al telefono.
+
+Nel widget scegli *Show*: il primo server, il primo Proxmox, Zabbix o Veeam, oppure un server per nome.
+
+## Ask AI a voce
+
+Il widget **Ask AI** ha un pulsante microfono: parli, la domanda compare nel campo e parte da sola. Con l'opzione
+**Read spoken questions' answers aloud** il telefono legge la risposta con la sua sintesi vocale (solo per le domande
+fatte a voce). Il riconoscimento è quello del telefono (lo stesso di Dettatura e Home Assistant voice): su un telefono
+senza servizi Google può mancare, e allora il microfono non compare. *Language* sceglie la lingua (es. `it-IT`);
+*Recognize on the phone only* usa il riconoscimento offline di Android 12+.

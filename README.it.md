@@ -58,7 +58,7 @@ Huawei e altri dispositivi senza servizi Google**; sul tablet le pagine hanno pi
   </tr>
 </table>
 
-<p align="center"><i>Ogni pagina la costruisci tu: 170 widget, 37 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
+<p align="center"><i>Ogni pagina la costruisci tu: 173 widget, 40 modelli di pagina, un editor drag-and-drop con anteprima dal vivo.</i></p>
 
 ## Perché BearDeck
 
@@ -66,10 +66,10 @@ Huawei e altri dispositivi senza servizi Google**; sul tablet le pagine hanno pi
 |---|---|
 | 🖥️ **Il computer, in diretta** | CPU, GPU, RAM, temperature, dischi, rete, processi, batteria di mouse e cuffie |
 | 🎛️ **Uno stream deck che hai già** | Scorciatoie ad app, file, tasti e macro; volume e dispositivi audio; musica; blocco, sospensione, schermo spento |
-| 🤖 **Gli agent AI sott'occhio** | Claude Code e altri agent di sviluppo: limiti di utilizzo, sessioni attive, approvi o neghi i loro permessi dal telefono |
+| 🤖 **Gli agent AI sott'occhio** | Claude Code e altri agent di sviluppo: limiti di utilizzo, sessioni attive, approvi o neghi i loro permessi dal telefono; chiedi a Claude, ChatGPT o Hermes, anche a voce |
 | 📅 **La tua giornata** | Calendari Google, Outlook e iCloud, fusi orari, timer, note, checklist |
-| 🏠 **Casa e homelab** | Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN |
-| 🔌 **Tutto il resto** | Feed e webhook: BearDeck legge JSON da n8n o da qualsiasi endpoint HTTPS, e script, job CI e automazioni inviano valori a qualsiasi widget |
+| 🏠 **Casa e homelab** | Home Assistant, MQTT, Docker, monitor ping, telecamere, Wake-on-LAN; una situation room per Proxmox VE, Zabbix e Veeam |
+| 🔌 **Tutto il resto** | Feed e webhook: BearDeck legge JSON da n8n o da qualsiasi endpoint HTTPS, i pulsanti avviano workflow n8n o Home Assistant, e script, job CI e automazioni inviano valori a qualsiasi widget |
 | 🔐 **Privato per scelta** | Nessun account, nessuna telemetria; i segreti restano sul computer; gli aggiornamenti sono verificati con checksum firmati |
 | 📱 **Un lavoro per i vecchi telefoni e tablet** | Android 5.0+, senza servizi Google, via USB o Wi-Fi/Tailscale |
 
@@ -85,7 +85,7 @@ Altro (in inglese): [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT
 
 ## Download
 
-Ultima versione: **v0.26.0** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Ultima versione: **v0.27.0** → [tutti i file](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | Per |
 |---|---|

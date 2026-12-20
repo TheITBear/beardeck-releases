@@ -1,10 +1,11 @@
-import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneMediaPlayers, phoneMediaPlayerIcon, selectPhoneMediaPlayer, openPhoneMediaPlayer, setPhoneMediaPlayerOrder, phoneAudio, phoneMute, phoneVolume, resolveMedia, setMediaChoice, LOCALE, mediaHtml, METRICS, metricOf, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, scrollBehavior, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, releaseArt, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, cpuModel, cpuSensors, degText, gpuFan, gpuPower, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, mainCount, gotoPageRef, tapPlayPause, endPlayHold, seekMedia, notePic } from '../main.js';
+import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneMediaPlayers, phoneMediaPlayerIcon, selectPhoneMediaPlayer, openPhoneMediaPlayer, setPhoneMediaPlayerOrder, phoneAudio, phoneMute, phoneVolume, resolveMedia, setMediaChoice, LOCALE, mediaHtml, METRICS, metricOf, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, scrollBehavior, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, releaseArt, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, cpuModel, cpuSensors, degText, gpuFan, gpuPower, store, t, tick, toast, toolTitle, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, mainCount, gotoPageRef, tapPlayPause, endPlayHold, seekMedia, notePic } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState, deckState, listenToggleButton, isSilencingSpeakers } from './controls.js';
 import { lyricAt, createLyricFetcher } from './lyrics.js';
 import { parseWidgets } from './stack.js';
 import { every, emptyHider } from './helpers.js';
+import { dictationErrors, dictationSessions } from './dictation-session.js'; // BEARDECK: Ask AI by voice
 
 function bindProcessLink(box, sortTarget) {
   if (!hasProcessesPage()) return;
@@ -1529,7 +1530,6 @@ W.sessions = {
     const statusText = (s) => s.status === 'busy' ? t('sess.working') : s.status === 'waiting' ? t('sess.waiting') : s.status === 'shell' ? t('sess.shell') : s.status === 'completed' ? t('sess.completed') : s.status === 'failed' ? t('sess.failed') : s.status === 'stopped' ? t('sess.stopped') : s.status === 'unknown' ? tp('unknown') : s.outcome === 'completed' ? t('sess.completed') : s.outcome === 'failed' ? t('sess.failed') : s.outcome === 'aborted' ? t('sess.aborted') : t('sess.idle');
     // The tool each session comes from: one glyph in the list, a glyph and a name in the details panel.
     const toolIcon = (tool) => tool === 'copilot' ? '✦' : tool === 'claude' ? '✳' : tool === 'codex' ? '◎' : tool === 'cursor' ? '◆' : tool === 'opencode' ? '◈' : tool === 'antigravity' ? Q_STYLE.antigravity.logo : tool === 'grok' ? Q_STYLE.grok.logo : tool === 'workbuddy' ? '❖' : tool === 'pi' ? 'π' : tool === 'gentle-shell' ? '❯' : tool === 'vibe' ? '◇' : tool === 'zcode' ? '⬡' : tool === 'minimax-code' ? '✻' : tool === 'commandcode' ? '⌘' : tool === 'hermes' ? '☿' : tool === 'cline' ? '⌬' : tool === 'kiro' ? Q_STYLE.kiro.logo : '◎';
-    const toolTitle = (tool) => tool === 'copilot' ? 'GitHub Copilot' : tool === 'claude' ? 'Claude Code' : tool === 'codex' ? 'Codex' : tool === 'cursor' ? 'Cursor' : tool === 'opencode' ? 'OpenCode' : tool === 'antigravity' ? 'Antigravity' : tool === 'grok' ? 'Grok' : tool === 'workbuddy' ? 'WorkBuddy' : tool === 'pi' ? 'Pi' : tool === 'gentle-shell' ? 'Gentle Shell' : tool === 'vibe' ? 'Mistral Vibe' : tool === 'zcode' ? 'zcode' : tool === 'minimax-code' ? 'MiniMax Code' : tool === 'commandcode' ? 'Command Code' : tool === 'hermes' ? 'Hermes' : tool === 'cline' ? 'Cline' : tool === 'kiro' ? 'Kiro' : 'Codex';
     const ageText = (since) => Date.now() - since < 60_000 ? 'just now' : shortDur(Date.now() - since) + ' ago';
     // A session's title is the main label and the project folder goes under it: Claude Code sends it only while
     // Settings › Claude Code › "Show session titles on the phone" is on, OpenCode only while "Show OpenCode session
@@ -1549,8 +1549,14 @@ W.sessions = {
       const refreshLabels = () => { for (const [el, st] of labels) el.textContent = stepAge(st); };
       const toolName = (n) => n.startsWith('mcp__') ? n.slice(5).replace(/__/g, ' › ') : n;
       const clip = (text, n) => text.length > n ? text.slice(0, n) + '…' : text;
+      const assistantLabel = () => s.tool === 'kiro' ? 'Kiro' : s.tool === 'opencode' ? 'OpenCode' : 'Claude';
+      const offNote = () => s.tool === 'kiro'
+        ? tp('The conversation is off. Turn it on in Settings › General › Kiro sessions › Show the conversation on the phone.')
+        : s.tool === 'opencode'
+          ? tp('The conversation is off. Turn it on in Settings › General › OpenCode › Show the conversation on the phone.')
+          : tp('The conversation is off. Turn it on in Settings › Claude Code › Show the conversation on the phone.');
       const message = (m, full) => h('div', 'conv-msg ' + m.role,
-        h('span', 'conv-who', m.role === 'user' ? tp('You') : s.tool === 'kiro' ? 'Kiro' : 'Claude'),
+        h('span', 'conv-who', m.role === 'user' ? tp('You') : assistantLabel()),
         h('div', full ? 'conv-text' : 'conv-text clamp', full ? m.text : clip(m.text, 500)));
       const render = () => {
         const prevList = box.querySelector('.conv-list');
@@ -1559,9 +1565,11 @@ W.sessions = {
         const top = prevList && !atEnd ? prevList.scrollTop : null;
         labels = [];
         if (!data.enabled) {
-          box.replaceChildren(h('p', 'session-note', s.tool === 'kiro'
-            ? tp('The conversation is off. Turn it on in Settings › General › Kiro sessions › Show the conversation on the phone.')
-            : tp('The conversation is off. Turn it on in Settings › Claude Code › Show the conversation on the phone.')));
+          box.replaceChildren(h('p', 'session-note', offNote()));
+          return;
+        }
+        if (data.unavailable) {
+          box.replaceChildren(h('p', 'session-note', tp('Could not read the conversation.')));
           return;
         }
         const messages = data.messages || [], steps = data.steps || [];
@@ -1781,7 +1789,7 @@ W.sessions = {
         panel.append(list);
       }
       if (s.tool === 'kiro' && s.credits != null) panel.append(h('p', 'session-note', tp('Credits are for this session; the plan\'s usage is on the AI quotas widget.')));
-      if (s.tool === 'claude' || s.tool === 'kiro') stopConversation = conversationSection(panel, s);
+      if (s.tool === 'claude' || s.tool === 'kiro' || s.tool === 'opencode') stopConversation = conversationSection(panel, s);
       backdrop.append(panel);
       document.body.append(backdrop);
       close.focus();
@@ -2406,13 +2414,18 @@ W.profiles = {
   },
 };
 
-// BEARDECK: Ask AI. The question goes to the computer, which asks Claude or ChatGPT with the API key it keeps
-// (BearDeck/AskAi.cs); the answer is shown as plain text. Follow-up questions keep the conversation until Reset.
+// BEARDECK: Ask AI. The question goes to the computer, which asks Claude, ChatGPT or Hermes with the key it keeps
+// (BearDeck/AskAi.cs); the answer is shown as plain text. Follow-up questions keep the conversation until New chat.
+// By voice: the mic uses the phone's own speech recognizer (the same one as Dictation and Home Assistant voice) and the
+// answer can be read aloud by the phone's text-to-speech. Nothing is recorded or stored.
+const SPOKEN_MAX = 3500; // Android's text-to-speech refuses much longer texts
+const spoken = (text) => text.replace(/```[\s\S]*?```/g, ' ').replace(/[*_#`>|]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim().slice(0, SPOKEN_MAX);
 W['ask-ai'] = {
   needs: [], // answers come back from its own request, nothing is pushed
   create(box, { o }) {
     const provider = ['chatgpt', 'hermes'].includes(o.provider) ? o.provider : 'claude';
     const name = { claude: 'Claude', chatgpt: 'ChatGPT', hermes: 'Hermes' }[provider];
+    const lang = String(o.language || '').trim();
     box.classList.add('ask-ai');
     box.style.cssText += ';display:flex;flex-direction:column;gap:6px';
     const log = h('div', 'ask-log'); log.style.cssText = 'flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35';
@@ -2420,30 +2433,63 @@ W['ask-ai'] = {
     input.style.cssText = 'flex:1;resize:none;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 8px;font:inherit';
     const send = h('button', 'ask-send', '➤'); send.type = 'button'; send.setAttribute('aria-label', tp('Send'));
     const reset = h('button', 'ask-reset', tp('New chat')); reset.type = 'button';
-    for (const b of [send, reset]) b.style.cssText = 'border:0;border-radius:10px;padding:6px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit';
+    // the mic shows where the phone has a speech recognizer and the widget's Voice option is on
+    const canVoice = o.voice !== false && !!(bridge?.listen && bridge.canListen?.());
+    const mic = canVoice ? h('button', 'ask-mic', icon('mic')) : null;
+    const buttons = [send, reset, mic].filter(Boolean);
+    for (const b of buttons) b.style.cssText = 'border:0;border-radius:10px;padding:6px 12px;background:rgba(255,255,255,.1);color:inherit;font:inherit';
+    let session = 0, speaking = false, alive = true;
+    const quiet = () => { if (speaking) { bridge?.stopHaVoice?.(); speaking = false; } };
     const bubble = (text, me) => {
       const d = h('div', me ? 'ask-q' : 'ask-a', text);
       d.style.cssText = `white-space:pre-wrap;padding:6px 9px;border-radius:10px;max-width:92%;${me ? 'align-self:flex-end;background:rgba(var(--ambient), .25)' : 'align-self:flex-start;background:rgba(255,255,255,.07)'}`;
       log.append(d); log.scrollTop = log.scrollHeight; return d;
     };
-    const ask = async () => {
+    const ask = async (byVoice = false) => {
       const q = input.value.trim(); if (!q || send.disabled) return;
-      haptic(); input.value = ''; bubble(q, true); const wait = bubble('…', false); send.disabled = true;
+      haptic(); quiet(); input.value = ''; bubble(q, true); const wait = bubble('…', false); send.disabled = true;
       try {
         const r = await fetch(`${API}/beardeck/ask?provider=${provider}&q=${encodeURIComponent(q)}`, { method: 'POST', cache: 'no-store', headers: { ...PANEL_HEADERS, 'X-BearDeck-Timeout': '95000' } });
         const j = await r.json().catch(() => ({}));
         wait.textContent = r.ok ? j.answer : '⚠️ ' + (j.error || 'HTTP ' + r.status);
+        // a question asked by voice gets its answer read aloud when the Read aloud option is on
+        if (alive && r.ok && byVoice && o.speak === true && j.answer && bridge?.speakHaVoice) speaking = bridge.speakHaVoice(spoken(j.answer), lang) === true;
       } catch (_) { wait.textContent = '⚠️ ' + tp('No answer from the computer'); }
       send.disabled = false; log.scrollTop = log.scrollHeight;
     };
-    send.onclick = ask;
+    const endListening = () => { if (session) dictationSessions.delete(session); session = 0; mic?.classList.remove('on'); if (mic) mic.style.background = 'rgba(255,255,255,.1)'; };
+    const onSpeech = (kind, text, id) => {
+      if (!alive || id !== session) return;
+      if (kind === 'ready') input.placeholder = t('w.dictate.listening');
+      else if (kind === 'partial') input.value = text;
+      else if (kind === 'final') { endListening(); input.placeholder = tp('Ask') + ' ' + name + '…'; input.value = text; if (text.trim()) ask(true); }
+      else if (kind === 'error') { endListening(); input.placeholder = tp('Ask') + ' ' + name + '…'; if (text !== 'cancelled') bubble('⚠️ ' + t(dictationErrors[text] || 'w.dictate.noMatch'), false); }
+    };
+    if (mic) {
+      mic.setAttribute('aria-label', t('w.dictate.listening'));
+      mic.onclick = () => {
+        haptic(); quiet();
+        if (session) { bridge.stopListening(session); return; }
+        session = bridge.listen(lang, o.offline === true) || 0;
+        if (!session) return;
+        dictationSessions.set(session, onSpeech);
+        mic.classList.add('on'); mic.style.background = 'rgba(var(--ambient), .45)';
+      };
+    }
+    send.onclick = () => ask();
     input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } };
-    reset.onclick = () => { haptic(); log.replaceChildren(); fetch(`${API}/beardeck/ask/reset?provider=${provider}`, { method: 'POST', headers: PANEL_HEADERS }).catch(() => {}); };
+    reset.onclick = () => { haptic(); quiet(); log.replaceChildren(); fetch(`${API}/beardeck/ask/reset?provider=${provider}`, { method: 'POST', headers: PANEL_HEADERS }).catch(() => {}); };
     const head = h('div', 'w-title', o.title || name); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center';
     head.append(reset);
-    const row = h('div', 'ask-row', input, send); row.style.cssText = 'display:flex;gap:6px;align-items:stretch';
+    const row = h('div', 'ask-row', ...(mic ? [mic] : []), input, send); row.style.cssText = 'display:flex;gap:6px;align-items:stretch';
     box.append(head, log, row);
-    return {};
+    return {
+      destroy() {
+        alive = false;
+        if (session) { bridge.cancelListening?.(session); endListening(); }
+        quiet();
+      },
+    };
   },
 };
 

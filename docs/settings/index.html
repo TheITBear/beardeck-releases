@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BearDeck Settings</title>
 <link rel="icon" href="../favicon.ico">
-<script src="../demo.js" data-version="0.26.0"></script>
+<script src="../demo.js" data-version="0.27.0"></script>
 <script>
 // Apply the saved color scheme before the first paint so the page doesn't flash the wrong one.
 try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
@@ -930,6 +930,44 @@ nav a.on { border-color: transparent; box-shadow: inset 3px 0 0 var(--accent), v
           <div><button type="button" class="btn" id="bdOctoSave">Save printer</button></div>
         </div>
       </div>
+      <!-- BEARDECK: webhook actions (BearDeck/FeedPoller.cs, WebhookSettings) -->
+      <div class="card" id="bdHooks" style="margin-top:14px">
+        <h3 style="margin-top:0">Webhook actions (n8n, Home Assistant, Make…)</h3>
+        <p class="hint" style="margin:0 0 10px">A button on the phone that POSTs a JSON body to a webhook: an n8n workflow, a Home Assistant webhook,
+          anything behind https. The secret goes in a header (n8n: Webhook node › Authentication › Header Auth) and stays on this computer
+          (beardeck-feeds.json); the phone knows only the action's name. <b>Test</b> sends it once; <b>Add button</b> puts it on the Shortcuts
+          deck above (then Save). Leave the secret empty to keep the saved one.</p>
+        <div id="bdHookList" style="display:grid;gap:6px;margin-bottom:10px"></div>
+        <div style="display:grid;gap:8px;max-width:620px">
+          <input id="bdHookName" type="text" maxlength="60" placeholder="Name (e.g. lights-office)">
+          <input id="bdHookUrl" type="text" placeholder="Webhook address (e.g. https://n8n.example.com/webhook/beardeck)">
+          <div class="row" style="gap:8px"><input id="bdHookHeader" type="text" placeholder="Header (X-BearDeck-Key)" style="flex:1"><input id="bdHookKey" type="password" autocomplete="off" placeholder="Secret" style="flex:1"></div>
+          <textarea id="bdHookBody" rows="3" placeholder='Body, JSON (empty = {"action": "&lt;name&gt;"})' class="technical-input"></textarea>
+          <div class="row" style="gap:8px"><button type="button" class="btn" id="bdHookTest">Test</button><button type="button" class="btn" id="bdHookSave">Save action</button></div>
+        </div>
+      </div>
+      <!-- BEARDECK: Situation room (BearDeck/Infra.cs) -->
+      <div class="card" id="bdInfra" style="margin-top:14px">
+        <h3 style="margin-top:0">Situation room: Proxmox, Zabbix, Veeam</h3>
+        <p class="hint" style="margin:0 0 10px">For the <b>Situation room</b> widget. The computer reads each server with a read-only account; the token or
+          password stays on this computer (beardeck-infra.json) and the phone gets names and states only.
+          <b>Proxmox VE</b>: Datacenter › Permissions › API Tokens, a token for a user with the <i>PVEAuditor</i> role; user = the token id
+          (<code>user@pam!beardeck</code>), secret = its value. Address <code>https://pve:8006</code>.
+          <b>Zabbix 6.4+</b>: Users › API tokens; address of the web interface (<code>https://zabbix.example.com</code>); acknowledging from the phone
+          needs write access to the host group. <b>Veeam B&amp;R 12</b>: a Windows or Veeam user with the <i>Backup Viewer</i> role; address
+          <code>https://vbr:9419</code>. Self-signed certificates: press <b>Test</b>, check the fingerprint and trust it.
+          Leave the secret empty to keep the saved one.</p>
+        <div id="bdInfraList" style="display:grid;gap:6px;margin-bottom:10px"></div>
+        <div style="display:grid;gap:8px;max-width:620px">
+          <select id="bdInfraKind"><option value="proxmox">Proxmox VE</option><option value="zabbix">Zabbix</option><option value="veeam">Veeam Backup &amp; Replication</option></select>
+          <input id="bdInfraName" type="text" maxlength="40" placeholder="Name (e.g. Homelab)">
+          <input id="bdInfraUrl" type="text" placeholder="Address (e.g. https://192.168.1.10:8006)">
+          <input id="bdInfraUser" type="text" autocomplete="off" placeholder="Token id (Proxmox) or user (Veeam)">
+          <input id="bdInfraSecret" type="password" autocomplete="off" placeholder="Token secret, API token or password">
+          <div class="row" style="gap:8px"><button type="button" class="btn" id="bdInfraTest">Test</button><button type="button" class="btn" id="bdInfraSave">Save server</button></div>
+          <div id="bdInfraResult" class="hint"></div>
+        </div>
+      </div>
       <!-- BEARDECK: Ask AI (BearDeck/AskAi.cs) -->
       <div class="card" id="bdAi" style="margin-top:14px">
         <h3 style="margin-top:0">Ask AI</h3>
@@ -1417,6 +1455,8 @@ nav a.on { border-color: transparent; box-shadow: inset 3px 0 0 var(--accent), v
           <span class="hint" id="finishVibrationHint" data-i18n="s.display.finishVibrationHint">Adjustable strength requires a compatible Android phone.</span>
         </div>
         <label class="check"><input type="checkbox" data-bind="display.finishToast"> <span data-i18n="s.display.finishToast">Show a message when a session finishes</span></label>
+        <div class="field" style="max-width:420px"><label for="finishStyle" data-i18n="s.display.finishStyle">Finished message</label>
+          <select id="finishStyle" data-bind="display.finishStyle"><option value="banner" data-i18n="s.display.finishStyle.banner">Banner</option><option value="card" data-i18n="s.display.finishStyle.card">Full-screen card</option></select></div>
         <div class="field" style="max-width:420px"><label data-i18n="s.display.finishToastSec">How long the finished message stays (seconds)</label>
           <select data-bind="display.finishToastSec" data-type="int"><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="0" data-i18n="s.display.finishToastSec.tap">Until tapped</option></select></div>
         <div class="row tone-row"><label class="check"><input type="checkbox" data-bind="display.finishSound"> <span id="finishSoundLbl" data-i18n="s.display.finishSound">Sound when a session finishes</span></label>
@@ -1754,6 +1794,7 @@ codex</pre>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="opencode.phoneApprovals"><span></span></label> <span data-i18n="s.opencode.askOnPhone">Ask on the phone</span></div>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="opencode.sessions"><span></span></label> <span data-i18n="s.opencode.sessions">Show OpenCode sessions</span></div>
         <label class="check"><input type="checkbox" data-bind="opencode.shareSessionTitles"> <span data-i18n="s.opencode.shareSessionTitles">Show OpenCode session titles on the phone (OpenCode draws them from the conversation)</span></label>
+        <label class="check"><input type="checkbox" data-bind="opencode.shareConversation"> <span data-i18n="s.opencode.shareConversation">Show the OpenCode conversation on the phone (recent prompts and replies from the local service)</span></label>
         <div class="row" style="margin-bottom:8px"><label class="switch"><input type="checkbox" data-bind="opencode.watchWsl"><span></span></label> <span data-i18n="s.opencode.watchWsl">Also watch OpenCode in WSL</span></div>
         <div class="field" style="max-width:260px"><label data-i18n="s.opencode.countdown">Seconds before Allow always can be pressed (0 = at once)</label><input type="number" min="0" max="60" data-bind="opencode.alwaysCountdownSec" data-type="int"></div>
 
@@ -2046,6 +2087,7 @@ codex</pre>
 <script src="../panel/locale-zz-rule-sentence.js"></script>
 <script src="../panel/locale-zz-colorscheme.js"></script>
 <script src="../panel/locale-zz-mac-calendars.js"></script>
+<script src="../panel/locale-zz-finish-card.js"></script>
 <script src="../panel/locale-zz-windowslock.js"></script>
 <script src="../panel/locale-zz-translations.js"></script>
 <script src="../panel/locale-zz-klipper.js"></script>
@@ -5659,6 +5701,8 @@ function markRemoving(section) { Object.defineProperty(section, 'removing', { va
 // Ollama: the API key is write-only like the Slack token ("apiKeySet" instead); "Remove" sends an empty one
 function renderOllamaKey() {
   const saved = !!cfg.ollama.apiKeySet && cfg.ollama.apiKey !== '';
+  // an empty key from Apply JSON removes the saved one, as Remove does (Klipper and OctoPrint do the same)
+  if (cfg.ollama.apiKeySet && cfg.ollama.apiKey === '') markRemoving(cfg.ollama);
   $('ollamaKey').value = typeof cfg.ollama.apiKey === 'string' ? cfg.ollama.apiKey : '';
   $('ollamaKey').placeholder = saved ? '••••••••' : '';
   $('ollamaKeyRemove').hidden = !saved;
@@ -5674,6 +5718,7 @@ $('ollamaKeyRemove').onclick = () => { markRemoving(cfg.ollama); cfg.ollama.apiK
 // Z.ai: the API key is write-only like the Ollama one ("apiKeySet" instead); "Remove" sends an empty one
 function renderZaiKey() {
   const saved = !!cfg.zai.apiKeySet && cfg.zai.apiKey !== '';
+  if (cfg.zai.apiKeySet && cfg.zai.apiKey === '') markRemoving(cfg.zai);
   $('zaiKey').value = typeof cfg.zai.apiKey === 'string' ? cfg.zai.apiKey : '';
   $('zaiKey').placeholder = saved ? '••••••••' : '';
   $('zaiKeyRemove').hidden = !saved;
@@ -5688,6 +5733,7 @@ $('zaiKeyRemove').onclick = () => { markRemoving(cfg.zai); cfg.zai.apiKey = ''; 
 // MiniMax: the subscription key is write-only like the Ollama one ("apiKeySet" instead); "Remove" sends an empty one
 function renderMinimaxKey() {
   const saved = !!cfg.minimax.apiKeySet && cfg.minimax.apiKey !== '';
+  if (cfg.minimax.apiKeySet && cfg.minimax.apiKey === '') markRemoving(cfg.minimax);
   $('minimaxKey').value = typeof cfg.minimax.apiKey === 'string' ? cfg.minimax.apiKey : '';
   $('minimaxKey').placeholder = saved ? '••••••••' : '';
   $('minimaxKeyRemove').hidden = !saved;
@@ -5703,6 +5749,7 @@ $('minimaxKeyRemove').onclick = () => { markRemoving(cfg.minimax); cfg.minimax.a
 // OpenCode Go: the API key of the plan is write-only like the other keys ("apiKeySet" instead); "Remove" sends an empty one
 function renderOpenCodeGoKey() {
   const saved = !!cfg.opencodeGo?.apiKeySet && cfg.opencodeGo.apiKey !== '';
+  if (cfg.opencodeGo?.apiKeySet && cfg.opencodeGo.apiKey === '') markRemoving(cfg.opencodeGo);
   $('opencodeGoKey').value = typeof cfg.opencodeGo?.apiKey === 'string' ? cfg.opencodeGo.apiKey : '';
   $('opencodeGoKey').placeholder = saved ? '••••••••' : '';
   $('opencodeGoKeyRemove').hidden = !saved;
@@ -5719,6 +5766,7 @@ $('opencodeGoKeyRemove').onclick = () => { markRemoving(cfg.opencodeGo); cfg.ope
 function renderKimiKey() {
   cfg.kimi ??= {};
   const saved = !!cfg.kimi.apiKeySet && cfg.kimi.apiKey !== '';
+  if (cfg.kimi.apiKeySet && cfg.kimi.apiKey === '') markRemoving(cfg.kimi);
   $('kimiKey').value = typeof cfg.kimi.apiKey === 'string' ? cfg.kimi.apiKey : '';
   $('kimiKey').placeholder = saved ? '••••••••' : '';
   $('kimiKeyRemove').hidden = !saved;
@@ -8954,7 +9002,7 @@ function fillDefaults() {
   cfg.codexBar ??= { providers: DEFAULT_PROVIDERS, rotate: true, pageSize: 2, rotateInterval: 8 }; cfg.codexBar.extraCodexHomes ??= [];
   for (const [k, v] of Object.entries({ language: 'auto', hour12: false, idleReturnSec: 90, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30, keepAwake: true, openOnConnect: true,
     finishVibrationPattern: 'default', finishVibrationStrength: 'default',
-    showSeconds: true, newYearShow: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishSound: false, approvalSound: false, notifySound: false, tapSound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, phoneCardEdit: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
+    showSeconds: true, newYearShow: true, weekStart: 'monday', vibrate: true, finishToast: true, finishToastSec: 3, finishStyle: 'banner', finishSound: false, approvalSound: false, notifySound: false, tapSound: false, finishTone: 'rising', approvalTone: 'beeps', notifyTone: 'beeps', finishSoundVolume: 70, volumeKeys: true, artTint: true, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, orientation: 'landscape', tabletRows: false, phoneCardEdit: false, theme: 'default', accent: '#2dd4bf' })) cfg.display[k] ??= v;
   cfg.charge ??= { enabled: false, min: 50, max: 80, method: 'ha' };
   cfg.steam ??= { enabled: false };
   cfg.slack ??= { enabled: false };
@@ -9327,11 +9375,9 @@ function trExport() {
   }
   return out;
 }
+// What Export saves, counted: a language the interface does not have (an applied settings file can hold one) is in neither
 function trReadyCount() {
-  let n = 0;
-  for (const [lang, map] of Object.entries(cfg?.translations || {}))
-    if (lang !== 'en') for (const [key, o] of Object.entries(map || {})) if (trReady(lang, key, o)) n++;
-  return n;
+  return Object.values(trExport()).reduce((n, map) => n + Object.keys(map).length, 0);
 }
 
 /** The agent refuses a broken correction, and more than TR_MAX: Save says so and lists them instead. */
@@ -11082,6 +11128,81 @@ async function bdOctoLoad() {
 }
 $('bdOctoSave').onclick = async () => { if (await bdOctoPost({ name: $('bdOctoName').value, url: $('bdOctoUrl').value, key: $('bdOctoKey').value, snapshot: $('bdOctoSnap').value })) $('bdOctoKey').value = ''; };
 bdOctoLoad();
+// BEARDECK: webhook actions (BearDeck/FeedPoller.cs, WebhookSettings)
+const bdHookForm = (extra = {}) => ({ name: $('bdHookName').value, url: $('bdHookUrl').value, header: $('bdHookHeader').value, key: $('bdHookKey').value, body: $('bdHookBody').value, ...extra });
+async function bdHookPost(body) {
+  const r = await fetch('/api/settings/beardeck-actions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); return { ok: r.ok, j };
+}
+function bdHookButton(name) {
+  // the deck is part of the settings being edited: the button is saved with them
+  if (cfg.shortcuts.some(k => k.cmd === 'builtin:webhook' && (k.args || '').trim() === name)) { toast('There is already a button for "' + name + '"'); return; }
+  cfg.shortcuts.push({ id: '', label: name, icon: '⚡', color: '#f59e0b', cmd: 'builtin:webhook', args: name });
+  selKey = cfg.shortcuts.length - 1; renderDeck(); changed();
+  toast('Button added to the deck: press Save');
+}
+async function bdHookLoad() {
+  let list = []; try { list = await (await fetch('/api/settings/beardeck-actions', { cache: 'no-store' })).json(); } catch (_) {}
+  if (!Array.isArray(list)) { $('bdHookList').replaceChildren(Object.assign(document.createElement('span'), { className: 'hint', textContent: '⚠️ ' + (list.error || 'the actions could not be read') })); return; }
+  $('bdHookList').replaceChildren(...(list.length ? list.map(a => {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center';
+    const btn = (text, title, fn) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: 'btn sm', textContent: text, title }); b.onclick = fn; return b; };
+    let host = ''; try { host = new URL(a.url).host; } catch (_) {}
+    row.append(Object.assign(document.createElement('span'), { textContent: '⚡ ' + a.name + ' — ' + host + (a.keySet ? '' : ' (no secret)'), style: 'flex:1' }),
+      btn('▶', 'Test ' + a.name, async () => { const { ok, j } = await bdHookPost({ name: a.name, url: a.url, header: a.header, body: a.body, test: true }); toast(ok ? '✅ ' + a.name + ' sent' : (j.error || 'HTTP error'), !ok); }),
+      btn('＋', 'Add a button for ' + a.name, () => bdHookButton(a.name)),
+      btn('✎', 'Edit ' + a.name, () => { $('bdHookName').value = a.name; $('bdHookUrl').value = a.url; $('bdHookHeader').value = a.header; $('bdHookKey').value = ''; $('bdHookBody').value = a.body; }),
+      btn('✕', 'Remove ' + a.name, async () => { if (confirm('Remove the action "' + a.name + '"? Its buttons stop working.')) { await bdHookPost({ delete: a.name }); bdHookLoad(); } }));
+    return row;
+  }) : [Object.assign(document.createElement('span'), { className: 'hint', textContent: 'No actions yet.' })]));
+}
+$('bdHookTest').onclick = async () => { const { ok, j } = await bdHookPost(bdHookForm({ test: true })); toast(ok ? '✅ Sent: the webhook answered OK' : (j.error || 'HTTP error'), !ok); };
+$('bdHookSave').onclick = async () => {
+  const { ok, j } = await bdHookPost(bdHookForm());
+  toast(ok ? 'Saved' : (j.error || 'HTTP error'), !ok);
+  if (ok) { $('bdHookKey').value = ''; bdHookLoad(); }
+};
+bdHookLoad();
+// BEARDECK: Situation room servers (BearDeck/Infra.cs)
+let bdInfraPin = '';
+const bdInfraForm = (extra = {}) => ({ kind: $('bdInfraKind').value, name: $('bdInfraName').value, url: $('bdInfraUrl').value, user: $('bdInfraUser').value, secret: $('bdInfraSecret').value, fingerprint: bdInfraPin, ...extra });
+const BD_INFRA_ERRORS = { auth: 'the token or password was refused', untrusted: 'the certificate is not trusted', timeout: 'no answer', network: 'the server could not be reached', notApi: 'this address does not answer like that API', redirect: 'the address redirects: use the final one', api: 'the API refused the request' };
+async function bdInfraPost(body) {
+  const r = await fetch('/api/settings/beardeck-infra', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); return { ok: r.ok, j };
+}
+async function bdInfraLoad() {
+  let list = []; try { list = await (await fetch('/api/settings/beardeck-infra', { cache: 'no-store' })).json(); } catch (_) {}
+  const names = { proxmox: 'Proxmox', zabbix: 'Zabbix', veeam: 'Veeam' };
+  $('bdInfraList').replaceChildren(...(list.length ? list.map(sv => {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;align-items:center';
+    const x = Object.assign(document.createElement('button'), { type: 'button', className: 'btn sm', textContent: '✕', title: 'Remove ' + sv.name });
+    x.onclick = async () => { if (confirm('Remove the server "' + sv.name + '"?')) { await bdInfraPost({ delete: sv.name }); bdInfraLoad(); } };
+    const edit = Object.assign(document.createElement('button'), { type: 'button', className: 'btn sm', textContent: '✎', title: 'Edit ' + sv.name });
+    edit.onclick = () => { $('bdInfraKind').value = sv.kind; $('bdInfraName').value = sv.name; $('bdInfraUrl').value = sv.url; $('bdInfraUser').value = sv.user || ''; $('bdInfraSecret').value = ''; bdInfraPin = ''; $('bdInfraResult').textContent = ''; };
+    row.append(Object.assign(document.createElement('span'), { textContent: '🛰️ ' + sv.name + ' — ' + names[sv.kind] + ' · ' + sv.url + (sv.secretSet ? '' : ' (no secret)') + (sv.pinned ? ' · 📌' : ''), style: 'flex:1' }), edit, x);
+    return row;
+  }) : [Object.assign(document.createElement('span'), { className: 'hint', textContent: 'No servers yet.' })]));
+}
+$('bdInfraTest').onclick = async () => {
+  const out = $('bdInfraResult'); out.replaceChildren('Testing…');
+  const { ok, j } = await bdInfraPost(bdInfraForm({ test: true }));
+  if (ok && j.ok) { out.replaceChildren('✅ It works. Save the server to use it.'); return; }
+  out.replaceChildren('⚠️ ' + (j.error && BD_INFRA_ERRORS[j.error] || j.error || 'HTTP error'));
+  if (j.fingerprint) {
+    // trust on first use is the user's choice, after comparing it with the server's own (Proxmox: the node › Certificates)
+    const fp = j.fingerprint.match(/../g).join(':').toUpperCase();
+    const trust = Object.assign(document.createElement('button'), { type: 'button', className: 'btn sm', textContent: 'Trust this certificate' });
+    trust.onclick = () => { bdInfraPin = j.fingerprint; out.replaceChildren('📌 Certificate pinned. Press Test again, then Save.'); };
+    out.append(document.createElement('br'), 'SHA-256 ', Object.assign(document.createElement('code'), { textContent: fp }), ' ', trust);
+  }
+};
+$('bdInfraSave').onclick = async () => {
+  const { ok, j } = await bdInfraPost(bdInfraForm());
+  toast(ok ? 'Saved' : (j.error || 'HTTP error'), !ok);
+  if (ok) { $('bdInfraSecret').value = ''; bdInfraPin = ''; $('bdInfraResult').textContent = ''; bdInfraLoad(); }
+};
+bdInfraLoad();
 $('ignoredDeviceSerials').addEventListener('input', renderIgnoredNames);
 </script>
 </body>

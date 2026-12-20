@@ -58,7 +58,7 @@ tablet the pages get more room for widgets.
   </tr>
 </table>
 
-<p align="center"><i>Every page is yours to build: 170 widgets, 37 page templates, a drag-and-drop editor with live preview.</i></p>
+<p align="center"><i>Every page is yours to build: 173 widgets, 40 page templates, a drag-and-drop editor with live preview.</i></p>
 
 ## Why BearDeck
 
@@ -66,10 +66,10 @@ tablet the pages get more room for widgets.
 |---|---|
 | 🖥️ **Your computer, live** | CPU, GPU, RAM, temperatures, disks, network, processes, battery of mice and headsets |
 | 🎛️ **A stream deck you already own** | Shortcuts to apps, files, keys and macros; volume and audio devices; media; lock, sleep, screen off |
-| 🤖 **AI agents in sight** | Claude Code and other coding agents: usage limits, live sessions, approve or deny their permission prompts from the phone |
+| 🤖 **AI agents in sight** | Claude Code and other coding agents: usage limits, live sessions, approve or deny their permission prompts from the phone; ask Claude, ChatGPT or Hermes, also by voice |
 | 📅 **Your day** | Google, Outlook and iCloud calendars, world clocks, timers, notes, checklists |
-| 🏠 **Home & homelab** | Home Assistant, MQTT, Docker, ping monitors, cameras, Wake-on-LAN |
-| 🔌 **Anything else** | Feeds and webhooks: BearDeck fetches JSON from n8n or any HTTPS endpoint, and scripts, CI jobs and automations can push values to any widget |
+| 🏠 **Home & homelab** | Home Assistant, MQTT, Docker, ping monitors, cameras, Wake-on-LAN; a situation room for Proxmox VE, Zabbix and Veeam |
+| 🔌 **Anything else** | Feeds and webhooks: BearDeck fetches JSON from n8n or any HTTPS endpoint, buttons start n8n or Home Assistant workflows, and scripts, CI jobs and automations can push values to any widget |
 | 🔐 **Private by design** | No account, no telemetry; secrets stay on the computer; updates are verified against a signed checksum file |
 | 📱 **Gives old phones and tablets a job** | Android 5.0+, no Google services needed, works over USB or Wi-Fi/Tailscale |
 
@@ -85,7 +85,7 @@ More: [Home Assistant](guide/reference/HOME-ASSISTANT.md) · [MQTT](guide/refere
 
 ## Downloads
 
-Latest: **v0.26.0** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
+Latest: **v0.27.0** → [all files](https://github.com/TheITBear/beardeck-releases/releases/latest)
 
 | File | For |
 |---|---|

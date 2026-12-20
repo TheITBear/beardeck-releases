@@ -1,5 +1,10 @@
 # BearDeck changelog
 
+## 0.27.0
+- **Situation room**: a widget and page template for **Proxmox VE** (nodes, guests, storage), **Zabbix** (open problems by severity; acknowledge one with a long press when the widget allows it) and **Veeam Backup & Replication** (jobs and their last result). Servers are added in Settings › Shortcuts › Situation room with a read-only token; self-signed certificates are pinned after you check their fingerprint. Tokens never leave the computer.
+- **Webhook actions from the settings page**: add, edit, test and remove the actions behind `builtin:webhook` buttons (n8n, Home Assistant, Make…) without editing `beardeck-feeds.json`, and put a button on the deck with one click.
+- **Ask AI by voice**: a microphone button with the phone's speech recognizer, and the answer read aloud (an option) for spoken questions. Works with Claude, ChatGPT and Hermes.
+
 ## 0.26.0
 - **Security**: a phone on the USB cable is used only after you click **Trust** for it in the settings page (a banner shows it until you do); on Windows and Linux, programs of other accounts can no longer reach the local port; only the phone itself, with its key, can say it is connected.
 - **Control the computer from its screen** in the Camera widget, with a Keys row (shortcuts and held modifiers); a **Numpad** widget; a **TrueNAS** widget and page template.

@@ -1,5 +1,12 @@
 # BearDeck changelog
 
+## 0.28.0
+- **Fixed a crash on Mali-G76 GPUs** (Huawei P40 and similar) when opening the Shortcuts page.
+- **NAS widget**: a server type, with **Unraid** next to TrueNAS (read-only).
+- **Minimize the panel**: an entry in the app overview and an optional corner button. A long press on an app (Apps on this device) opens its App info.
+- World clocks: search a city and reorder them in Settings. Rules: "a session's turn ends" for every coding agent. Extra Claude Code folders can hide their quota card. Reply cards with choices have a Skip button.
+- Live streams and the panel start faster and no longer stop when one read hangs; the French interface was reviewed.
+
 ## 0.27.0
 - **Situation room**: a widget and page template for **Proxmox VE** (nodes, guests, storage), **Zabbix** (open problems by severity; acknowledge one with a long press when the widget allows it) and **Veeam Backup & Replication** (jobs and their last result). Servers are added in Settings › Shortcuts › Situation room with a read-only token; self-signed certificates are pinned after you check their fingerprint. Tokens never leave the computer.
 - **Webhook actions from the settings page**: add, edit, test and remove the actions behind `builtin:webhook` buttons (n8n, Home Assistant, Make…) without editing `beardeck-feeds.json`, and put a button on the deck with one click.

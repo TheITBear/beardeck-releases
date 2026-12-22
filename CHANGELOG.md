@@ -1,5 +1,12 @@
 # BearDeck changelog
 
+## 0.29.0
+- **Prompts waiting on your other computers**: a phone paired with several computers shows how many approval cards wait on the others, with a Switch button; Claude Code prompts keep waiting while the phone is away.
+- **Notification badges** on Apps (this device), as a dot or a count (off until you turn them on).
+- Message banners: size, text size and colours. Hardware temperatures can use a different unit from the weather. A separate rotation time per page. Photo backgrounds: fit and position. A remaining-quota option on AI quotas and Quota ring.
+- Home Assistant reads only the entities your widgets use. The Android app shows the agent's version beside its own when they differ.
+- Pet: a screen-face look. Clock: a narrow card keeps the whole date and weather.
+
 ## 0.28.0
 - **Fixed a crash on Mali-G76 GPUs** (Huawei P40 and similar) when opening the Shortcuts page.
 - **NAS widget**: a server type, with **Unraid** next to TrueNAS (read-only).

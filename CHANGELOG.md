@@ -1,5 +1,11 @@
 # BearDeck changelog
 
+## 0.30.0
+- **Calls on the panel**: when an app rings over the panel, its call screen opens (an option on the phone).
+- NAS widget: clearer TrueNAS and Unraid cards, sized to the tile. AI quotas: StepFun Step Plan, Codex Enterprise monthly limit, single accounts can be hidden.
+- Audio outputs can be left out of the Control Deck widgets. A Vibrate on page wrap setting. Google calendar feeds larger than 8 MB load.
+- Linux: the USB panel follows the computer's lock and screen power; screens turn off on Hyprland.
+
 ## 0.29.0
 - **Prompts waiting on your other computers**: a phone paired with several computers shows how many approval cards wait on the others, with a Switch button; Claude Code prompts keep waiting while the phone is away.
 - **Notification badges** on Apps (this device), as a dot or a count (off until you turn them on).

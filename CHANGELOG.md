@@ -1,5 +1,15 @@
 # BearDeck changelog
 
+## 0.31.0
+- **A lighter, faster panel**: it starts in a third of the time on a slow phone, uses about a third of the memory, and a changed setting rebuilds only the widgets it touches. Pings, quotas, GitHub and GPU counters are read only while something shows them.
+- **Shortcut folders**: a key can open a folder of other keys.
+- **Task board**: Microsoft To Do and the task lists of your GitHub issues (ticking one from the phone is an option, off by default).
+- **Internet box widget** (Freebox), **Synology** in the NAS widget, Docker icons for Unraid, an unread count for notifications (also on the page dots and the night screen), spoken notifications (off by default).
+- Weather can follow the phone's location (asks for the permission only when you turn it on). Phone battery: time left or until full. Media remote follows the active player.
+- Rules: conditions on the window title, the website in front and the music playing. LCD protection swaps the widgets of the open page every ten minutes.
+- Agent updates swap the files all or nothing; a command still running ends with the agent; a config.json that cannot be read is kept, not lost.
+- Screen readers: every settings control and the player have names. Korean and Spanish reviewed.
+
 ## 0.30.0
 - **Calls on the panel**: when an app rings over the panel, its call screen opens (an option on the phone).
 - NAS widget: clearer TrueNAS and Unraid cards, sized to the tile. AI quotas: StepFun Step Plan, Codex Enterprise monthly limit, single accounts can be hidden.

@@ -54,7 +54,7 @@
     const action = (id, label, kind, target, value = 0) => ({ id, label, kind, target, argument: null, value, device: null });
     // every section the agent serves, with its defaults (Config.cs), so the settings page shows what a real one does
     c = {
-      codexBar: { providers: ['claude', 'codex', 'antigravity', 'grok', 'vibe'], rotate: true, pageSize: 2, rotateInterval: 8 },
+      codexBar: { providers: ['claude', 'codex', 'antigravity', 'grok', 'vibe'], rotate: true, pageSize: 2, rotateInterval: 8, codexLiveQuota: false, grokCliQuota: false, cliIntervalMinutes: 3 },
       controls: { allowListening: false, allowPower: false, actions: [
         action('build', 'Build', 'task', 'npm run build'), action('tests', 'Run tests', 'task', 'npm test'),
         action('web', 'Web dev server', 'server', 'npm run dev'), action('api', 'API dev server', 'server', 'dotnet watch'),
@@ -68,7 +68,7 @@
       deviceSerial: null, adbPath: null,
       weather: { city: 'Tallinn', lat: 59.437, lon: 24.745, unit: 'celsius', model: '' },
       night: { enabled: false, start: '00:30', end: '07:30', brightness: 0.02 },
-      display: { appearance: null, showSeconds: true, newYearShow: true, hour12: false, idleReturnSec: 0, vibrate: true, confirmHighRiskSecondTap: true, otherPcsAsking: false, volumeKeys: true, orientation: 'landscape', theme: 'honey' /* BEARDECK */, eInk: false, accent: '#2dd4bf',
+      display: { appearance: null, showSeconds: true, computerTimeZone: false, newYearShow: true, hour12: false, idleReturnSec: 0, vibrate: true, confirmHighRiskSecondTap: true, otherPcsAsking: false, volumeKeys: true, orientation: 'landscape', theme: 'honey' /* BEARDECK */, eInk: false, accent: '#2dd4bf',
         pixelShift: false, idleDimMin: 0,
         artTint: false /* BEARDECK: keep the honey glow in the demo */, autoBrightness: false, nightWhenDark: false, nightWhenUnreachable: false, unreachableNightDelayMin: 5, proximityWake: true, pin: false, homeScreen: false, keepAwake: true, openOnConnect: true, followComputerLock: false,
         homePage: null, switchCountdownSec: 3, touchGraceSec: 20, minDwellSec: 15, holdMaxMin: 30 },
@@ -78,6 +78,7 @@
       antigravity: { sessions: false, shareSessionTitles: false },
        hermes: { sessions: false, shareSessionTitles: false, office: true, shareTaskTitles: true },
       opencode: { phoneApprovals: false, sessions: false, timeoutSec: 90, onlyWhenAway: false, alwaysCountdownSec: 10, watchWsl: false, shareSessionTitles: false },
+      dsh: { phoneApprovals: false, onlyWhenAway: false, timeoutSec: 90, sessions: false, shareSessionTitles: false, shareConversation: false, home: '' },
       pages: PAGES.filter((id) => byId[id]).map((id) => {
         const t = byId[id], seen = {};
         // like the editor's pick() (settings.html defaultOptions): a template lists only what differs from the
@@ -127,6 +128,11 @@
   const cfgVersion = () => store.get('pb-demo-version', 1);
   // every widget of the layout, Smart Stack children included (AgentConfig.Widgets)
   const widgets = (c) => (c.pages || []).flatMap((p) => p.widgets || []).flatMap((w) => [w, ...(w.type === 'stack' ? (w.options?.widgets || []).filter((x) => x.enabled !== false) : [])]);
+  const ruleUses = (cond, trigger) => cond?.when === trigger || (cond?.conditions || []).some((x) => ruleUses(x, trigger));
+  // Mirrors GitHubMonitor.WantedBy for the demo's /api/settings response header.
+  const githubWanted = (c) => widgets({ ...c, pages: (c.pages || []).filter((p) => p.enabled !== false) }).some((w) =>
+      w.type === 'github' || w.type === 'html' || (w.type === 'pet' && w.options?.reactCi !== false))
+    || (c.rules || []).some((r) => r.enabled !== false && (ruleUses(r, 'review-requested') || ruleUses(r, 'ci-failed')));
   const allows = (c, test) => widgets(c).some((w) => test(w.type) && w.options?.control === true);
   const isObs = (type) => type === 'obs' || type.startsWith('obs-');
   // like AgentConfig.Widgets(enabledPagesOnly: true): what may control the computer comes from enabled pages only
@@ -225,7 +231,8 @@
       // iconRev / iconUpload: the agent sets them when a shortcut has a picture (and when the user uploaded it). The demo
       // has no uploads and serves no /agent/api/shortcuts/icon, so a config that sets them also needs that image mocked
       // (see button-cover.spec.js); without one the key keeps its emoji.
-      shortcuts: (c.shortcuts || []).map(({ id, label, icon, color, toggle, cmd, longPress, subPage, subPageHold, cycle, iconRev, iconUpload, iconSize, iconStyle }) => ({ id, label, icon, color, iconStyle: typeof iconStyle === 'string' && iconStyle.trim().toLowerCase() === 'tile' ? 'tile' : undefined, iconSize: typeof iconSize === 'string' && ['m', 'l', 'max'].includes(iconSize.trim().toLowerCase()) ? iconSize.trim().toLowerCase() : undefined, toggle: !!toggle || cmd === 'builtin:mute', cycle: cmd === 'builtin:cycle' && (cycle || []).length > 0, subPage: (c.pages || []).some((p) => p.id === subPage && p.enabled !== false) ? subPage : undefined, subPageHold: !!subPageHold, hold: !!longPress && longPress !== id && (c.shortcuts || []).some((x) => x.id === longPress), iconRev: iconRev ?? null, iconUpload: iconUpload === true })),
+      shortcuts: (c.shortcuts || []).map(({ id, label, icon, color, toggle, cmd, longPress, subPage, subPageHold, folder, folderKeepOpen, cycle, iconRev, iconUpload, iconSize, iconStyle }) => ({ id, label, icon, color, iconStyle: typeof iconStyle === 'string' && iconStyle.trim().toLowerCase() === 'tile' ? 'tile' : undefined, iconSize: typeof iconSize === 'string' && ['m', 'l', 'max'].includes(iconSize.trim().toLowerCase()) ? iconSize.trim().toLowerCase() : undefined, toggle: !!toggle || cmd === 'builtin:mute', cycle: cmd === 'builtin:cycle' && (cycle || []).length > 0, subPage: (c.pages || []).some((p) => p.id === subPage && p.enabled !== false) ? subPage : undefined, subPageHold: !!subPageHold,
+        folder: Array.isArray(folder) ? [...new Set(folder.map((x) => String(x).trim()))].filter((x) => (c.shortcuts || []).some((s) => s.id === x && !Array.isArray(s.folder))).slice(0, 60) : undefined, folderKeepOpen: !!folderKeepOpen, hold: !!longPress && longPress !== id && (c.shortcuts || []).some((x) => x.id === longPress), iconRev: iconRev ?? null, iconUpload: iconUpload === true })),
       rules: (c.rules || []).map(({ id, name, enabled, when }) => ({ id, name, enabled: enabled !== false, when })),
       // like AgentConfig.ToPublic: each camera's rate, and whether it is this computer's screen or desktop; never its name or address
       cameras: (c.cameras?.sources || []).map((s) => ({ id: s.id, fps: s.fps || 5, screen: s.kind === 'desktop' || s.kind === 'tab', desktop: s.kind === 'desktop' })),
@@ -240,7 +247,7 @@
       // like AgentConfig.ToPublic: the WorkBuddy switches as booleans, so the phone can follow them (the paths and
       // timeouts stay with the agent). showProgress is the switch the sessions widget's light sits behind.
       ...(c.workBuddy ? { workBuddy: { phoneApprovals: !!c.workBuddy.phoneApprovals, sessions: !!c.workBuddy.sessions,
-        onlyWhenAway: !!c.workBuddy.onlyWhenAway, showProgress: !!c.workBuddy.showProgress,
+        onlyWhenAway: !!c.workBuddy.onlyWhenAway, showProgress: !!c.workBuddy.showProgress, showUsage: !!c.workBuddy.showUsage,
         alwaysCountdownSec: c.workBuddy.alwaysCountdownSec ?? 10 } } : {}),
       // like the agent: the Home Assistant address (never the token), only while a page has a Home Assistant dashboard widget
       homeAssistant: (c.pages || []).some((p) => (p.widgets || []).some((w) => w.type === 'hadash' || (w.type === 'stack' && (w.options?.widgets || []).some((x) => x.type === 'hadash')))) ? // like the agent: also a Smart Stack card
@@ -343,7 +350,7 @@
   function state(since) {
     const [title, artist, album, dur] = TRACKS[player.track];
     return {
-      update: window.__demoUpdate || null, ts: now(), host: 'DESK-PC', os: window.__demoOs || 'windows', phoneMic: window.__demoPhoneMic || null, cfgVersion: cfgVersion(), pushVersion, ...(window.__demoNoAgentVersion ? {} : { agentVersion: '__demoAgentVersion' in window ? window.__demoAgentVersion : VERSION }), evSeq: seq, rules: ['music'], rulesPaused: rulesPaused > now() ? rulesPaused : null,
+      update: window.__demoUpdate || null, ts: now() + (window.__demoClockSkew || 0), ...('__demoUtcOffset' in window ? { utcOffset: window.__demoUtcOffset, utcOffsetNext: window.__demoUtcOffsetNext || null } : {}), host: 'DESK-PC', os: window.__demoOs || 'windows', ...('__demoGestures' in window ? { gestures: window.__demoGestures } : {}), ...('__demoTouchpadScroll' in window ? { touchpadScroll: window.__demoTouchpadScroll } : {}), phoneMic: window.__demoPhoneMic || null, cfgVersion: cfgVersion(), pushVersion, ...(window.__demoNoAgentVersion ? {} : { agentVersion: '__demoAgentVersion' in window ? window.__demoAgentVersion : VERSION }), evSeq: seq, rules: ['music'], rulesPaused: rulesPaused > now() ? rulesPaused : null,
       events: since == null ? [] : events.filter((e) => e.seq > since),
       pc: {
         cpu: Math.max(1, wave(37, 8, 46, 0, 6)), cpuName: 'AMD Ryzen 9 7950X 16-Core Processor', cpuTemp: wave(60, 52, 68), cpuPower: wave(41, 38, 96, 2, 4),
@@ -539,6 +546,7 @@
         s(1, 'claude', 'api-gateway', 'busy', 4), s(2, 'claude', 'docs-site', 'waiting', 2, 'approve a file edit'), s(3, 'codex', 'mobile-app', 'busy', 11),
         s(4, 'claude', 'infra', 'shell', 1), s(5, 'claude', 'blog-engine', 'idle', 38), s(6, 'codex', 'data-pipeline', 'idle', 74), s(7, 'claude', 'design-system', 'idle', 125),
         s(8, 'cursor', 'beardeck', 'busy', 3), s(9, 'cursor', 'fueltrack', 'idle', 1), s(10, 'antigravity', 'beardeck', 'busy', 2), s(11, 'grok', 'desk-widget', 'busy', 6),
+        { ...s(16, 'dsh', 'beardeck', 'busy', 2), title: 'Fix the build', model: 'deepseek-flash', effort: 'high', totalTokens: 30800, inputTokens: 15400, outputTokens: 246, cachedInputTokens: 15100, reasoningTokens: 0, contextWindow: 256000, lastTool: 'pwsh' },
         wb(12, 'workbuddy-host', 'completed', 5, 'completed'), wb(13, 'night-build', 'failed', 22, 'failed'),
         wb(14, 'lost-feed', 'unknown', 4, null, true)],
       github: { user: 'octocat', notifications: 7, error: null, updatedAt: n - 90e3,
@@ -780,6 +788,8 @@
   // Jellyfin: made-up titles in the shape the agent sends them (JellyfinMonitor); ids are 32 hex digits
   const jfId = (n) => n.toString(16).padStart(32, '0');
   const JF_USERS = [{ id: jfId(0xa1), name: 'Ada' }, { id: jfId(0xa2), name: 'Linus' }];
+  // the demo's containers with a picture, and its colour
+  const UNRAID_ICONS = { database: '#3b6ea8', downloads: '#2f8f6b', streaming: '#c98a1b', web: '#7a55b8' };
   const jfMovie = (n, title, year, progress = null) => ({ id: jfId(n), title, name: null, season: null, episode: null, year, progress, poster: jfId(n), tag: 'p' + n });
   const jfEpisode = (n, series, title, name, season, episode, progress = null) => ({ id: jfId(n), title, name, season, episode, year: null, progress, poster: jfId(series), tag: 'p' + series });
   const jfSame = (a, b) => { const u = (x) => { try { const y = new URL(x); return y.origin + y.pathname.replace(/\/+$/, ''); } catch (_) { return ''; } }; return u(a) === u(b); };
@@ -809,6 +819,30 @@
       resume: !wants('resume') || userError ? [] : [jfMovie(31, 'The Paper Comet', 2023, 62), jfEpisode(42, 40, 'Northern Line', 'Signals', 1, 3, 18), jfEpisode(51, 50, 'Small Gardens', 'Frost', 4, 1)],
       latest: !wants('latest') || userError ? [] : [jfMovie(61, 'Glass Mountain', 2026), jfEpisode(72, 70, 'Night Ferry', 'Crossing', 1, 8), jfMovie(63, 'A Quiet Orbit', 2025),
         jfEpisode(22, 20, 'Harbour Lights', 'Low Water', 2, 6), jfMovie(65, 'Seven Lanterns', 2024), jfMovie(66, 'Copper Sky', 2026)] };
+  };
+
+  // Freebox: rates are bytes a second, the line's own speed bits a second, as the box gives them
+  const freeboxHistory = (o) => ({ history: ['ports', 'temp'].includes(o?.history) ? o.history : 'net', period: ['hour', 'week'].includes(o?.period) ? o.period : 'day' });
+  const freeboxDemo = (show, q, { ip, offline, near }, at) => {
+    const wave = (s, base, swing) => Math.round(base + swing * (1 + Math.sin(at / 1000 / s)) / 2);
+    const down = wave(9, 14e6, 46e6), up = wave(7, 1.2e6, 5e6);
+    const line = { up: true, state: 'up', rateDown: down, rateUp: up, maxDown: 5e9, maxUp: 9e8 };
+    const device = (name, type, link, d, u, signal = null, extra = {}) => ({ name, type, online: true, seen: at, link, down: d, up: u, bytesDown: (d || 0) * 5200, bytesUp: (u || 0) * 5200, signal, linkRate: link === 'wifi' ? 1200 : null, connected: 18_400, ...extra });
+    if (show === 'connection') return { ...line, type: 'ethernet', media: 'ftth', bytesDown: 812.4e9, bytesUp: 96.1e9, ipv4: ip ? '203.0.113.42' : null, ipv6: ip ? '2001:db8:42::1' : null, fibre: { link: true, signal: true, rx: -17.4, tx: 2.1 } };
+    if (show === 'devices') return { online: 7, total: 9, devices: [device('Living room TV', 'television', 'wifi', wave(9, 9e6, 30e6), 2e5, -52), device('Ada-PC', 'workstation', 'ethernet', wave(5, 2e6, 14e6), 9e5),
+      device('Linus phone', 'smartphone', 'wifi', wave(4, 1e5, 2e6), 6e4, -61), device('Game console', 'vg_console', 'ethernet', 4e5, 3e4), device('Tablet', 'tablet', 'wifi', 0, 0, -70), device('Printer', 'printer', 'wifi', 0, 0, -66), device('NAS', 'nas', 'ethernet', 1200, 5e5),
+      { ...device('Old laptop', 'laptop', null, null, null), online: false, seen: at - 9e6, bytesDown: null, bytesUp: null, linkRate: null, connected: null }, { ...device('Watch', 'watch', null, null, null), online: false, seen: at - 2e8, bytesDown: null, bytesUp: null, linkRate: null, connected: null }].filter((x) => x.online || offline) };
+    if (show === 'ports') return { ports: [[1, 2500, 14e6, 9e5, 0, ['Ada-PC']], [2, 1000, 1200, 5e5, 3, ['NAS']], [3, 1000, 4e5, 3e4, 0, ['Game console']], [4, null, null, null, null, []]].map(([id, speed, d, u, errors, devices]) => ({ id, name: null, up: speed != null, speed, half: false, down: d, upload: u, errors, devices })) };
+    if (show === 'wifi') return { enabled: true, bands: [['2d4g', 6, 20, 41, 13, 2, 1], ['5g', 44, 160, 12, 16, 3, 4]].map(([band, channel, width, busy, n, devices, step]) => ({ band, state: 'active', channel, width, busy, devices, networks: ['Home'], neighbors: 11,
+      usage: Array.from({ length: n }, (_, i) => ({ channel: band === '5g' ? 36 + i * step : 1 + i, busy: (band === '5g' ? 36 + i * step : 1 + i) === channel ? busy : 8 + (i * 29) % 60 })), near: !near ? [] : [{ name: 'Neighbour', channel, signal: -71 }, { name: null, channel, signal: -83 }] })) };
+    if (show === 'system') return { model: 'Freebox Pop', firmware: '4.9.6', uptime: 1_912_000, temps: [{ name: 'CPU', value: 58 }, { name: 'Switch', value: 49 }], fans: [{ name: 'Fan', value: 1620 }] };
+    if (show === 'history') {
+      const { history, period } = freeboxHistory(Object.fromEntries(q)), n = 120, span = { hour: 3600e3, day: 86400e3, week: 604800e3 }[period];
+      const names = { net: ['rate_down', 'rate_up'], ports: ['rx_1', 'tx_1', 'rx_2', 'tx_2'], temp: ['cpum', 'sw'] }[history];
+      return { history, period, times: Array.from({ length: n }, (_, i) => at - span + span * i / (n - 1)), series: names.map((name, k) => [name, Array.from({ length: n }, (_, i) => history === 'temp' ? 50 + k * -6 + 5 * Math.sin(i / 17) : Math.max(0, (k ? 4e6 : 4e7) * (1 + Math.sin(i / 9 + k)) * (1 + Math.sin(i / 23)) / 2))])
+        .map(([name, values]) => ({ name, values, last: values[n - 1], peak: Math.max(...values) * (history === 'temp' ? 1 : 1.15) })) }; // a burst is higher than the mean the line shows
+    }
+    return { ...line, online: 7, uptime: 1_912_000, temp: 58, model: 'Freebox Pop' };
   };
 
   // Plex: queue item ids are digit strings, and a track carries no cover
@@ -1336,21 +1370,78 @@
       return new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300"><rect width="200" height="300" fill="hsl(${hue} 45% 32%)"/><circle cx="${40 + hue / 3}" cy="95" r="60" fill="hsl(${hue + 40} 60% 55%)"/><path d="M0 300V210L70 150l60 60 70-50v140z" fill="hsl(${hue} 50% 18%)"/></svg>`,
         { headers: { 'Content-Type': 'image/svg+xml' } });
     }
+    // Internet box: a made-up Freebox in the shape the agent sends (FreeboxMonitor); only a view that a widget on an enabled page shows
+    if (path === '/api/isp/freebox/pair') {
+      if (method === 'POST') store.set('pb-demo-freebox', 'pending');
+      else if (method === 'DELETE') { store.set('pb-demo-freebox', 'off'); return json({}); }
+      else if (store.get('pb-demo-freebox', 'on') === 'pending') { store.set('pb-demo-freebox', 'on'); return json({ paired: true, state: 'granted', errorKind: null }); }
+      const s = store.get('pb-demo-freebox', 'on');
+      return json({ paired: s === 'on', state: s === 'pending' ? 'pending' : 'none', errorKind: null });
+    }
+    if (path === '/api/isp') {
+      const c = await config(), show = q.get('show') || 'overview', at = now();
+      const on = shownWidgets(c).filter((w) => w.type === 'isp' && (w.options?.show || 'overview') === show
+        && (show !== 'history' || JSON.stringify(freeboxHistory(w.options)) === JSON.stringify(freeboxHistory(Object.fromEntries(q)))));
+      const answer = (state, data = null) => json({ state, errorKind: null, at, data });
+      if ((c.isp?.freebox ?? { enabled: true }).enabled !== true || !on.length) return answer('off');
+      if (store.get('pb-demo-freebox', 'on') !== 'on') return answer('setup');
+      return answer('ok', freeboxDemo(show, q, Object.fromEntries(['ip', 'offline', 'near'].map((k) => [k, on.some((w) => w.options?.[k] === true)])), at));
+    }
     // Website status: the agent's last check of each site (made up; never an address). The third one is down
     if (path === '/api/websites/test' && method === 'POST') return json({ ok: true, code: 200, ms: 84, errorKind: null, fingerprint: null });
+    if (path.startsWith('/api/todo-account/')) return json({ connected: false });
+    if (path === '/api/todo') {
+      const board = panelWidget(await config(), q.get('widget'), 'trello');
+      if (board?.options?.source !== 'todo') return json({ enabled: false });
+      const day = offset => {
+        const d = new Date();
+        d.setDate(d.getDate() + offset);
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+      };
+      const view = board.options.view;
+      const cards = [
+        { name: 'Renew library books', list: 'Errands', date: day(-1) },
+        { name: 'Plan the weekend', list: 'Tasks', date: day(0), star: true },
+        { name: 'Pick up groceries', list: 'Errands', date: day(2) },
+        { name: 'Read a chapter', list: 'Tasks' },
+        { name: 'Mail invitations', list: 'Tasks', done: true },
+      ].filter(c => view === 'completed' ? c.done : !c.done && (view === 'today' ? c.date === day(0)
+        : view === 'important' ? c.star : view === 'planned' ? c.date : true));
+      return json({ enabled: true, snapshot: { connected: true, cards } });
+    }
     // Task board: made-up Trello cards (an overdue one, one due today, one next week, one without a due date)
     if (path === '/api/trello/open' && method === 'POST') return json({ ok: true });
     if (path === '/api/trello') {
       const day = 86_400_000, t0 = new Date(); t0.setHours(17, 0, 0, 0);
       const card = (id, name, due, board, list, labels = [], done = false) => ({ id: id.repeat(24), name, due, done, board, list, labels });
       // as the agent: a tap opens a card only while a Task board widget has "Open cards on the PC" on
-      const canOpen = shownWidgets(await config()).some((w) => w.type === 'trello' && w.options?.open === true);
+      const canOpen = shownWidgets(await config()).some((w) => w.type === 'trello' && !['todo', 'github'].includes(w.options?.source) && w.options?.open === true);
       return json({ enabled: true, canOpen, snapshot: { connected: true, error: null, updated: now() - 60000, checked: now() - 60000, cards: [
         card('a', 'Send the invoice', t0.getTime() - 2 * day, 'Work', 'Doing', [{ name: 'Urgent', color: 'red' }]),
         card('b', 'Review the release notes', t0.getTime(), 'Work', 'Review', [{ name: 'Docs', color: 'blue' }]),
         card('c', 'Book the dentist', t0.getTime() + 5 * day, 'Home', 'To do', [{ name: '', color: 'green' }]),
         card('d', 'Plan the garden', null, 'Home', 'Ideas'),
       ] } });
+    }
+    // Task board with GitHub as its source: made-up task lists. pb-demo-tasks replaces them (the UI tests)
+    if (path === '/api/task-lists' || (path === '/api/task-lists/tick' && method === 'POST')) {
+      const list = (id, number, title, done, ...open) => ({ id, number, title, done: done.length, total: done.length + open.length,
+        tasks: [...done.map((text) => ({ text, done: true })), ...open.map((text) => ({ text, done: false }))].map((x, i) => ({ id: id + i, ...x })) });
+      const board = store.get('pb-demo-tasks', null) || { state: 'ok', unreadable: 0, updated: now() - 60000, lists: [
+        list('a1', 42, 'New sign-in page', ['Draw the new form', 'Check the password rules'], 'Write the error messages', 'Test on a small screen', 'Update the guide'),
+        list('b2', 40, 'Release 2.0', ['Freeze the features'], 'Write the release notes', 'Try the installer'),
+        list('c3', 31, 'Faster start-up', ['Measure it'], 'Load the pictures later'),
+      ] };
+      if (path === '/api/task-lists') return json(board);
+      // pb-demo-tick: the problem the UI tests want instead of a tick
+      const result = store.get('pb-demo-tick', 'ok');
+      const its = board.lists.find((l) => l.id === q.get('list')), task = its?.tasks.find((x) => x.id === q.get('task'));
+      if (result === 'ok' && task) {
+        task.done = q.get('done') === 'true';
+        its.done = its.tasks.filter((x) => x.done).length;
+        store.set('pb-demo-tasks', board);
+      }
+      return json({ result, board });
     }
     // Gitea: made-up pull requests (two waiting for a review, two of the user's own with a CI state)
     if (path === '/api/gitea') {
@@ -1434,6 +1525,12 @@
         name: String(p.name || '').trim() || 'Printer', state: k.enabled === true ? 'connected' : 'off', errorKind: null,
         updated: k.enabled === true ? now() - 2000 : null, job: k.enabled === true ? jobs[i % 2] : null })) });
     }
+    // an Unraid container's picture, only for an id handed out below; the others keep their first letter
+    if (path === '/api/truenas/icon') {
+      const color = UNRAID_ICONS[String(q.get('id')).replace(/^icon-/, '')];
+      return color ? new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="${color}"/><path d="M24 11l12 7v13l-12 7-12-7V18z" fill="#fff" opacity=".9"/></svg>`,
+        { headers: { 'Content-Type': 'image/svg+xml' } }) : new Response('', { status: 404 });
+    }
     // Settings › NAS servers › Test: a server with a pinned certificate and a key that logs in
     if (path === '/api/truenas/test' && method === 'POST') return json((parse(body) || {}).type === 'unraid'
       ? { ok: true, errorKind: null, fingerprint: null, hostname: 'tower', version: '7.2.0' }
@@ -1447,7 +1544,8 @@
       const GB = 1e9, TB = 1e12, day = 86400000;
       const disk = (name, role, temp, size, more = {}) => ({ name, role, pool: role === 'pool' ? 'cache' : null, status: 'DISK_OK', healthy: true, temp, errors: 0,
         size, spinning: true, rotational: role !== 'pool', ...more });
-      const app = (name, state, healthy, autoStart = true, upSec = null, stoppedSec = null, exitCode = null) => ({ name, state, healthy, autoStart, upSec, stoppedSec, exitCode });
+      const app = (name, state, healthy, autoStart = true, upSec = null, stoppedSec = null, exitCode = null) => ({ name, state, healthy, autoStart, upSec, stoppedSec, exitCode,
+        icon: UNRAID_ICONS[name] ? 'icon-' + name : null });
       // Unraid: an array of three data disks and a parity disk, one of them spun down, a two-SSD cache pool and a few containers
       const unraid = (s) => !on ? { name: String(s.name || '').trim() || 'Unraid', type: 'unraid', state: 'off', errorKind: null, updated: null,
         info: null, array: null, pools: null, disks: null, notices: null, alerts: null, docker: null } : {
@@ -1899,6 +1997,8 @@
     if (path === '/api/catalog') return json(await loadCatalog());
     // Settings › Plugins: the demo installs nothing, so the list is empty (an install answers a plain failure)
     if (path === '/api/plugins' || path === '/api/plugins/rescan') return json({ plugins: [], limits: { maxPlugins: 30, maxZipBytes: 4 * 1024 * 1024 }, version: String(cfgVersion()), before: null });
+    // what the agent could not use in config.json: the demo has no such file (a test may give an answer of its own)
+    if (path === '/api/settings/file') return json(window.__demoSettingsFile || { ignored: [], kept: null });
     if (path === '/api/settings') {
       if (method === 'PUT') {
         const old = (await config()).jellyfin || {}; // read first: nothing is waited for between the version check and the save
@@ -1930,7 +2030,7 @@
       }
       const shown = JSON.parse(JSON.stringify(await config()));
       if (shown.jellyfin) { shown.jellyfin.apiKeySet = !!shown.jellyfin.apiKey; delete shown.jellyfin.apiKey; }
-      return json(shown, 200, { 'X-Config-Version': String(cfgVersion()) });
+      return json(shown, 200, { 'X-Config-Version': String(cfgVersion()), 'X-GitHub-Wanted': githubWanted(shown) ? '1' : '0' });
     }
     if (path === '/api/info') return json({ version: VERSION, os: window.__demoOs || 'windows', sensors: { lhm: 'connected', source: 'lhm' }, configPath: 'browser storage (demo)', logPath: '—', adb: 'demo', connected: true, devices: ['DEMO0001'], appMissing: [], usbProblem: null, webviewProblem: null });
     // Pairing over Wi-Fi: a placeholder pattern instead of real QR codes (the demo has no agent to pair with)
@@ -1968,10 +2068,24 @@
       });
       return json({ error: 'code not in watchlist' }, 404);
     }
-    if (path === '/api/workbuddy/hook') return json({ installed: false, path: '~/.workbuddy/settings.json' });
+    if (path === '/api/workbuddy/hook') return json({ installed: false, path: '~/.workbuddy/settings.json', paths: [{ label: null, path: '~/.workbuddy/settings.json', exists: true, installed: false }, { label: 'Global', path: '~/.workbuddy-ai/settings.json', exists: true, installed: false }] });
     // the Pet widget's own Claude Code hook (Settings › AI), off until installed
     if (path === '/api/pet/hook') return json({ installed: false, path: '' });
     if (path === '/api/antigravity/hook') return json({ installed: false, path: '~/.gemini/config/hooks.json' });
+    // DeepSeek Harness plugin install targets: the desktop profile and one CLI profile, toggled per profile
+    if (path === '/api/dsh/plugin') {
+      const profiles = ['desktop', 'web'];
+      const requested = q.get('profile') || 'desktop';
+      if (method === 'POST' || method === 'DELETE') {
+        if (!profiles.includes(requested)) return json({ error: 'unknown profile' }, 404);
+        store.set('pb-demo-dsh-' + requested, method === 'POST');
+      }
+      return json({ home: '~/.dsh', bundlePath: 'C:/Users/me/AppData/Local/BearDeck/dsh-plugin', bundleReady: true, targets: profiles.map((profile) => ({
+        profile, kind: profile === 'desktop' ? 'desktop' : 'cli',
+        cli: profile === 'desktop' ? 'C:/Program Files/DeepSeek Harness/resources/runtime/cli/bin/dsh.cmd' : '/usr/local/bin/dsh',
+        installed: store.get('pb-demo-dsh-' + profile, false),
+      })) });
+    }
     if (path === '/api/codex/mcp/copy' && method === 'POST') return new Response(null, { status: 204 });
     if (path === '/api/codex/mcp/registration' || path === '/api/codex/mcp/registration/status') {
       if (path.endsWith('/registration') && (method === 'POST' || method === 'DELETE')) store.set('pb-demo-codex-mcp', method === 'POST');

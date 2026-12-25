@@ -50,7 +50,7 @@ window.BearDeckLocaleData = Object.assign(pbNightMerge(window.BearDeckLocaleData
     "strings": {
       "s.js.photoBgFit": "Ajuste",
       "s.js.photoBgFitCover": "Llenar la página (recortar)",
-      "s.js.photoBgFitContain": "Mostrar toda la foto",
+      "s.js.photoBgFitContain": "Mostrar la foto completa",
       "s.js.photoBgPosition": "Posición",
       "s.js.photoBgPosTop": "Arriba",
       "s.js.photoBgPosCenter": "Centro",

@@ -186,6 +186,55 @@ export function lineSpanMs(lines, i) {
   return Math.min(Math.max(500, Math.min(est, 7000)), gap * 0.9);
 }
 
+/**
+ * The words of line `i` with their own times, from the word times of the user's .lrc file: { ws, span } as the estimate gives them
+ * (lineWords and lineSpanMs), or null when the line has none that fit it. The line is cut into words as always, and a word starts where
+ * its first letter stands in the file's pieces, so a file may time syllables, words or several words at once.
+ */
+export function timedWords(lines, i) {
+  const line = lines[i], next = lines[i + 1], pieces = line.pieces;
+  if (!Array.isArray(pieces) || pieces.map((p) => p.text).join('').trim() !== line.text) return null;
+  const ws = splitWords(line.text), sung = pieces.filter((p) => p.text), closing = pieces[pieces.length - 1];
+  if (!ws.length || !sung.length) return null;
+  const last = sung[sung.length - 1];
+  // the file's own end, or a guess for the last piece alone, inside the gap to the next line
+  const end = closing.text ? Math.min(last.at + lineSpanMs([{ ms: 0, text: last.text }], 0), next ? next.ms : Infinity) : closing.at;
+  const span = Math.max(1, end - line.ms);
+  let from = 0, p = 0, before = 0; // the place in the text; the piece there and the letters before it
+  return { span, ws: ws.map((w) => {
+    const at = Math.max(from, line.text.indexOf(w.text, from));
+    from = at + w.text.length;
+    while (p < sung.length - 1 && at >= before + sung[p].text.length) before += sung[p++].text.length;
+    const till = p < sung.length - 1 ? sung[p + 1].at : end;
+    const ms = sung[p].at + Math.max(0, till - sung[p].at) * (at - before) / sung[p].text.length;
+    return { text: w.text, glue: w.glue, at: Math.max(0, ms - line.ms) / span };
+  }) };
+}
+
+/**
+ * Gives the timed lines the word times that came with them (the agent's `words`), each by its start and text. Lines alike in
+ * both can't be told apart, and the agent may have left one of them out, so they are estimated.
+ */
+export function addWordTimes(lines, words) {
+  if (!Array.isArray(words)) return lines;
+  // by start, then by text: a long text that many lines share is not copied for each
+  const rows = new Map();
+  const row = (ms, text) => {
+    let texts = rows.get(ms);
+    if (!texts) rows.set(ms, texts = new Map());
+    let r = texts.get(text);
+    if (!r) texts.set(text, r = { count: 0, pieces: undefined });
+    return r;
+  };
+  for (const l of lines) row(l.ms, l.text).count++;
+  for (const w of words) if (w && Array.isArray(w.pieces)) {
+    const r = row(w.at, w.pieces.map((p) => p.text).join('').trim());
+    if (!r.pieces) r.pieces = w.pieces;
+  }
+  for (const l of lines) { const r = row(l.ms, l.text); l.pieces = r.count === 1 ? r.pieces : undefined; }
+  return lines;
+}
+
 /** Per-player timing offsets from lines like "Apple Music=1000" (ms) as a Map of lower-case player name → clamped ms. */
 export function parsePlayerOffsets(list) {
   const map = new Map();
@@ -213,19 +262,19 @@ export function lyricKeyOf(m) {
  */
 export function createLyricFetcher(wq, lookupOn) {
   let track = '', gen = 0, loading = false, done = false, retryAt = 0, inflight = null;
-  let status = 'idle', lines = [], plain = '', instrumental = false;
-  const snapshot = (attempted) => ({ status, lines, plain, instrumental, attempted });
+  let status = 'idle', lines = [], words = null, plain = '', instrumental = false, source = null;
+  const snapshot = (attempted) => ({ status, lines, words, plain, instrumental, source, attempted });
   const load = async (m) => {
     const key = lyricKeyOf(m);
     // the same song already being asked: await that one answer instead of returning the loading snapshot
     if (key && key === track && loading && inflight) return inflight;
     if (key === track && (done || Date.now() < retryAt)) return snapshot(false);
-    track = key; lines = []; plain = ''; instrumental = false; done = false;
+    track = key; lines = []; words = null; plain = ''; instrumental = false; done = false;
     if (!key) {   // no (computer) track any more: supersede a pending answer, it must not paint on the next track
       gen++; loading = false; retryAt = 0; inflight = null; status = 'idle';
       return snapshot(false);
     }
-    if (!lookupOn) { status = 'off'; done = true; return snapshot(false); }
+    if (!(typeof lookupOn === 'function' ? lookupOn() : lookupOn)) { status = 'off'; done = true; return snapshot(false); }
     const g = ++gen;
     loading = true; status = 'loading';
     inflight = (async () => {
@@ -240,7 +289,9 @@ export function createLyricFetcher(wq, lookupOn) {
       status = res.status;
       instrumental = !!res.instrumental;
       plain = res.plain || '';
+      source = res.source || null; // 'file': the user's own .lrc file (#669)
       lines = res.synced ? parseLrc(res.synced) : [];
+      words = res.words; // placed only by a style that lights the words (addWordTimes)
       done = true;
       return snapshot(true);
     })();
@@ -251,7 +302,7 @@ export function createLyricFetcher(wq, lookupOn) {
     invalidate: () => { gen++; loading = false; inflight = null; },
     reset: () => {
       gen++; track = ''; loading = false; done = false; retryAt = 0; inflight = null;
-      status = 'idle'; lines = []; plain = ''; instrumental = false;
+      status = 'idle'; lines = []; words = null; plain = ''; instrumental = false;
     },
   };
 }
@@ -273,8 +324,8 @@ W.lyrics = {
     const hideWhenEmpty = emptyHider(ctx);
     const wq = 'widget=' + encodeURIComponent(`${page.id}/${w.id}`);
     const list = h('div', 'ly-list');
-    const note = h('div', 'ly-note');
-    box.append(h('div', 'w-title', o.title || t('w.lyrics.title')), list, note, h('div', 'ly-credit', 'LRCLIB'));
+    const note = h('div', 'ly-note'), credit = h('div', 'ly-credit', 'LRCLIB');
+    box.append(h('div', 'w-title', o.title || t('w.lyrics.title')), list, note, credit);
     const offset = Math.max(-5000, Math.min(5000, Number(o.offset) || 0)); // ms: a positive value shows the lines earlier
     const perPlayer = parsePlayerOffsets(o.playerOffsets); // a lead that depends on the player (Apple Music needs one, others don't)
     const plainToo = o.plain !== false;
@@ -285,7 +336,7 @@ W.lyrics = {
     let cover = noCover();
     let stage = null, stageAt = -2, stageN = 0, stageFill = null, sizeW = 0, sizeH = 0, tickTimer = 0, haze = null;
     let destroyed = false, lastPos = -1, seekSeenAt = null, jumped = false, frozenFill = false, posLostAt = 0, coverTimer = 0, songNow = '', songAlbum = '', songDur = 0;
-    let track = '', result = null, lines = [], rows = [], shown = -2, loading = false, retryAt = 0, timedShown = null, requestGen = 0;
+    let track = '', result = null, lines = [], words = null, rows = [], shown = -2, loading = false, retryAt = 0, timedShown = null, requestGen = 0;
     const trackKey = (m) => (m?.title && !m.phone ? [m.app, m.title, m.artist, m.album, m.durMs].join('\n') : ''); // the agent only knows the computer's songs
     // the same recording: an album or length that was not known yet is filled in later, one that is known and differs is another recording (live, studio)
     const sameRecording = (m) => {
@@ -308,6 +359,7 @@ W.lyrics = {
       rows = []; shown = -2; timedShown = null; seekable = null;
       stage = null; stageAt = -2; stageN = 0; stageFill = null; sizeW = 0; sizeH = 0; lastPos = -1;
       if (tickTimer) { clearTimeout(tickTimer); tickTimer = 0; }
+      credit.hidden = o.lookup !== true || !!result?.source; // the user's own files or their own server
       box.classList.remove('timed', 'plain', 'staged', ...LOOKS.map((l) => 'lk-' + l));
       if (haze) { haze.remove(); haze = null; }
       if (!track) { list.replaceChildren(); say(t('w.lyrics.idle')); return; }
@@ -329,7 +381,7 @@ W.lyrics = {
         if (cover.state === 'wait') { list.replaceChildren(); say(t('w.lyrics.loading')); return; }
         paintColours(box, cover.colours);
         stage = createStage(look, {
-          h, lines, center: look === 'sing' || look === 'neon',
+          h, lines, center: look !== 'thread' && look !== 'scroll',
           scriptOf: (i) => scriptOf(lines[i]?.text),
           wordsOf: (i) => { const l = lines[i], { ws, span } = timingOf(i); return ws.map((w) => ({ t: l.ms + w.at * span, text: w.text, glue: w.glue })); },
           colours: () => cover.colours || FALLBACK_COLOURS,
@@ -444,9 +496,10 @@ W.lyrics = {
     // changes (the next word or line, or about eight times a second to breathe), never once a frame: the word's fill is a CSS animation.
     const timing = new WeakMap(); // per line: its words and how long it is sung, worked out once
     const timingOf = (i) => {
+      if (words) { addWordTimes(lines, words); words = null; } // once a song
       const l = lines[i];
       let t = timing.get(l);
-      if (!t) timing.set(l, t = { ws: lineWords(l.text), span: lineSpanMs(lines, i) });
+      if (!t) timing.set(l, t = timedWords(lines, i) || { ws: lineWords(l.text), span: lineSpanMs(lines, i) });
       return t;
     };
     const wordsAtLine = (i, pos) => {
@@ -515,6 +568,7 @@ W.lyrics = {
         sizeW = bw; sizeH = bh;
         const ls = Math.max(0.5, Math.min(1, bw / 480, bh / 260)).toFixed(2);
         box.style.setProperty('--ls', ls); box.style.setProperty('--lsb', ls);
+        stage.el.classList.toggle('tall', bw < bh || bw < 520); // a box higher than it is wide: Vinyl puts the record above the words
         stage.resize();
       }
       schedule(0);
@@ -532,27 +586,33 @@ W.lyrics = {
       const top = el.offsetTop - list.clientHeight / 2 + el.offsetHeight / 2;
       if (jump) list.scrollTop = top; else list.scrollTo?.({ top, behavior: scrollBehavior() });
     };
-    const fetcher = createLyricFetcher(wq, o.lookup === true);
+    // LRCLIB is asked only with this widget's own option; the computer's lyrics folder (#669) needs none
+    const mayAsk = () => o.lookup === true || cfg.lyrics?.files === true;
+    const fetcher = createLyricFetcher(wq, mayAsk);
     const fetchFor = async (key) => {
       // only the newest request counts: after A → B → A, the first request for A must not overwrite the second's answer
       const gen = ++requestGen;
       // each widget keeps to its own option, even when another one on the page has the lookup on
-      if (o.lookup !== true) { loading = false; result = { status: 'off' }; lines = []; paint(); return; }
-      loading = true; result = null; lines = []; paint();
+      if (!mayAsk()) { loading = false; result = { status: 'off' }; lines = []; words = null; paint(); return; }
+      loading = true; result = null; lines = []; words = null; paint();
       const snap = await fetcher.load(media);
       if (gen !== requestGen || key !== track) return; // a newer request (or another song) is under way
       loading = false;
-      result = { status: snap.status, plain: snap.plain, instrumental: snap.instrumental };
+      result = { status: snap.status, plain: snap.plain, instrumental: snap.instrumental, source: snap.source };
       if (snap.status === 'error' && snap.attempted) retryAt = Date.now() + 30_000;
       lines = snap.lines;
+      words = snap.words;
       paint();
     };
     paint(); // nothing playing yet: the idle note until the first update brings a track
+    let files = cfg.lyrics?.files === true;
     return {
       update(kind) {
         // a setting that came after the widget was built (Reduced motion, the e-ink theme, Graphics: Safe) takes the look away: the list
         if (look !== 'list' && !stylesAllowed()) { look = 'list'; resetCover(); paint(); return; }
         const key = trackKey(media);
+        // a lyrics folder was chosen or removed in Settings: this song is asked again
+        if (files !== (cfg.lyrics?.files === true)) { files = !files; fetcher.reset(); if (key && key === track) { fetchFor(key); return; } }
         if (key !== track) {
           // the same song with a length or album that arrived late: the lyrics on screen stay (a new fetch would blank them for a moment)
           if (look !== 'list' && key && track && songKey(media) === songNow && sameRecording(media) && result?.status === 'ok') {
@@ -565,7 +625,7 @@ W.lyrics = {
           loadCover();
           // clear the previous song's lines before awaiting this song's lookup (fetchFor clears again, for its
           // retry path): while the answer is in flight nothing of the old song may be repainted at the new position
-          result = null; lines = []; loading = false;
+          result = null; lines = []; words = null; loading = false;
           // reset the fetcher on idle so the same track coming back later (e.g. after the miss window) is looked up again
           if (!key) { requestGen++; retryAt = 0; fetcher.reset(); }
           paint();

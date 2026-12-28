@@ -1,5 +1,16 @@
 # BearDeck changelog
 
+## 0.32.0
+- **Huawei phones**: waking the panel now opens a swipe lock that ignores Android's own unlock command. The panel also starts again on its own when the WebView loses the graphics chip.
+- **Metrics**: CPU details widget, disk temperature, disk read and write speed, any LibreHardwareMonitor sensor, FPS from RivaTuner (RTSS).
+- **Cameras**: find an ONVIF camera on the network and pick its stream (from the settings); less delay on the live picture.
+- **Mail**: the latest unread senders and subjects (an option), and a rule for unread mail from a sender.
+- Now playing: Kodi (off by default), which apps count, a button size; Smart Stack shows it only while something plays. Synced lyrics from your own .lrc files or LRCLIB server. Plex queue player buttons.
+- **Lights widget**: Philips Hue, Elgato lights and OpenRGB (switching and sliders only if you allow it). **Task board**: Jira Cloud and Linear (read-only), Microsoft To Do tasks can be ticked if you allow it. **Device batteries**: SteelSeries, Logitech headsets, other Android phones.
+- Macros: repeat steps, and conditions on the app in front, microphone, camera, time and OBS. Rules can run on chosen phones only. Settings can be searched. Proxmox VE as a NAS widget server, Sonos in Now playing, Streamer.bot actions in the Control Deck.
+- Stricter checks of local, USB and pairing connections; a browser can be paired as view only.
+- Wi-Fi ADB pairing with a QR code. Notifications: message only or vibration only. E-ink: high contrast. A Summary layout for AI sessions; tapping a session brings its window to the front.
+
 ## 0.31.0
 - **A lighter, faster panel**: it starts in a third of the time on a slow phone, uses about a third of the memory, and a changed setting rebuilds only the widgets it touches. Pings, quotas, GitHub and GPU counters are read only while something shows them.
 - **Shortcut folders**: a key can open a folder of other keys.

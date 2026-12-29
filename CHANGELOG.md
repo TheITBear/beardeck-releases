@@ -1,5 +1,12 @@
 # BearDeck changelog
 
+## 0.33.0
+- **Google Play build**: the app bundle for Google Play is now its own build, without the app's self-update and without access to contacts (Google Play doesn't allow the first and asks to justify the second). The APK of the releases is unchanged; both install over each other and keep their pairing.
+- Phone bridge runs as a "connected device" service, as Android 14+ asks.
+- **Rain radar** (the last two hours around your weather location). The monitor's brightness can follow the room's light. Media remote: playback position with seeking, album art, app icons.
+- GitHub: a contributions calendar layout. Stocks: Korean and Taiwanese symbols, Yahoo as an optional source. Agenda and Next up can open an event's own page on the computer (an option). Control Deck: hold the emergency buttons to activate them (an option). OBS mixer: choose and order the sources.
+- Settings: a Mirror with scrcpy button and thick sliders (an option). Calendar series with added dates (RDATE) and floating end times read right.
+
 ## 0.32.0
 - **Huawei phones**: waking the panel now opens a swipe lock that ignores Android's own unlock command. The panel also starts again on its own when the WebView loses the graphics chip.
 - **Metrics**: CPU details widget, disk temperature, disk read and write speed, any LibreHardwareMonitor sensor, FPS from RivaTuner (RTSS).

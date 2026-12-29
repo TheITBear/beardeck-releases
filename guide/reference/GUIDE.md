@@ -156,7 +156,7 @@ device, and a device battery that is low is still the one named when both are lo
 | Category | Widgets |
 |---|---|
 | **Time** | Clock (with status line and weather) · Analog clock (any time zone) · **Word clock** · World clocks · Calendar · **Next up** · Time progress (day / week / month / year) · Countdown · **Prayer times** (offline daily Islamic prayer times with live countdown) · Pomodoro · **Focus history** · Quick timer · Stopwatch · **Next alarm** (the phone's next alarm, the one in the status bar, with a countdown; tap to open it in the app that set it; phone app only) |
-| **Weather & sky** | Weather · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
+| **Weather & sky** | Weather · **Rain radar** (animated radar for the last two hours around your configured weather location) · Forecast (hourly / 7 days) · Sun & moon (daylight left, UV, moon phase) · **Moon** · Air quality (European AQI, PM2.5, PM10, O₃, NO₂) |
 | **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use. With **Show a text field and keys**, type with the phone's keyboard too, with Enter, Backspace, Esc, Tab, the arrows and Ctrl / Alt / Shift for the next key) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them. Every combo is held for 40 ms, which a game polling the keyboard needs to see it; if a game still ignores the keys, turn on **Game mode: send hardware scan codes** there. A game running as administrator blocks input from a normal program (Windows UIPI), so BearDeck has to run as administrator too for its keys to reach it) · **Numpad** (the 17 keys of a PC keypad for the app in front: spreadsheets, calculators, games with keypad bindings. Off until **Send keypad keys to the computer** is checked in the widget's settings; one tap is one press, nothing is held down or repeated. Alt codes (Alt held on the computer's keyboard, the digits tapped here) don't work: the held Alt key repeats between the taps, which ends the code. Windows, Linux with `xdotool` or `wtype` (ydotool has no keypad keys) and macOS, which has no Num Lock key) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · **Computer time** (Windows: time per app today and over the last 7 days, off until you [turn it on](#computer-time)) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile (**Show the model and more sensors**, off by default: a CPU or GPU tile names the model in its label and shows temperature and power below it, the GPU tile also the fan, memory and clock; a power with "≈" is an estimate from the load and the power limit, for a card that reports no power itself; the **Disk used** metric shows one drive's used share and used / total GB, the system drive unless **Drive** picks another) · Gauge · Chart (both with Disk too; **Hide widget title**, off by default, hides the chart's header row — including ping/loss on a network chart and battery state on a computer battery chart) · **CPU details** · GPU details · Memory & disks · Top processes · Processes (**Group by app**, off by default: one row per app with its processes summed, by the outermost `.app` on macOS and the product name or program folder on Windows, Linux unchanged; ending stays per process from the sheet. Known limit: the WebView2 hosts (`msedgewebview2.exe`) that many apps use to show web pages all fold into one "Microsoft Edge WebView2" row instead of the app that started them) · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
 | **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell, zcode, MiniMax Code, Command Code, Hermes, Cline, Kiro; side by side, or with its **Layout** option set to List, one per row with room for the whole title) · GitHub (with optional review-inbox counters and a Layout choice: Lists / Counters / Counters+lists; the Needs me counter's unanswered-threads part covers the 8 most recently updated open PRs with up to 10 review threads each, while the changes-requested part is an exact global search) · **GitHub stars** (the star counts of public repositories you list, with the change since yesterday and over a week; see [below](#github-stars)) · **Gitea** (the pull requests of your own Gitea server: the ones waiting for your review, your own with their CI state, and the unread notifications; read-only; see [below](#gitea) and GITEA.md) · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
 | **Personal** | **Agenda** (Google / Outlook / iCloud calendars, or on macOS the Calendar app's own) · Note (edit it from the phone) · Checklist (resets daily; ✎ in its header adds, renames and removes items from the phone, for every phone) · Counter · Breathe · Quote · Title · Phone battery (with the time left, or until it is full, worked out from the last hour) · **Apps (this device)** (the apps installed on the phone or tablet that runs the panel, with search, or only the ones named in **Apps to show**; tap one to open it, hold one for its App info; **Notification badges** adds a dot or the count of waiting notifications, once its switch on the phone is on; phone app only) · **Computers** (switch between paired computers) · **Photo frame** (a slideshow from a photo folder on the PC or an Immich album) |
@@ -933,9 +933,12 @@ repository shows *Not found, or not public*.
 
 The **Stocks** widget (Web & data) shows quotes for a watchlist, as a price list or as intraday charts (its **Display
 mode** option). List the symbols in **Settings › General › Stock watchlist**, one per line, up to 20, each with its
-market's prefix: `us` for US stocks (`usaapl`), `hk` for Hong Kong (`hk00700`), and `sh`, `sz` or `bj` for mainland
-China (`sh000001`). Then add the widget. The agent reads the quotes from Tencent's public quote feed, with no key or
-account, only while a Stocks widget is on an enabled page; it sends the feed the symbols and nothing about you.
+market's prefix: `us` for US stocks (`usaapl`), `hk` for Hong Kong (`hk00700`), `kr` for South Korea
+(`kr005930`), `tw` for Taiwan (`tw2330`), and `sh`, `sz` or `bj` for mainland China (`sh000001`). Then add the widget.
+The agent reads the quotes from public feeds, with no key or account, only while a Stocks widget is on an enabled page;
+it sends the feed the symbols and nothing about you. **Quote source** chooses the feed: *Tencent* with TWSE (the default)
+never asks Yahoo, *Yahoo* asks Yahoo first for US, Hong Kong, Korean and Taiwanese symbols, and has intraday charts for
+Taiwan too.
 
 ### Widgets that hide when they have nothing to show
 
@@ -1125,7 +1128,7 @@ section.
   whenever the room is dark (light sensor), when the computer is unreachable, and a hand near the phone to wake it; theme and accent colour, the album art tint (*Off*, *Subtle*, *Vivid* or *Immersive*, see [Appearance](APPEARANCE.md#album-art-tint); a page can have its own in **Page appearance**), orientation (landscape, portrait or follow the phone; how a page looks upright is set in **Pages**), clock seconds,
   vibration, including the **Completion vibration pattern** and **Completion vibration strength** in Display.
   Android phones can play the selected pattern at their normal strength, with adjustable strength on compatible models.
-  Display also controls the message when a session finishes and how long it stays (3 to 30 seconds, or until tapped), whether a tap on it brings the session's window (its terminal or editor) to the front on a Windows computer or a Mac (off by default; on a Mac it needs the Accessibility permission for BearDeckAgent, macOS asks once whether it may control System Events, and a window on another desktop (Space) or in full screen is not seen: another window of the app comes up instead, or, with none, the tap says the window was not found; not for Codex, whose sessions don't tell their process, nor inside WSL or tmux), volume-key paging and brightness that follows the room (light sensor); [OLED burn-in protection](#appearance); [page switching](#rules) (home page, countdown, back home after);
+  Display also controls the message when a session finishes and how long it stays (3 to 30 seconds, or until tapped), whether a tap on it brings the session's window (its terminal or editor) to the front on a Windows computer, a Mac or a Linux desktop under X11 (off by default; on a Mac it needs the Accessibility permission for BearDeckAgent, macOS asks once whether it may control System Events, and a window on another desktop (Space) or in full screen is not seen: another window of the app comes up instead, or, with none, the tap says the window was not found; on Linux it needs xdotool, as Press keys does there, brings a minimized window or one on another workspace back too, and doesn't work under Wayland yet; not for Codex, whose sessions don't tell their process, nor inside WSL or tmux), volume-key paging and brightness that follows the room (light sensor); [OLED burn-in protection](#appearance); [page switching](#rules) (home page, countdown, back home after);
   kiosk options (screen pinning, the panel as the phone's home screen so it starts after a reboot, open an app's call screen
   when it rings over the panel (internet calls such as Telegram or WhatsApp; needs Notification access on the phone), keep the phone
   awake on the charger (or let it sleep when the computer is gone: [power standby](#power-standby)), open the
@@ -1665,6 +1668,13 @@ on that machine, and `~/.claude/beardeck-hook.key` with them. Sessions on anothe
 the folder's name.
 
 WorkBuddy has its own controls under **Settings › General › AI coding agent permission prompts**.
+A **Preset tier** pick at the top of the WorkBuddy section turns on a named set of switches in one go, so
+"I turned on WorkBuddy" cannot leave a switch off: *Watch only* (sessions, today's card, task progress and
+usage), *Watch + approve* (adds phone approvals and forms) or *Everything* (also uses the phone only when
+away). Picking a tier writes every switch it covers; the pick is worked out from the switches
+afterwards, so a switch set that fits no tier shows *Custom*; *No preset* writes nothing and every
+switch keeps its own value. **Always allow** and **Show step, file and
+chat names** are never touched by any tier.
 Turn on **Ask on the phone** in the WorkBuddy section. Enable **Allow WorkBuddy approvals on the phone**
 in an AI sessions widget on an enabled page. Save the settings, then click **Install hook** in the WorkBuddy
 section. The installer uses the saved timeout and writes a `PermissionRequest` hook to each edition's
@@ -1899,6 +1909,10 @@ On Android, add `youtubeVideoId` to a **Pushed value** or to individual rows in 
 For example, send `{"value":"Watch on YouTube","youtubeVideoId":"aB3_-678901"}` to `/api/push/video` and
 set the widget key to `video`. Use the 11-character video ID, not a URL. Tap the underlined value or
 row to open it in the phone's YouTube app or browser. Other panels show plain text.
+
+A row of an `items` list can also carry a web address: `{"items":[{"label":"Build 412","value":"failed","url":"https://ci.example.com/412"}]}`.
+Turn on **Open on the computer when tapped** in the widget's options (off by default), and a tap on the row opens the
+page in this computer's browser. Only `http` and `https` addresses are opened.
 
 On Windows and Linux the local port answers only programs of your own account: a connection from another account's
 program on the same computer is closed unanswered (see [SECURITY.md](../SECURITY.md)). The agent accepts data as well
@@ -2182,7 +2196,8 @@ reminder once for that event.
 select a device or **This phone**. You can upload a **Device picture** (PNG, WebP or SVG, up to
 512 KB) to replace the symbol inside the gauge. The computer stores the picture and sends it to
 the paired panel for display. If the device stops reporting, the gauge shows a dash until it
-returns. Use separate widgets for several gauges.
+returns. Use separate widgets for several gauges. The color is red at or below **Low below (%)**, amber up to
+twice that level and green above it: with 30, amber up to 60 %.
 
 If the same model appears twice, the picker shows a short ID and the current percentage to help
 you choose. A cable and a wireless receiver can report separate readings for the same accessory.
@@ -2206,6 +2221,8 @@ off by default). They answer on their own HID++ 2.0 collection: BearDeck asks th
 cable, for the battery level and the charging state. Nothing is changed on the device, and G HUB keeps working. A
 mouse that reports only its battery voltage gets a level computed from it, the way the other open-source readers do.
 Headsets such as the G535 and the G733 report a voltage as well, so their level can differ a little from G HUB's.
+A device that sleeps or is switched off doesn't answer: its last level stays for up to 12 hours while the receiver
+is plugged in, and for 10 minutes otherwise.
 SteelSeries wireless mice, keyboards and headsets can be shown there too (a switch in the same place, off by default).
 BearDeck asks SteelSeries GG on this computer, so GG has to be running; without it, and while a mouse sleeps, the device
 is not in the list. It is written from the answers GG gives for an Aerox 3 Wireless. SteelSeries doesn't document this

@@ -6,7 +6,7 @@
 <title>BearDeck Settings</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="icon" href="../favicon.ico">
-<script src="../demo.js" data-version="0.32.0"></script>
+<script src="../demo.js" data-version="0.33.0"></script>
 <script>
 // Apply the saved color scheme before the first paint so the page doesn't flash the wrong one.
 try { const t = localStorage.getItem('pb-color-scheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (_) {}
@@ -1100,6 +1100,14 @@ nav a.on { border-color: transparent; box-shadow: inset 3px 0 0 var(--accent), v
         <div class="field"><label for="stockSymbols" data-i18n="s.stocks.symbols">Symbols (one per line, up to 20)</label>
           <textarea id="stockSymbols" data-bind="stocks" data-type="stock-symbols" rows="3" spellcheck="false" placeholder="sh000001&#10;hk00700&#10;usaapl"></textarea>
           <span class="hint" data-i18n="s.stocks.hint">Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.</span>
+          <span class="hint" data-i18n="s.stocks.codesMore">For South Korea use kr (kr005930), for Taiwan tw (tw2330).</span>
+        </div>
+        <div class="field" style="margin-top:10px"><label for="stockSourceSel" data-i18n="s.stocks.source">Quote source</label>
+          <select id="stockSourceSel" data-bind="stockSource">
+            <option value="tencent">Tencent</option>
+            <option value="yahoo">Yahoo</option>
+          </select>
+          <span class="hint" data-i18n="s.stocks.srcHint">Tencent and TWSE cover every market here. With Yahoo, the us, hk, kr and tw symbols are asked from Yahoo first; mainland China stays with Tencent. A symbol the first source has no answer for is asked from the other one.</span>
         </div>
       </div>
 
@@ -1541,6 +1549,7 @@ nav a.on { border-color: transparent; box-shadow: inset 3px 0 0 var(--accent), v
         <label class="check" style="margin-bottom:12px"><input type="checkbox" data-bind="display.eInk"> <span data-i18n="s.display.eInk">E-ink screen</span></label>
         <label class="check" style="display:flex;margin:0 0 12px;margin-inline-start:26px"><input type="checkbox" id="eInkContrast" data-bind="display.eInkContrast"> <span data-i18n="s.display.eInkContrast">High contrast (White theme)</span></label>
         <label class="check" style="margin-bottom:12px"><input type="checkbox" data-bind="display.noShadows"> <span data-i18n="s.display.noShadows">Disable shadows</span></label>
+        <label class="check" style="margin-bottom:12px"><input type="checkbox" data-bind="display.thickSliders"> <span data-i18n="s.display.thickSliders">Thick sliders: a wide bar in place of the thin line, easier to hit on a small screen</span></label>
         <div class="field" style="max-width:420px">
           <label for="widgetFill"><span data-i18n="s.display.widgetFill">Widget background fill</span> <output id="widgetFillValue" for="widgetFill">100%</output></label>
           <input id="widgetFill" type="range" min="0" max="100" value="100" data-bind="display.widgetFill" data-type="int">
@@ -1625,7 +1634,7 @@ nav a.on { border-color: transparent; box-shadow: inset 3px 0 0 var(--accent), v
           <select id="finishStyle" data-bind="display.finishStyle"><option value="banner" data-i18n="s.display.finishStyle.banner">Banner</option><option value="card" data-i18n="s.display.finishStyle.card">Full-screen card</option></select></div>
         <div class="field" style="max-width:420px"><label data-i18n="s.display.finishToastSec">How long the finished message stays (seconds)</label>
           <select data-bind="display.finishToastSec" data-type="int"><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="0" data-i18n="s.display.finishToastSec.tap">Until tapped</option></select></div>
-        <label class="check"><input type="checkbox" id="sessionTap" data-bind="display.sessionTap"> <span data-i18n="s.display.sessionTap">A tap on a session's message brings its window to the front on this computer (Windows, macOS)</span></label>
+        <label class="check"><input type="checkbox" id="sessionTap" data-bind="display.sessionTap"> <span data-i18n="s.display.sessionTap">A tap on a session's message brings its window to the front on this computer (Windows, macOS, Linux X11)</span></label>
         <div class="row tone-row"><label class="check"><input type="checkbox" data-bind="display.finishSound"> <span id="finishSoundLbl" data-i18n="s.display.finishSound">Sound when a session finishes</span></label>
           <select id="finishTone" data-bind="display.finishTone" aria-label="Tone" data-i18n-aria="s.display.tone" aria-describedby="finishSoundLbl"><option value="beeps" data-i18n="s.display.tone.beeps">Two beeps</option><option value="rising" data-i18n="s.display.tone.rising">Rising</option><option value="falling" data-i18n="s.display.tone.falling">Falling</option><option value="dingdong" data-i18n="s.display.tone.dingdong">Ding-dong</option><option value="bell" data-i18n="s.display.tone.bell">Soft bell</option></select>
           <button type="button" class="btn sm" id="finishTonePlay" aria-describedby="finishSoundLbl" onclick="playTone('finish')" data-i18n="s.display.tone.play">Play</button>
@@ -1983,6 +1992,14 @@ codex</pre>
         <p class="hint" style="margin:4px 0 0" data-i18n="s.claude.timeoutReinstall">Each hook keeps the seconds it was installed with: after changing them, remove the hook and install it again.</p>
 
         <div class="row" style="margin:14px 0 8px"><b style="min-width:92px">WorkBuddy</b><button class="btn" id="workbuddyHookBtn" data-i18n="s.claude.installHook">Install hook</button><span class="hint" id="workbuddyHookState"></span></div>
+        <div class="field" style="max-width:320px;margin-bottom:10px"><label for="workBuddyPreset" data-i18n="s.workbuddy.preset">Preset tier</label>
+          <select id="workBuddyPreset">
+            <option value="none" data-i18n="s.workbuddy.preset.none">No preset — set each switch below</option>
+            <option value="watch" data-i18n="s.workbuddy.preset.watch">Watch only — sessions, today, progress, usage</option>
+            <option value="approve" data-i18n="s.workbuddy.preset.approve">Watch + approve — adds phone approvals and forms</option>
+            <option value="everything" data-i18n="s.workbuddy.preset.everything">Everything — also asks the phone only while you are away</option>
+            <option value="custom" data-i18n="s.workbuddy.preset.custom" hidden>Custom — switches no longer match the tier</option>
+          </select></div>
         <label class="check"><input type="checkbox" data-bind="workBuddy.phoneApprovals"> <span data-i18n="s.claude.askOnPhone">Ask on the phone</span></label>
         <label class="check"><input type="checkbox" data-bind="workBuddy.answerElicitations"> <span data-i18n="s.workbuddy.answerElicitations">Answer WorkBuddy's forms on the phone</span></label>
         <p class="hint" style="margin:-4px 0 0 28px" data-i18n="s.workbuddy.answerElicitationsHint">Both switches must be on; the hook is added to settings.json by hand.</p>
@@ -2359,6 +2376,7 @@ codex</pre>
 <script src="../panel/locale-zz-lcd-retention.js"></script>
 <script src="../panel/locale-zz-version.js"></script>
 <script src="../panel/locale-zz-vibrate-wrap.js"></script>
+<script src="../panel/locale-zz-thick-sliders.js"></script>
 <script src="../panel/locale-zz-notify-speak.js"></script>
 <script src="../panel/locale-zz-hidden-outputs.js"></script>
 <script src="../panel/locale-zz-network-scale.js"></script>
@@ -2421,9 +2439,13 @@ codex</pre>
 <script src="../panel/locale-zz-phoneapps.js"></script>
 <script src="../panel/locale-zz-computernotifications.js"></script>
 <script src="../panel/locale-zz-wifiadb.js"></script>
+<script src="../panel/locale-zz-emergency-hold.js"></script>
+<script src="../panel/locale-zz-room-light.js"></script>
+<script src="../panel/locale-zz-scrcpy.js"></script>
 <script src="../panel/locale-zz-kodi.js"></script>
 <script src="../panel/locale-zz-sonos.js"></script>
 <script src="../panel/locale-zz-notify-with.js"></script>
+<script src="../panel/locale-zz-obs-mixer-sources.js"></script>
 <script src="../panel/locale-zz-phonechoice.js"></script>
 <script src="../panel/locale-zz-tones.js"></script>
 <script src="../panel/locale-zz-appupdate.js"></script>
@@ -2530,11 +2552,15 @@ codex</pre>
 <script src="../panel/locale-zz-clock-card.js"></script>
 <script src="../panel/locale-zz-notify-sound-key.js"></script>
 <script src="../panel/locale-zz-eink-contrast.js"></script>
+<script src="../panel/locale-zz-github-wall.js"></script>
+<script src="../panel/locale-zz-open-on-pc.js"></script>
+<script src="../panel/locale-zz-calendar-open.js"></script>
 <script src="../panel/locale-zz-quota-active-hours.js"></script>
 <script src="../panel/locale-zz-battery-gauge.js"></script>
 <script src="../panel/locale-zz-jira.js"></script>
 <script src="../panel/locale-zz-linear.js"></script>
 <script src="../panel/locale-zz-steelseries.js"></script>
+<script src="../panel/locale-zz-stock-source.js"></script>
 <script src="../panel/i18n.js"></script>
 <script src="../panel/translation-notes.js"></script>
 <script src="../panel/appearance.js"></script>
@@ -2547,6 +2573,8 @@ codex</pre>
 // down the file would be in its temporal dead zone and the whole settings script would stop.
 const t = (k, v) => (window.BearDeckI18n ? window.BearDeckI18n.t(k, v) : k);
 const tc = (s) => (window.BearDeckI18n?.tc ? window.BearDeckI18n.tc(s) : s);
+// A title a template gave is stored in English and shown in this page's language; a typed one stays as typed.
+const pageTitle = (p) => (p?.titleFromTemplate === true ? tc(p.title || '') : p?.title || '');
 let appearancePreviewFrame = null, appearancePreviewReady = false, appearancePreviewObserver = null;
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
@@ -3267,7 +3295,7 @@ function renderPages() {
   const list = $('pageTabs');
   const keepScroll = list.querySelector('.ptab-list')?.scrollTop || 0; // the tabs scroll in their own box, which is rebuilt here
   const rows = cfg.pages.map((p, i) => {
-    const name = h('span', { class: 'pt-name' }, p.title || '(untitled)');
+    const name = h('span', { class: 'pt-name' }, pageTitle(p) || '(untitled)');
     const row = h('div', { class: 'ptab' + (p.subPage ? ' sub' : '') + (i === selPage ? ' on' : '') + (p.enabled === false ? ' off' : ''), draggable: 'true', 'data-i': i,
       onclick: () => { selPage = i; selWidget = -1; renderPages(); } },
       h('span', { class: 'pt-num' }, pageNumber(i)), h('span', { class: 'pt-ico' }, rich(p.icon || '◻')),
@@ -3326,7 +3354,7 @@ const isHome = (p) => (cfg.display.homePage ? cfg.display.homePage === p.id : cf
 function fillHomeSelect() {
   const sel = $('homePageSel');
   if (!sel) return;
-  sel.replaceChildren(h('option', { value: '' }, t('s.js.firstPage')), ...cfg.pages.filter((p) => p.id && !p.subPage).map((p) => h('option', { value: p.id, selected: p.id === cfg.display.homePage }, plain(`${p.icon || ''} ${p.title}`))));
+  sel.replaceChildren(h('option', { value: '' }, t('s.js.firstPage')), ...cfg.pages.filter((p) => p.id && !p.subPage).map((p) => h('option', { value: p.id, selected: p.id === cfg.display.homePage }, plain(`${p.icon || ''} ${pageTitle(p)}`))));
   sel.value = cfg.display.homePage || '';
 }
 
@@ -3341,7 +3369,7 @@ function fillRotationPages() {
     return h('span', { style: 'display:inline-flex;align-items:center;gap:6px' },
       h('label', { class: 'check' },
         h('input', { type: 'checkbox', checked: inRotation, onchange: (e) => setRotationPage(p.id, e.target.checked) }),
-        h('span', {}, plain(`${p.icon || ''} ${p.title}`.trim()))),
+        h('span', {}, plain(`${p.icon || ''} ${pageTitle(p)}`.trim()))),
       // this page's own time; empty = the global "Rotate every" value, shown as the placeholder
       inRotation ? h('input', { type: 'number', class: 'rotation-page-sec', min: 5, max: 3600, style: 'width:5.5em', value: own[p.id] ?? '',
         placeholder: String(cfg.display.rotationSec || 15), title: t('s.pageSwitch.rotationSec'), 'aria-label': t('s.pageSwitch.rotationSec'),
@@ -3422,7 +3450,7 @@ function renderPageEditor() {
       h('button', { class: 'icon-btn', title: t('s.js.moveEarlier'), disabled: selPage === 0, onclick: () => move(-1) }, icon('chevron-up')),
       h('button', { class: 'icon-btn', title: t('s.js.moveLater'), disabled: selPage === cfg.pages.length - 1, onclick: () => move(1) }, icon('chevron-down')),
       h('button', { class: 'btn sm', onclick: () => openTemplates(selPage) }, t('s.js.replaceTpl')),
-      h('button', { class: 'btn sm', onclick: () => { const c = JSON.parse(JSON.stringify(p)); c.id = ''; c.title += t('s.js.dupPageSuffix'); cfg.pages.splice(selPage + 1, 0, c); selPage++; renderPages(); changed(); } }, t('s.js.dupPage')),
+      h('button', { class: 'btn sm', onclick: () => { const c = JSON.parse(JSON.stringify(p)); c.id = ''; c.title = pageTitle(p) + t('s.js.dupPageSuffix'); delete c.titleFromTemplate; cfg.pages.splice(selPage + 1, 0, c); selPage++; renderPages(); changed(); } }, t('s.js.dupPage')),
       h('button', { class: 'btn sm', title: t('s.js.exportPageHint'), onclick: () => exportPages([p], 'beardeck-page-' + (p.id || 'page')) }, t('s.js.exportPage')),
       h('button', { class: 'btn sm', onclick: () => { p.widgets = []; dropUpright(p); selWidget = -1; renderPageEditor(); changed(); } }, t('s.js.clear')),
       h('span', { class: 'spacer' }),
@@ -3430,7 +3458,7 @@ function renderPageEditor() {
         // a key that only opens this page (no command, or only spaces) would be left with nothing to do, which the agent refuses on save
         const only = cfg.shortcuts.filter((s) => p.id && s.subPage === p.id && !String(s.cmd ?? '').trim());
         if (only.length) { toast(t('s.js.pageKeysOnly', { keys: only.map((s) => s.label || s.id).join(', ') }), true); return; }
-        if (!confirm(t('s.js.deletePageConfirm', { title: p.title }))) return;
+        if (!confirm(t('s.js.deletePageConfirm', { title: pageTitle(p) }))) return;
         for (const s of cfg.shortcuts) if (p.id && s.subPage === p.id) { s.subPage = null; s.subPageHold = false; }
         cfg.pages.splice(selPage, 1); selWidget = -1; renderPages(); changed();
       } }, t('s.js.deletePage'))),
@@ -3481,7 +3509,7 @@ function renderPageEditor() {
     h('div', { class: 'card pe-card' },
       h('div', { class: 'row pe-bar', style: { gap: '10px' } },
         h('input', { type: 'text', class: 'icon-input', value: p.icon || '', maxlength: 8, title: 'Icon', 'aria-label': 'Icon', oninput: (e) => { p.icon = e.target.value; changed(); renderTabsOnly(); } }),
-        h('input', { type: 'text', value: p.title || '', placeholder: t('s.js.pageName'), 'aria-label': t('s.js.pageName'), style: { flex: '1', fontSize: '16px', fontWeight: '600' }, oninput: (e) => { p.title = e.target.value; changed(); renderTabsOnly(); } }),
+        h('input', { type: 'text', value: pageTitle(p), placeholder: t('s.js.pageName'), 'aria-label': t('s.js.pageName'), style: { flex: '1', fontSize: '16px', fontWeight: '600' }, oninput: (e) => { p.title = e.target.value; p.titleFromTemplate = false; changed(); renderTabsOnly(); } }),
         h('label', { class: 'check', title: t('s.js.showOnPhone') }, h('label', { class: 'switch' },
           h('input', { type: 'checkbox', checked: p.enabled !== false, onchange: (e) => {
             if (!e.target.checked && lastMainPage(p)) { e.target.checked = true; toast(t('s.js.keepOnePage'), true); return; }
@@ -3613,7 +3641,7 @@ function renderTabsOnly() {
     const t = $('pageTabs').querySelector(`.ptab[data-i="${i}"]`); // the sub pages are listed apart, some not at all
     if (!t) return;
     t.querySelector('.pt-ico').replaceChildren(rich(p.icon || '◻'));
-    t.querySelector('.pt-name').textContent = p.title || '(untitled)';
+    t.querySelector('.pt-name').textContent = pageTitle(p) || '(untitled)';
     t.classList.toggle('off', p.enabled === false);
   });
 }
@@ -5218,7 +5246,7 @@ function buildOptionField(w, o, onValChange, stack) {
       return field(h('div', { class: 'opts' }, ...cfg.pages.map((p) => h('label', { class: 'check' }, h('input', { type: 'checkbox', disabled: !p.id, checked: !!p.id && cur().includes(p.id), onchange: (e) => {
         if (!p.id) return;
         set(o.key, cfg.pages.map((x) => x.id).filter((id) => id && (id === p.id ? e.target.checked : cur().includes(id))));
-      } }), rich(`${p.icon || ''} ${p.title || p.id}`.trim())))));
+      } }), rich(`${p.icon || ''} ${pageTitle(p) || p.id}`.trim())))));
     }
     case 'ha-items': return haItemsEditor(w, o, set);
     case 'ha-dashboard': {
@@ -5482,7 +5510,9 @@ function openTemplates(index) {
     // a template lists only what differs from the defaults; the rest is written out like for a widget added by hand
     for (const w of widgets) w.options = { ...defaultOptions(w.type), ...(w.options || {}) };
     if (index == null) {
-      cfg.pages.push({ id: '', title: t ? t.title : 'New page', icon: t ? t.icon : '◻', enabled: true, widgets });
+      // a page made from a template carries the template's title, marked so the panel translates it like the
+      // template's own; a blank page's "New page" is the user's to keep or rename
+      cfg.pages.push({ id: '', title: t ? guideTemplate(t.id)?.title || t.title : 'New page', titleFromTemplate: t ? true : undefined, icon: t ? t.icon : '◻', enabled: true, widgets });
       selPage = cfg.pages.length - 1;
     } else {
       // the new widgets have no upright places: the page goes back to the automatic upright layout
@@ -6024,6 +6054,14 @@ $('pluginRescan').onclick = rescanPlugins;
 
 // ---------------------------------------------------------------- phones
 let phonesSeen = [];
+let renderedPhonesAdb = new Map();
+function phoneAdbSnapshot(list) {
+  return new Map(list.map((p) => [p.id, !!p.adbConnected]));
+}
+function phoneAdbChanged(list) {
+  return list.length !== renderedPhonesAdb.size
+    || list.some((p) => renderedPhonesAdb.get(p.id) !== !!p.adbConnected);
+}
 async function loadPhones(renderList = true) {
   try { phonesSeen = await (await fetch('/api/phones')).json(); } catch (_) { return; }
   guidePhonesLoaded = true;
@@ -6033,7 +6071,7 @@ async function loadPhones(renderList = true) {
     automaticPreviewDeviceId = previewPhones[0]?.id ?? '';
   syncPreviewViewports();
   if ($('openPhoneMenu').hidden) renderOpenPhonePick();
-  if (renderList) renderPhones();
+  if (renderList || (phoneAdbChanged(phonesSeen) && !$('phoneList').contains(document.activeElement))) renderPhones();
   refreshGuide();
 }
 
@@ -6122,6 +6160,7 @@ function renderPhones() {
   cfg.phones ??= [];
   const ago = (ms) => { if (!ms) return tc('not seen since the agent started'); const s = (Date.now() - ms) / 1000; return s < 15 ? tc('connected now') : s < 3600 ? tcv('seen {n} min ago', { n: Math.round(s / 60) }) : tcv('seen {n} h ago', { n: Math.round(s / 3600) }); };
   const list = phonesSeen.length ? phonesSeen : [];
+  renderedPhonesAdb = phoneAdbSnapshot(list);
   if (!list.length) {
     $('phoneList').replaceChildren(h('p', { class: 'hint', 'data-i18n': 's.phones.empty' }, t('s.phones.empty')));
     renderBlockedPhones();
@@ -6134,12 +6173,22 @@ function renderPhones() {
     const all = !chosen?.length;
     const wvMajor = ph.webView ? ph.webView.split('/')[1]?.split(/[.-]/)[0] : '';
     const fid = (name) => `phone-${idx}-${String(ph.id).replace(/[^a-zA-Z0-9_-]/g, '_')}-${name}`;
+    const errText = mirrorErrors.get(ph.id) || '';
+    const canMirror = scrcpyAvailable && ph.adbConnected;
+    const mirrorErr = canMirror || errText
+      ? h('p', { class: 'hint', role: 'status', 'aria-live': 'polite', 'data-mirror-err': ph.id, style: { margin: '6px 0 0', color: 'var(--warn)' }, hidden: !errText }, errText)
+      : null;
+    const mirrorBtn = canMirror
+      ? h('button', { type: 'button', class: 'btn sm', 'data-role': 'mirror', 'data-mirror-id': ph.id, disabled: mirrorPending.has(ph.id), onclick: (e) => mirrorWithScrcpy(ph.id, mirrorErr, e.currentTarget) }, t('s.conn.mirrorScrcpy'))
+      : null;
     return h('div', { class: 'phone-row' },
       h('div', { class: 'row' },
         h('input', { type: 'text', value: conf?.name || '', placeholder: ph.model || 'Phone', style: { maxWidth: '220px' }, oninput: (e) => { entry(ph.id).name = e.target.value; changed(); } }),
         h('span', { class: 'hint' }, `${ph.model || tc('Android device')} · ${ago(ph.lastSeen)}${ph.via ? tc(' over ') + ph.via : ''}${wvMajor ? ' · WebView ' + wvMajor : ''}`),
         ph.appVersion ? h('span', { class: 'hint', 'data-field': 'appVersion' }, t('s.phones.appVersion', { version: ph.appVersion })) : null,
-        h('button', { type: 'button', class: 'btn sm', style: { marginLeft: 'auto' }, onclick: (e) => setPhoneBlocked(ph.id, true, e.currentTarget) }, t('s.phones.disconnect'))),
+        mirrorBtn ? h('span', { class: 'row', style: { marginLeft: 'auto', gap: '8px' } }, mirrorBtn, h('button', { type: 'button', class: 'btn sm', onclick: (e) => setPhoneBlocked(ph.id, true, e.currentTarget) }, t('s.phones.disconnect')))
+          : h('button', { type: 'button', class: 'btn sm', style: { marginLeft: 'auto' }, onclick: (e) => setPhoneBlocked(ph.id, true, e.currentTarget) }, t('s.phones.disconnect'))),
+      mirrorErr,
       ph.webviewProblem ? h('p', { class: 'hint', style: { margin: '6px 0 0', color: 'var(--warn)' } }, icon('warn', 'm'), ph.webviewProblem) : null,
       h('label', { class: 'check', style: { marginTop: '8px' } },
         h('input', { type: 'checkbox', checked: all, onchange: (e) => { entry(ph.id).pages = e.target.checked ? null : cfg.pages.filter((p) => !p.subPage).map((p) => p.id).filter(Boolean); changed(); renderPhones(); } }),
@@ -6154,7 +6203,7 @@ function renderPhones() {
           renderPhones(); // the home page choices follow the pages it shows
           // the list was rebuilt: keep the keyboard on the box just changed
           [...$('phoneList').querySelectorAll('input[data-page]')].find((x) => x.dataset.phone === ph.id && x.dataset.page === p.id)?.focus();
-        } }), rich(`${p.icon || ''} ${p.title}`.trim())))),
+        } }), rich(`${p.icon || ''} ${pageTitle(p)}`.trim())))),
       // per-device overrides: empty follows the global setting (Pages › page switching / Screen protection)
       h('div', { class: 'row', style: { flexWrap: 'wrap', gap: '12px', marginTop: '8px', alignItems: 'flex-start' } },
         h('div', { class: 'field', style: { flex: '1 1 200px', maxWidth: '260px' } },
@@ -6162,7 +6211,7 @@ function renderPhones() {
           h('select', { id: fid('homePage'), 'data-field': 'homePage', onchange: (e) => { entry(ph.id).homePage = e.target.value || null; changed(); } },
             h('option', { value: '' }, t('s.phones.homeDefault')),
             ...cfg.pages.filter((p) => p.id && !p.subPage && (all || chosen.includes(p.id))).map((p) =>
-              h('option', { value: p.id, selected: p.id === conf?.homePage }, plain(`${p.icon || ''} ${p.title}`))))),
+              h('option', { value: p.id, selected: p.id === conf?.homePage }, plain(`${p.icon || ''} ${pageTitle(p)}`))))),
         h('div', { class: 'field', style: { flex: '1 1 180px', maxWidth: '240px' } },
           h('label', { for: fid('idleDimMin') }, t('s.phones.idleDim')),
           h('input', {
@@ -6408,6 +6457,49 @@ async function wifiAdbQr() {
 // The remembered phones and how their automatic reconnect is doing (from /api/info). Each row: name, status, how it is
 // connected, its own switch, its USB / Wi-Fi choice, Disconnect and Forget. Built with text nodes only.
 const WIFI_ADB_STATES = ['connected', 'off', 'discovering', 'connecting', 'reconnecting', 'authFailed', 'identityMismatch'];
+let scrcpyAvailable = false;
+const mirrorPending = new Set();
+const mirrorErrors = new Map();
+function mirrorEl(statusEl, id) {
+  if (statusEl && statusEl.id === 'wifiAdbStatus') return statusEl;
+  const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : String(id).replace(/"/g, '\\"');
+  return $('phoneList').querySelector(`[data-mirror-err="${escaped}"]`) || (statusEl?.isConnected ? statusEl : null);
+}
+function mirrorBtnEl(btn, id) {
+  const escaped = typeof CSS !== 'undefined' && CSS.escape ? CSS.escape(id) : String(id).replace(/"/g, '\\"');
+  return $('phoneList').querySelector(`[data-mirror-id="${escaped}"]`)
+    || $('wifiAdbPhones').querySelector(`[data-hw="${escaped}"][data-role="mirror"]`)
+    || (btn?.isConnected ? btn : null);
+}
+async function mirrorWithScrcpy(id, statusEl, btn) {
+  const liveStatus = () => mirrorEl(statusEl, id);
+  const liveBtn = () => mirrorBtnEl(btn, id);
+  const setStatus = (el, msg) => {
+    if (!el) return;
+    el.textContent = msg;
+    if (el.id !== 'wifiAdbStatus') el.hidden = !msg;
+  };
+  mirrorPending.add(id);
+  mirrorErrors.delete(id);
+  setStatus(liveStatus(), '');
+  if (liveBtn()) liveBtn().disabled = true;
+  try {
+    const r = await fetch('/api/adb/mirror', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const msg = j.errorKind === 'failed' && j.error ? j.error : t('s.conn.mirrorErr.' + (j.errorKind === 'missing' || j.errorKind === 'unknown' ? j.errorKind : 'failed'));
+      if (!statusEl || statusEl.id !== 'wifiAdbStatus') mirrorErrors.set(id, msg);
+      setStatus(liveStatus(), msg);
+    }
+  } catch {
+    const msg = t('s.conn.mirrorErr.failed');
+    if (!statusEl || statusEl.id !== 'wifiAdbStatus') mirrorErrors.set(id, msg);
+    setStatus(liveStatus(), msg);
+  } finally {
+    mirrorPending.delete(id);
+    if (liveBtn()) liveBtn().disabled = false;
+  }
+}
 async function wifiAdbPhoneAction(action, body) {
   // the line shows this action's result: an earlier one's error is gone as soon as another action starts
   const status = $('wifiAdbStatus');
@@ -6446,10 +6538,13 @@ function renderWifiAdbPhones(info) {
     disconnect.onclick = () => wifiAdbPhoneAction('disconnect', { hwSerial: p.hwSerial });
     const forget = h('button', { class: 'btn sm', type: 'button', 'data-hw': p.hwSerial, 'data-role': 'forget' }, t('s.conn.wifiForget'));
     forget.onclick = () => wifiAdbPhoneAction('forget', { hwSerial: p.hwSerial });
+    const mirror = scrcpyAvailable && state === 'connected' && p.hwSerial
+      ? h('button', { class: 'btn sm', type: 'button', 'data-hw': p.hwSerial, 'data-role': 'mirror', disabled: mirrorPending.has(p.hwSerial), onclick: (e) => mirrorWithScrcpy(p.hwSerial, $('wifiAdbStatus'), e.currentTarget) }, t('s.conn.mirrorScrcpy'))
+      : null;
     return h('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap;margin:6px 0' },
       h('b', {}, p.name || p.hwSerial), h('span', { class: 'hint' }, p.hwSerial + ' · ' + p.endpoint), pill,
       h('span', { class: 'row', style: 'gap:6px;font-size:13px' }, h('label', { class: 'switch' }, toggle, h('span')), h('span', {}, t('s.conn.wifiPhoneAuto'))),
-      prefer, disconnect, forget);
+      prefer, mirror, disconnect, forget);
   }));
   if (keep) {
     const again = [...box.querySelectorAll('[data-hw]')].find((el) => el.dataset.hw === keep.hw && el.dataset.role === keep.role);
@@ -8726,7 +8821,7 @@ function ruleCard(r, i) {
   const act = [];
   if (r.then === 'goto') act.push(h('select', { onchange: (e) => set('page', e.target.value) },
     ...(cfg.pages.some((p) => p.id === r.page) ? [] : [h('option', { value: r.page || '', selected: true }, t('s.r.pickPage'))]),
-    ...cfg.pages.map((p) => h('option', { value: p.id, selected: p.id === r.page }, plain(`${p.icon || ''} ${p.title}`)))));
+    ...cfg.pages.map((p) => h('option', { value: p.id, selected: p.id === r.page }, plain(`${p.icon || ''} ${pageTitle(p)}`)))));
   if (r.then === 'notify') act.push(text('text', t('s.r.textPlaceholder'), 'grow'),
     sel(r.level || 'info', { info: 'info', ok: 'ok', warn: 'warning', error: 'error' }, (v) => set('level', v)),
     h('label', { class: 'check', title: t('s.r.soundHint') }, h('input', { type: 'checkbox', checked: r.sound === true, onchange: (e) => set('sound', e.target.checked) }), t('s.r.sound')));
@@ -8835,7 +8930,7 @@ function ruleSentence(r) {
   const forSec = hasDiscordEvent(r) || ruleUses(r, 'session-ended') ? 0 : r.forSec > 0 ? r.forSec : (ruleUses(r, 'cpu-above') || ruleUses(r, 'cpu-temp-above') ? 15 : 0);
   let when = ruleConditionSentence(r);
   if (forSec) when = sn('for', { c: group ? `(${when})` : when, n: forSec });
-  const page = plain(cfg.pages.find((p) => p.id === r.page)?.title || '') || '…';
+  const page = plain(pageTitle(cfg.pages.find((p) => p.id === r.page))) || '…';
   const shortcut = (cfg.shortcuts || []).find((x) => x.id === r.shortcut);
   const then = {
     goto: () => sn('then.goto', { page }),
@@ -9721,7 +9816,7 @@ function actionFields(s, upd, text, cmdIn, preset) {
       changed(); renderEditor();
     } },
       h('option', { value: '' }, t('s.k.subPageNone')),
-      ...subPages.map((p) => h('option', { value: p.id, selected: p.id === s.subPage }, plain(`${p.icon || ''} ${p.title}`))),
+      ...subPages.map((p) => h('option', { value: p.id, selected: p.id === s.subPage }, plain(`${p.icon || ''} ${pageTitle(p)}`))),
       // a page that is gone (a new layout, an import) stays shown until the key gets another page or None
       s.subPage && !subPages.some((p) => p.id === s.subPage) ? h('option', { value: s.subPage, selected: true }, `⚠ ${s.subPage}`) : null),
     h('span', { class: 'hint' }, t('s.k.subPageHint'))));
@@ -10359,7 +10454,7 @@ function renderAppearanceSettings() {
   editor.open = true;
   const preview = h('div', { class: 'preview', hidden: true });
   const selector = h('select', { id: 'appearancePreviewPage', 'aria-label': t('s.appearance.previewPage'), onchange: queuePreview },
-    ...(cfg.pages || []).map((p, index) => p.enabled !== false ? h('option', { value: index }, p.title) : null));
+    ...(cfg.pages || []).map((p, index) => p.enabled !== false ? h('option', { value: index }, pageTitle(p)) : null));
   const toggle = h('button', { type: 'button', class: 'btn', onclick: () => {
     preview.hidden = !preview.hidden;
     toggle.textContent = preview.hidden ? t('s.appearance.showPreview') : t('s.appearance.hidePreview');
@@ -10579,6 +10674,7 @@ function bindForm() {
       changed();
     };
   });
+  bindWorkBuddyPreset();
   bindCodexBar();
   renderMqtt();
   renderKlipper();
@@ -10621,6 +10717,59 @@ function bindForm() {
   renderTones();
   renderPhotoSource();
   $('nbv').textContent = Math.round(cfg.night.brightness * 100) + '%';
+}
+
+// The WorkBuddy preset tiers: one pick writes every switch a tier covers (including off), so
+// "I turned on WorkBuddy" cannot leave a switch off. The pick itself is never stored — only the
+// switches are written, and the pick is derived from them on every load: the tier whose
+// switches are all exactly as set, otherwise "custom".
+// AlwaysAllow and ShareSessionTitles are never touched by any tier — they are set by hand only.
+const WORKBUDDY_PRESET_SWITCHES = ['phoneApprovals', 'answerElicitations', 'onlyWhenAway', 'sessions', 'showProgress', 'showToday', 'showUsage'];
+const WORKBUDDY_TIERS = {
+  watch: { sessions: true, showToday: true, showProgress: true, showUsage: true },
+  approve: { sessions: true, showToday: true, showProgress: true, showUsage: true, phoneApprovals: true, answerElicitations: true },
+  everything: { sessions: true, showToday: true, showProgress: true, showUsage: true, phoneApprovals: true, answerElicitations: true, onlyWhenAway: true },
+};
+function workBuddyTierMatches(tier) {
+  const want = WORKBUDDY_TIERS[tier];
+  return WORKBUDDY_PRESET_SWITCHES.every((k) => (cfg.workBuddy[k] === true) === (want[k] === true));
+}
+function workBuddyPresetValue() {
+  // derive the pick from the switches alone — no stored preset field
+  const allOff = WORKBUDDY_PRESET_SWITCHES.every((k) => !cfg.workBuddy[k]);
+  if (allOff) return 'none';
+  for (const t of ['everything', 'approve', 'watch']) if (workBuddyTierMatches(t)) return t;
+  return 'custom';
+}
+function bindWorkBuddyPreset() {
+  const sel = $('workBuddyPreset');
+  if (!sel) return;
+  const custom = sel.querySelector('option[value="custom"]');
+  const sync = () => {
+    const v = workBuddyPresetValue();
+    sel.value = v;
+    custom.hidden = v !== 'custom';
+  };
+  sel.onchange = () => {
+    const tier = sel.value;
+    if (tier === 'custom' || tier === 'none') { sync(); changed(); return; }
+    // write every switch the tier covers — both on and off — so switching from "everything"
+    // to "watch" turns off phoneApprovals, answerElicitations and onlyWhenAway
+    for (const k of WORKBUDDY_PRESET_SWITCHES) cfg.workBuddy[k] = WORKBUDDY_TIERS[tier][k] === true;
+    // the checkboxes are bound by data-bind: refresh them from the config
+    document.querySelectorAll('[data-bind^="workBuddy."]').forEach((el) => {
+      if (el.type === 'checkbox') el.checked = !!getPath(cfg, el.dataset.bind);
+    });
+    sync(); changed();
+  };
+  // the pick is re-derived on every switch edit: it shows the tier the
+  // switches match, or "custom" when they no longer fit any tier
+  document.querySelectorAll('[data-bind^="workBuddy."]').forEach((el) => {
+    if (el.type !== 'checkbox') return;
+    const prev = el.onchange;
+    el.onchange = (e) => { prev && prev.call(el, e); sync(); };
+  });
+  sync();
 }
 
 function bindCodexBar() {
@@ -10976,6 +11125,9 @@ async function loadInfo() {
     $('appMissing').hidden = !(i.appMissing && i.appMissing.length);
     $('usbProblem').hidden = !i.usbProblem;
     $('usbProblem').replaceChildren(...(i.usbProblem ? [icon('warn', 'm'), i.usbProblem] : []));
+    const scrcpyWas = scrcpyAvailable;
+    scrcpyAvailable = !!i.scrcpy;
+    if (scrcpyWas !== scrcpyAvailable && phonesSeen.length) renderPhones();
     renderWifiAdbPhones(i.wifiAdb);
     $('adbUnauthorized').hidden = !i.unauthorized?.length;
     $('adbUnauthorized').replaceChildren(...(i.unauthorized?.length ? [icon('warn', 'm'), t('s.conn.unauthorized', { serials: i.unauthorized.join(', ') })] : []));
@@ -11975,13 +12127,13 @@ $('openPhone').onclick = async () => {
   let onPhone = null;
   try { onPhone = (JSON.parse(saved || '{}').pages || []).find((s) => s.id === p?.id && s.enabled !== false); } catch (_) { }
   if (p?.id && p.enabled !== false && !onPhone) {
-    toast(tcv('Save first: {title} is not on the phone yet', { title: p.title || tc('this page') }), true);
+    toast(tcv('Save first: {title} is not on the phone yet', { title: pageTitle(p) || tc('this page') }), true);
     return;
   }
   if (p?.id && p.enabled !== false) {
     const only = picked.map((id) => '&device=' + encodeURIComponent(id)).join('');
     await fetch('/api/goto/' + encodeURIComponent(p.id) + '?countdown=0' + only, { method: 'POST' });
-    toast(tcv('Showing {title} on the phone', { title: p.title || tc('this page') }));
+    toast(tcv('Showing {title} on the phone', { title: pageTitle(p) || tc('this page') }));
   } else toast(t('s.js.openingPanel'));
 };
 $('cityBtn').onclick = () => searchCity();
@@ -11991,7 +12143,7 @@ function renderUpdate(u) {
   const line = (k, v) => [h('dt', {}, k), h('dd', {}, v)];
   $('updInfo').replaceChildren(
     ...line(t('s.adv.agent'), s.agentVersion + (s.agentUpdate ? ` → ${s.latest}` : ' ' + t('s.adv.upToDate')) + (u.installed || u.managedBy ? '' : ' · ' + t('s.adv.notInstalledCopy'))),
-    ...line(t('s.adv.phoneApp'), s.appVersion ? s.appVersion + (s.appUpdate ? ` → ${s.latest} ` + t('s.adv.needsUsb') : ' ' + t('s.adv.upToDate')) : t('s.adv.notSeenYet')),
+    ...line(t('s.adv.phoneApp'), s.appVersion ? s.appVersion + (s.appFromPlay ? ' · ' + t('s.adv.fromPlay') : s.appUpdate ? ` → ${s.latest} ` + t('s.adv.needsUsb') : ' ' + t('s.adv.upToDate')) : t('s.adv.notSeenYet')),
     ...line(t('s.adv.latestRelease'), s.latest ? s.latest : '—'),
     ...line(t('s.adv.lastCheck'), s.lastCheck ? new Date(s.lastCheck).toLocaleString() : t('s.adv.notYet')));
   // a copy outside the installed folder never updates itself (the line above says so): no button that does nothing (#497)
@@ -12939,7 +13091,7 @@ function guideApplyLook(id) {
       const shown = catalog.templates.find((x) => x.id === tplId) || tpl;
       const widgets = JSON.parse(JSON.stringify(tpl.widgets));
       for (const w of widgets) w.options = { ...defaultOptions(w.type), ...(w.options || {}) };
-      page = { id: '', title: shown.title, icon: shown.icon, enabled: true, widgets };
+      page = { id: '', title: tpl.title, titleFromTemplate: true, icon: shown.icon, enabled: true, widgets };
       cfg.pages.push(page);
     }
     const on = look.on ? look.on[tplId] : true;
@@ -12982,7 +13134,7 @@ async function guideShowOnPhone() {
     }
     const ok = $('save').disabled ? true : await save();
     if (!ok) { guideMessage = { saveFailed: true }; guideSavedPage = null; return; }
-    const title = cfg.pages[selPage]?.title || '';
+    const title = pageTitle(cfg.pages[selPage]);
     await loadInfo();
     if (guideInfo?.connected) await $('openPhone').onclick();
     guideSavedPage = title; // ticked only once the phone was asked, not while it is

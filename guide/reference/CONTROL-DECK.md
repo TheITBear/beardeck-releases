@@ -16,7 +16,7 @@ This document tracks implementation and evidence; a catalog entry or demo is not
 | Music | Player selection, transport, seek, shuffle/repeat, playlists, queue/favorites, soundboard, sleep timer | Implemented; Spotify PKCE, disconnect, rate-limit and URI tests pass; actual Spotify account connection remains user setup |
 | Application controls | Running application dock, keys, macros, window layouts, desktops, projects/folders, snippets, presentations | Implemented with computer-configured bindings; foreground/window/presentation actions need the corresponding running application |
 | Display / system | Brightness, display profiles, power plans, work/focus profiles, lock/display off, sleep/hibernate/restart/shutdown | Implemented; destructive power actions require opt-in and a single-use hold nonce; power and display mutations not executed during active work |
-| OBS | Input mixer, scenes, source visibility, recording/streaming, replay buffer, transitions, virtual camera | Implemented; WebSocket fixture verifies native protocol requests and resource validation; browser mute interaction passes |
+| OBS | Input mixer (optionally only the named sources, in the order given; empty shows all, and hiding one changes nothing in OBS), scenes, source visibility, recording/streaming, replay buffer, transitions, virtual camera | Implemented; WebSocket fixture verifies native protocol requests and resource validation; browser mute interaction passes |
 | Meetings | Meeting shortcuts, Discord shortcuts, microphone/camera indicators, meeting profiles/timers | Implemented; timer persistence browser test passes; app shortcuts require user-specific bindings |
 | Development / automation | Build/test tasks, dev servers, services, Docker, GitHub workflows, scripts, Home Assistant scenes | Implemented, reusing existing Docker/HA widgets; owned-process stop test preserves unrelated processes; workflow dispatch and service mutations require configured targets |
 | Advanced audio / protocols | Application routing, external mixer, MIDI, OSC, PC-audio listening on the phone | Implemented with explicit dependencies/opt-ins; MIDI/OSC encoding tested; external hardware, Voicemeeter and listening playback require separate live validation |
@@ -53,15 +53,32 @@ This document tracks implementation and evidence; a catalog entry or demo is not
    several seconds; refresh the list after discovery finishes. Unsupported monitor brightness displays as unavailable.
    On Linux the displays come from KDE Plasma (6.2 or later): the same ones and levels as its own brightness slider,
    through PowerDevil's `org.kde.ScreenBrightness` and `busctl`. Other desktops list none for now.
+   **Follow the room's light** in the widget's options lets the phone's light sensor set the level, between a lowest and
+   a highest one. It is off by default and works while a page with the widget is on the screen. The light has to stay
+   different for 15 seconds, then the level moves in steps of at most 15 %, 10 seconds apart. A level you set yourself
+   stays until the light changes clearly. Turn it on for one phone only. A phone without a light sensor, a browser and
+   the iPhone app give no reading, and the widget says so.
 4. Add a template or individual widgets under **Pages**, enable needed control permissions, then Save. Template
    creation does not install external applications or create executable bindings automatically.
 
 In the Media remote widget options, turn on **Hide widget title** to make more room for the track and playback controls.
 With no source selected, the remote follows the session that is playing, and stays on it when it is paused. A manually selected source takes precedence while available. A pinned remote stays on its player.
 
+Turn on **Playback position** in Media remote to see progress for tracks with a known duration.
+Drag the slider or use the arrow keys to seek in five-second steps when the player allows it.
+Narrow widgets omit the times and very short widgets
+keep the playback buttons in place of the bar.
+
 Turn on **Show media sources** in the Media remote widget options to put a source picker in its header.
 It shares the standalone **Media sources** selection. Tapping a badge selects a player. Playback continues in its current state. The picker hides for a pinned player or when fewer than two players are available.
 The Control Deck lists only one current player on Linux and macOS, so the picker currently appears only on Windows.
+The picker uses the installed application's icon when Windows can match the source. Its initial stays visible
+while the icon loads or if no icon is available.
+
+Turn on **Show artwork (may go online)** in Media remote to put the selected player's cover beside the track.
+It is off by default. On Windows the player's thumbnail provider may go online when asked for a cover.
+On Linux and macOS the remote reuses the current player's artwork from Now playing.
+Small remotes and tracks without a cover keep the text and controls.
 
 Audio profiles capture endpoint volumes/mutes, per-application volumes/mutes and all Windows default-device roles.
 Application levels match active application names rather than temporary session IDs; closed applications are skipped.
@@ -82,6 +99,7 @@ refuses the mute is retried and closed to push-to-talk until the mute lands. The
 (Settings › OBS) but not the OBS widget's control option. A physical webcam is not touched: turning one off on
 Windows takes admin rights or disabling its driver. The phone shows what happened to each part, and says
 **Camera not turned off** when OBS is not connected or did not stop the virtual camera.
+With **Hold to activate** on (off by default), both act only after a short hold, so a stray tap mutes nothing.
 
 The music sleep timer fades matching application sessions over its final thirty seconds, pauses the selected player,
 then restores volume. A manual volume adjustment takes ownership away from the fade. Players without a matching
@@ -121,9 +139,14 @@ then the playlist, then the song) and a heart for liked songs. Turn them off wit
 
 ### Spotify library
 
-The Spotify library widget (off until you add it) shows your playlists and your liked songs. Tap a playlist to see its
-tracks and **Play playlist** to start it; tap a track to play it inside that playlist, so the rest of the playlist follows.
-A liked song plays with the liked songs after it on the same page.
+The Spotify library widget (off until you add it) shows your playlists and liked songs. Tapping a track or **Play playlist**
+keeps the existing Spotify playback behavior. Optionally turn on **Show Spotify web search** to add a search field that
+opens Spotify's web page on the computer. Search works with Spotify Free and does not require the Spotify API connection;
+playlist browsing still needs that connection. BearDeck reports that it requested the web page, not that playback started.
+
+Playlist browsing still uses Spotify sign-in and the playlist scopes below. The **Spotify queue** widget uses Spotify's
+Web API playback state and controls, which Spotify restricts to Premium; use **Media remote** for the local desktop player
+when using a Free account.
 
 - Access: the widget needs three more Spotify scopes, `playlist-read-private`, `playlist-read-collaborative` and
   `user-library-read`. They are asked for only while a Spotify library widget is on an enabled page, so an account
@@ -132,12 +155,11 @@ A liked song plays with the liked songs after it on the same page.
 - What reaches the phone: an id, a name, the artist (or the playlist's owner) and a cover from `i.scdn.co`, 50 items a
   page, at most 250 playlists and 500 tracks in a list. The agent reuses a page for a minute and keeps it in memory for
   up to 15 minutes for the play check below (less if the cache fills up or the account changes); nothing is written to
-  disk.
+  disk. Spotify web search opens `open.spotify.com` in the computer's default browser.
 - Playing: the phone sends back only ids. The agent plays a playlist or track only if it handed it out in the last
   15 minutes, for the account connected now.
 - Since February 2026 Spotify lists the tracks only of playlists you own or collaborate on. Other playlists (such as the
   ones made by Spotify) open with a note and can still be played as a whole.
-- No search yet.
 
 ### Plex (Caldera Amp)
 

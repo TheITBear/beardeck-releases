@@ -3,12 +3,14 @@ import { W } from '../registry.js';
 import { every } from './helpers.js';
 import { createTaskLists } from './task-lists.js';
 
-// ---------------------------------------------------------------- Task board: Trello, GitHub, Microsoft To Do, Jira or Linear
+// ---------------------------------------------------------------- Task board: Trello, GitHub, Microsoft To Do, Jira, Linear or Todoist
 // Microsoft boards fetch only their chosen view while visible. Dates are calendar days, not Trello timestamps.
-// Other visible To Do boards pick up a change on their next update. Hidden boards wait until shown.
+// Other visible To Do / Todoist boards pick up a change on their next update. Hidden boards wait until shown.
 let todoVersion = 0;
+let todoistVersion = 0;
 const VIEWS = new Map([['all', 'All tasks'], ['today', 'Due today'], ['important', 'Important'],
   ['planned', 'Planned'], ['completed', 'Completed']]);
+const TODOIST_VIEWS = new Map([['inbox', 'Inbox'], ['today', 'Due today'], ['planned', 'Planned'], ['all', 'All tasks']]);
 
 // The agent reads the open cards assigned to the user (Settings › General › Trello, docs/TRELLO.md), read-only, every five
 // minutes while a widget or a rule uses them, so the widget reads /api/trello: each card's id, title, due date, whether
@@ -60,6 +62,88 @@ function when(card) {
     : d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
 }
 
+function svgIcon(pathD, size = 14) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const p = document.createElementNS(ns, 'path');
+  p.setAttribute('d', pathD);
+  p.setAttribute('stroke', 'currentColor');
+  p.setAttribute('stroke-width', '1.8');
+  p.setAttribute('stroke-linecap', 'round');
+  p.setAttribute('stroke-linejoin', 'round');
+  svg.append(p);
+  return svg;
+}
+
+const CHECK_ICON = 'M3.5 8.5L6.5 11.5L12.5 4.8';
+const OPEN_ICON = 'M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5M9.5 2.5h4v4M13.3 2.7L7.5 8.5';
+
+function todoistPriorityClass(priority) {
+  return priority === 4 ? 'td-p1' : priority === 3 ? 'td-p2' : priority === 2 ? 'td-p3' : 'td-p4';
+}
+
+function todoistPriorityTag(priority) {
+  return priority === 4 ? 'P1' : priority === 3 ? 'P2' : priority === 2 ? 'P3' : '';
+}
+
+function todoistRow(card, canOpen, open, askComplete, pending) {
+  const group = dueGroup(card);
+  const pClass = todoistPriorityClass(card.priority);
+  const pTag = todoistPriorityTag(card.priority);
+  const hasCheck = !!(askComplete && card.task && !card.done);
+  const canOpenRow = !!(canOpen && card.task);
+  const busy = hasCheck && pending.has(card.task);
+  const dueText = card.done ? '✓' : when(card);
+
+  const meta = h('span', 'td-meta',
+    h('span', 'tb-where', card.list),
+    pTag ? h('span', `td-prio ${pClass}`, pTag) : null);
+  const main = h('span', 'tb-main',
+    h('span', 'tb-name', card.star ? '★ ' + card.name : card.name),
+    meta);
+  const due = dueText ? h('span', 'tb-due td-due', dueText) : null;
+  const openHint = canOpenRow ? h('span', 'td-open-hint', svgIcon(OPEN_ICON, 12)) : null;
+
+  let el;
+  if (hasCheck && canOpenRow) {
+    // Keep complete button and open-task button as siblings so interactive controls are never nested.
+    const btn = h('button', 'tb-row-btn td-content-btn', main, due, openHint);
+    btn.type = 'button';
+    btn.dataset.card = card.task;
+    btn.onclick = () => open(card);
+    el = h('div', `tb-row td-row ${pClass} tb-${group}${card.done ? ' tb-done' : ''}${busy ? ' td-completing' : ''}`, btn);
+  } else if (canOpenRow) {
+    el = h('button', `tb-row td-row ${pClass} tb-${group}${card.done ? ' tb-done' : ''}`, main, due, openHint);
+    el.type = 'button';
+    el.dataset.card = card.task;
+    el.onclick = () => open(card);
+  } else {
+    el = h('div', `tb-row td-row ${pClass} tb-${group}${card.done ? ' tb-done' : ''}${busy ? ' td-completing' : ''}`, main, due);
+  }
+
+  if (hasCheck) {
+    const tick = h('button', `tb-check td-done-btn ${pClass}`, h('span', 'td-ring', svgIcon(CHECK_ICON, 13)));
+    tick.type = 'button';
+    tick.setAttribute('role', 'checkbox');
+    tick.setAttribute('aria-checked', busy ? 'true' : 'false');
+    tick.dataset.task = card.task;
+    tick.setAttribute('aria-label', t('todo.complete') + ' · ' + card.name);
+    tick.disabled = busy;
+    tick.onclick = (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      askComplete(card, el, tick);
+    };
+    el.prepend(tick);
+  }
+  return el;
+}
+
 function row(card, canOpen, open, complete, pending) {
   const group = dueGroup(card);
   const labels = h('span', 'tb-labels', ...(card.labels || []).slice(0, 4).map((l) => {
@@ -99,21 +183,25 @@ W.trello = {
   create(box, { o, w, page }) {
     if (o.source === 'github') return createTaskLists(box, { o, w, page });
     const todo = o.source === 'todo';
+    const todoist = o.source === 'todoist';
     const issues = o.source === 'jira' || o.source === 'linear'; // docs/JIRA.md, docs/LINEAR.md: the same answers under their own names
+    if (todoist) box.classList.add('td');
     const mine = '?widget=' + encodeURIComponent(page.id + '/' + w.id);
-    const path = todo ? '/todo' + mine : issues ? `/${o.source}` + mine : '/trello';
+    const path = todo ? '/todo' + mine : todoist ? '/todoist' + mine : issues ? `/${o.source}` + mine : '/trello';
     const listed = listedBoards(o.boards);
     let data = null, failed = false, lastKey = '', busy = false;
-    const heading = todo ? I18n.tc(VIEWS.get(o.view) || 'All tasks') : t('w.trello.title');
-    const title = h('div', 'w-title', todo ? h('span', 'tb-heading', heading) : heading, h('span', 'w-sub', ''));
+    const heading = todo ? I18n.tc(VIEWS.get(o.view) || 'All tasks')
+      : todoist ? I18n.tc(TODOIST_VIEWS.get(o.todoistView) || 'Inbox')
+      : t('w.trello.title');
+    const title = h('div', 'w-title', todo || todoist ? h('span', 'tb-heading', heading) : heading, h('span', 'w-sub', ''));
     const body = h('div', 'tb-body');
     box.append(title, body);
     const pending = new Set();
-    let revision = 0, seenVersion = todoVersion;
+    let revision = 0, seenVersion = todo ? todoVersion : todoistVersion;
     const load = async (force = false) => {
       const current = ++revision;
       try {
-        const result = await api(force ? path + '&refresh=true' : path, 'GET', todo ? 20000 : 8000);
+        const result = await api(force ? path + '&refresh=true' : path, 'GET', todo || todoist ? 20000 : 8000);
         if (current === revision) { data = result; failed = false; }
       } catch {
         if (current === revision) failed = true;
@@ -124,19 +212,36 @@ W.trello = {
       if (pending.has(task)) return;
       pending.add(task);
       try {
-        await api('/todo/complete' + mine + '&task=' + encodeURIComponent(task), 'POST', 20000);
+        if (todoist) {
+          const list = data?.list || '';
+          await api('/todoist/complete' + mine + '&task=' + encodeURIComponent(task) + '&list=' + encodeURIComponent(list), 'POST', 20000);
+        } else {
+          await api('/todo/complete' + mine + '&task=' + encodeURIComponent(task), 'POST', 20000);
+        }
       } catch {
         toast(t('sess.failed'), 'err');
       } finally {
         pending.delete(task);
         // Refresh even after a lost reply. Never repeat a write automatically.
-        todoVersion++;
+        if (todoist) todoistVersion++;
+        else todoVersion++;
         if (visible()) readTasks();
       }
     };
-    const open = async (card) => {
+    const open = async (card = null) => {
       if (busy) return;
       busy = true;
+      if (todoist) {
+        const list = data?.list || '';
+        const q = card?.task ? '&task=' + encodeURIComponent(card.task) + '&list=' + encodeURIComponent(list) : '';
+        try { await api('/todoist/open' + mine + q, 'POST', 8000); toast(t('w.trello.opening'), 'ok'); }
+        catch (e) {
+          toast(t(e.status ? 'w.todoist.openFailed' : 'panel.pcNoAnswer'), 'err');
+          if (e.status && card && !stopped) await readTasks();
+        }
+        finally { busy = false; }
+        return;
+      }
       if (issues) {
         // only the key and the list it is on go back: the agent makes the address itself, for an issue of its own list
         const list = data?.list || '';
@@ -158,30 +263,130 @@ W.trello = {
       } catch (_) { toast(t('panel.pcNoAnswer'), 'err'); }
       finally { clearTimeout(timer); busy = false; }
     };
+    let closeDialog = null;
+    const askComplete = (card, rowEl, tickEl) => {
+      if (pending.has(card.task)) return;
+      if (closeDialog) closeDialog(false);
+      const backdrop = h('div', 'td-modal-backdrop');
+      const dialog = h('div', 'td-modal');
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      const headingEl = h('h2', 'td-modal-title', t('w.todoist.confirmComplete'));
+      const headingId = 'td-confirm-' + Math.random().toString(36).slice(2, 8);
+      headingEl.id = headingId;
+      dialog.setAttribute('aria-labelledby', headingId);
+
+      const subParts = [card.list, when(card)].filter(Boolean);
+      const taskNameEl = h('div', 'td-modal-name', card.name);
+      taskNameEl.id = headingId + '-task';
+      const taskPreview = h('div', 'td-modal-task',
+        taskNameEl,
+        subParts.length ? h('div', 'td-modal-sub', subParts.join(' · ')) : null);
+      taskPreview.tabIndex = 0;
+      taskPreview.setAttribute('role', 'region');
+      taskPreview.setAttribute('aria-labelledby', taskNameEl.id);
+
+      const cancelBtn = h('button', 'td-modal-btn td-btn-cancel', t('s.cancel'));
+      cancelBtn.type = 'button';
+      const confirmBtn = h('button', 'td-modal-btn td-btn-primary', t('todo.complete'));
+      confirmBtn.type = 'button';
+
+      const dismiss = (restoreFocus = true) => {
+        backdrop.remove();
+        document.removeEventListener('keydown', onKey, true);
+        if (closeDialog === dismiss) closeDialog = null;
+        if (restoreFocus && tickEl?.isConnected) tickEl.focus({ preventScroll: true });
+      };
+      const focusables = [taskPreview, cancelBtn, confirmBtn];
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          e.stopPropagation();
+          dismiss(true);
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          e.stopPropagation();
+          const idx = focusables.indexOf(document.activeElement);
+          const next = e.shiftKey
+            ? (idx <= 0 ? focusables[focusables.length - 1] : focusables[idx - 1])
+            : (idx < 0 || idx >= focusables.length - 1 ? focusables[0] : focusables[idx + 1]);
+          next.focus({ preventScroll: true });
+        }
+      };
+      cancelBtn.onclick = () => dismiss(true);
+      backdrop.onclick = (e) => { if (e.target === backdrop) dismiss(true); };
+      confirmBtn.onclick = () => {
+        dismiss(false);
+        tickEl.disabled = true;
+        tickEl.setAttribute('aria-checked', 'true');
+        rowEl.classList.add('td-completing');
+        complete(card.task);
+      };
+
+      dialog.append(
+        h('div', 'td-modal-head', h('span', 'td-modal-ico', svgIcon(CHECK_ICON, 16)), headingEl),
+        taskPreview,
+        h('div', 'td-modal-actions', cancelBtn, confirmBtn));
+      backdrop.append(dialog);
+      document.body.append(backdrop);
+      document.addEventListener('keydown', onKey, true);
+      closeDialog = dismiss;
+      confirmBtn.focus({ preventScroll: true });
+    };
+
+    let openAppBtn = null;
+    if (todoist) {
+      openAppBtn = h('button', 'sl-refresh tb-open-app td-open-btn', svgIcon(OPEN_ICON, 13));
+      openAppBtn.type = 'button';
+      openAppBtn.hidden = true;
+      openAppBtn.title = t('w.todoist.openApp');
+      openAppBtn.setAttribute('aria-label', openAppBtn.title);
+      openAppBtn.onclick = () => open(null);
+    }
     const render = () => {
       // the minute in the key, so "today" becomes "overdue" without a new answer, and the time zone, known only after the first state
       const key = JSON.stringify([data, failed, Math.floor(Date.now() / 60_000), wallShift()]);
       if (key === lastKey) return;
       lastKey = key;
       const sub = title.querySelector('.w-sub');
-      const empty = (text) => { sub.textContent = ''; box.classList.remove('tb-alert'); body.replaceChildren(h('div', 'empty', text)); };
+      if (openAppBtn) openAppBtn.hidden = !(data?.enabled && data?.canOpen);
+      const empty = (text, clear = false) => {
+        sub.textContent = '';
+        box.classList.remove('tb-alert');
+        body.replaceChildren(todoist && clear
+          ? h('div', 'empty td-empty', h('span', 'td-empty-ico', svgIcon(CHECK_ICON, 18)), h('span', null, text))
+          : h('div', 'empty', text));
+      };
       // a failed refresh never leaves the last cards up as if they were current
       if (failed || !data) { empty(t(failed ? 'w.unavailable' : 'w.loading')); return; }
-      if (!data.enabled) { empty(todo ? t('s.idx.nav') + ' → Microsoft To Do → ' + t('todo.connect') : t(issues ? `w.${o.source}.turnOn` : 'w.trello.turnOn')); return; }
+      if (!data.enabled) {
+        empty(todo ? t('s.idx.nav') + ' → Microsoft To Do → ' + t('todo.connect')
+          : todoist ? t('w.todoist.turnOn')
+          : t(issues ? `w.${o.source}.turnOn` : 'w.trello.turnOn'));
+        return;
+      }
       let s = data.snapshot || {};
       // the agent names what is wrong, the panel says it in its own language
-      if (issues) s = { ...s, cards: (s.issues || []).map(issueCard), error: s.errorKind ? t(`w.${o.source}.` + (['setup', 'refused'].includes(s.errorKind) ? s.errorKind : 'failed')) : null };
+      if (issues || todoist) {
+        const src = todoist ? 'todoist' : o.source;
+        const err = s.errorKind ? t(`w.${src}.` + (['setup', 'refused'].includes(s.errorKind) ? s.errorKind : 'failed')) : null;
+        s = issues ? { ...s, cards: (s.issues || []).map(issueCard), error: err } : { ...s, error: err };
+      }
       if (!s.connected && !(s.cards || []).length) { empty(s.error || t('w.loading')); return; }
-      // a To Do, Jira or Linear due date has no time: dueGroup compares its day with the one the panel shows
-      const shown = todo || issues ? s.cards.map(c => ({ ...c, due: c.date ? new Date(c.date + 'T12:00').getTime() : null }))
+      // a To Do, Todoist, Jira or Linear due date has no time: dueGroup compares its day with the one the panel shows
+      const shown = todo || todoist || issues ? (s.cards || []).map(c => ({ ...c, due: c.date ? new Date(c.date + 'T12:00').getTime() : null }))
         : shownCards(s.cards, o, listed);
       const overdue = shown.filter((c) => dueGroup(c) === 'overdue').length;
       sub.textContent = overdue ? t('w.trello.overdue', { n: overdue }) : shown.length ? String(shown.length) : '';
       box.classList.toggle('tb-alert', overdue > 0);
       box.title = s.connected ? '' : s.error || '';
-      if (!shown.length) { empty(t(todo || issues ? 'todo.empty' : 'w.trello.none')); return; }
+      if (!shown.length) { empty(t(todo || todoist || issues ? 'todo.empty' : 'w.trello.none'), true); return; }
       // this widget's own option: the agent checks it again for the widget that asks
-      const canOpen = !todo && (issues || o.open === true) && !!data.canOpen;
+      const canOpen = !todo && (todoist ? !!data.canOpen : (issues || o.open === true) && !!data.canOpen);
+      const canComplete = todo || (todoist && !!data.canComplete);
       // the list is drawn again each minute (today becomes overdue): keep where it was scrolled to and the focused card
       // (only on the same list: another account's can have an issue with the same key)
       const last = body.querySelector('.tb-list'), from = data.list || '';
@@ -190,7 +395,9 @@ W.trello = {
       const focused = before?.contains(document.activeElement) ? document.activeElement.dataset.card : null;
       const tasks = (el) => [...el.querySelectorAll('.tb-check')];
       const ticked = before ? tasks(before).indexOf(document.activeElement) : -1;
-      const list = h('div', 'tb-list', ...shown.map((c) => row(c, canOpen, open, todo ? complete : null, pending)));
+      const drawRow = todoist ? todoistRow : row;
+      const onTick = canComplete ? (todoist ? askComplete : complete) : null;
+      const list = h('div', todoist ? 'tb-list td-list' : 'tb-list', ...shown.map((c) => drawRow(c, canOpen, open, onTick, pending)));
       list.dataset.list = from;
       body.replaceChildren(list);
       list.scrollTop = top;
@@ -198,23 +405,29 @@ W.trello = {
         const now = tasks(list), task = tasks(last)[ticked].dataset.task;
         (now.find((c) => c.dataset.task === task) || now[Math.min(ticked, now.length - 1)])?.focus({ preventScroll: true });
       }
-      if (focused) [...list.children].find((r) => r.dataset.card === focused)?.focus({ preventScroll: true }); // not scrolled back to it
+      if (focused) list.querySelector(`[data-card="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true }); // not scrolled back to it
     };
-    if (!todo) {
+    if (!todo && !todoist) {
       const tick = every(60_000, async () => { const ok = await load(); render(); return ok; }, 15_000);
       return { update: () => { tick(); render(); } };
     }
 
-    const button = h('button', 'sl-refresh tb-refresh', h('span', null, '↻'));
+    const button = h('button', todoist ? 'sl-refresh tb-refresh td-icon-btn' : 'sl-refresh tb-refresh', h('span', null, '↻'));
     button.type = 'button';
     button.title = t('w.slack.refresh');
     button.setAttribute('aria-label', button.title);
     title.classList.add('tb-title');
-    title.append(button);
+    if (todoist) {
+      title.classList.add('td-title');
+      const actions = h('span', 'td-actions', openAppBtn, button);
+      title.append(actions);
+    } else {
+      title.append(button);
+    }
     let nextRead = 0, stopped = false;
     const visible = () => !stopped && !document.hidden && pulseShown(box);
     const readTasks = async (force = false) => {
-      seenVersion = todoVersion;
+      seenVersion = todo ? todoVersion : todoistVersion;
       nextRead = Infinity;
       button.disabled = true;
       button.classList.add('busy');
@@ -225,7 +438,8 @@ W.trello = {
       button.disabled = false;
       button.classList.remove('busy');
       // A shared cache may already be nearly a minute old. Schedule from its remaining lifetime.
-      nextRead = Date.now() + (failed ? 15_000 : Math.min(60_000, data?.refreshInMs || 60_000));
+      const stillLoading = todoist && data?.enabled && !data?.snapshot?.connected && !data?.snapshot?.errorKind;
+      nextRead = Date.now() + (failed ? 15_000 : stillLoading ? 5_000 : Math.min(60_000, data?.refreshInMs || 60_000));
       lastKey = '';
       render();
     };
@@ -235,12 +449,14 @@ W.trello = {
     return {
       update: () => {
         if (!visible()) return;
-        if (todoVersion !== seenVersion || Date.now() >= nextRead) readTasks();
+        const currentVersion = todo ? todoVersion : todoistVersion;
+        if (currentVersion !== seenVersion || Date.now() >= nextRead) readTasks();
         render();
       },
       destroy: () => {
         stopped = true;
         revision++;
+        if (closeDialog) closeDialog(false);
         window.removeEventListener('beardeck-refresh', refresh);
       }
     };

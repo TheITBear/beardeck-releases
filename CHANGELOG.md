@@ -1,5 +1,13 @@
 # BearDeck changelog
 
+## 0.34.0
+- **Every route the phone can reach is marked where it is defined**, and on the phone's ports an unmarked route is refused, even under an allowed path. BearDeck's own routes (Situation room, Ask AI, OctoPrint, profiles, Join, Claude Code tasks) are marked too.
+- **New themes**: Liquid Glass (cards that bend the backdrop) and Tiles (with a light side), next to Honey Glass. Themes are now one list; Light or dark is its own setting.
+- Now playing: vinyl record, progress ring and cassette looks, the cover behind everything. Clock: flip, seven-segment, binary and a minute bar. Cards glide to their new place. Pages can be one below the other.
+- **Task board**: Todoist as a source (ticking and opening are options, off by default). Stocks: rows by market, a tapped row opens its page on the computer. AI sessions show Markdown.
+- USB: the phone stays with the active Windows session, and recovers from a failed certificate setup on Android 5 and 6. With auto-rotate off the panel keeps its fixed orientation. A background service that fails starts again instead of stopping the agent.
+- One settings file for Windows, Linux and macOS; Wi-Fi pairing in one button.
+
 ## 0.33.0
 - **Google Play build**: the app bundle for Google Play is now its own build, without the app's self-update and without access to contacts (Google Play doesn't allow the first and asks to justify the second). The APK of the releases is unchanged; both install over each other and keep their pairing.
 - Phone bridge runs as a "connected device" service, as Android 14+ asks.

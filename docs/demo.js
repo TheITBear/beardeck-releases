@@ -604,6 +604,8 @@
           toReview: { me: 3, team: 2, available: true },
           myPrs: 4,
           needsMe: { changesRequested: 1, unansweredThreads: 1 },
+          // acme/cli#53 has CHANGES_REQUESTED; acme/api#409 has an unreplied review thread
+          needsMePrs: ['acme/cli#53', 'acme/api#409'],
           ciFailed: 1,
           mentions: 2
         },
@@ -790,7 +792,7 @@
     const shownAudio = { ...deckAudio, devices: deckAudio.devices.map(d => (d.direction === 'output' && hidden.includes(d.id) ? { ...d, hidden: true } : d)) };
     // Settings › Now playing (#1826): a player that doesn't count is marked, so a remote with no player chosen passes it by
     const apps = c.mediaApps?.mode === 'only' || c.mediaApps?.mode === 'except' ? (c.mediaApps.apps || []).map((a) => String(a).toLowerCase()) : [];
-    // by the deck's id and name, and by the key the demo's /api/media/apps offers for the same player
+    // by the deck's id and name, and by the key the demo's /api/media-apps offers for the same player
     const offered = { spotify: 'spotify.exe', browser: 'chrome' };
     const counts = (p) => !apps.length || (c.mediaApps.mode === 'only') === [p.id, p.name, offered[p.id]].some((n) => n && apps.includes(n.toLowerCase()));
     const shownMedia = deck.media.map((p) => ({ ...p, counts: counts(p) }));
@@ -1237,7 +1239,7 @@
     }
     // a Now playing or Synced lyrics widget on screen asks for a fresh reading (the agent's GET /api/media, #523)
     // Settings › Now playing offers the apps playing now (#1826): made-up ones here
-    if (path === '/api/media/apps' && method === 'GET') return json({ apps: [{ key: 'Spotify.exe', name: 'Spotify' }, { key: 'chrome', name: 'Chrome' }] });
+    if (path === '/api/media-apps' && method === 'GET') return json({ apps: [{ key: 'Spotify.exe', name: 'Spotify' }, { key: 'chrome', name: 'Chrome' }] });
     if (path === '/api/media' && method === 'GET') return json({ media: state(null).media });
     if (path.startsWith('/api/media/') && method === 'POST') return json({}, mediaAction(path.slice(11), q.has('ms') ? +q.get('ms') : null) ? 200 : 400);
     if (path === '/api/procs/kill' && method === 'POST') {
@@ -1578,6 +1580,49 @@
         : view === 'important' ? c.star : view === 'planned' ? c.date : true));
       return json({ enabled: true, snapshot: { connected: true, cards } });
     }
+    // Task board with Todoist: made-up tasks across Inbox and projects (supports test, complete and open in demo)
+    if (path === '/api/todoist/test' && method === 'POST') {
+      const sent = parse(body) || {}, stored = (await config()).todoist || {};
+      const token = sent.token === undefined || sent.token === null ? stored.token : String(sent.token).trim();
+      if (!token) return json({ ok: false, errorKind: 'setup' });
+      return json({ ok: true, errorKind: null, projects: 2, tasks: 4, inbox: 3, statusCode: 200 });
+    }
+    if (path === '/api/todoist' || path === '/api/todoist/complete' || path === '/api/todoist/open') {
+      const c = await config(), board = panelWidget(c, q.get('widget'), 'trello');
+      if (board?.options?.source !== 'todoist') return json({}, 404);
+      const canComplete = board.options.completeTodoist === true;
+      const canOpen = board.options.openTodoist === true;
+      const done = new Set(store.get('pb-demo-todoist-done', []));
+      if (path === '/api/todoist/complete' && method === 'POST') {
+        const task = q.get('task');
+        if (!canComplete || !task || q.get('list') !== 'demo') return json({ ok: false }, 404);
+        done.add(task);
+        store.set('pb-demo-todoist-done', [...done]);
+        return json({ ok: true });
+      }
+      if (path === '/api/todoist/open' && method === 'POST') {
+        const task = q.get('task');
+        if (!canOpen || (task && q.get('list') !== 'demo')) return json({ ok: false }, 400);
+        return json({ ok: true });
+      }
+      const day = (offset) => {
+        const d = new Date(now());
+        d.setDate(d.getDate() + offset);
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+      };
+      const view = ['inbox', 'today', 'planned', 'all'].includes(board.options.todoistView) ? board.options.todoistView : 'inbox';
+      const today = day(0);
+      const handle = canComplete || canOpen;
+      const all = [
+        { name: 'Send project proposal', list: 'Inbox', inbox: true, date: day(-1), star: true, priority: 4, task: '00000000-0000-0000-0000-000000000001' },
+        { name: 'Review pull requests', list: 'Inbox', inbox: true, date: today, star: false, priority: 3, task: '00000000-0000-0000-0000-000000000002' },
+        { name: 'Buy coffee beans', list: 'Inbox', inbox: true, date: null, star: false, priority: 1, task: '00000000-0000-0000-0000-000000000003' },
+        { name: 'Prepare sprint demo', list: 'Work', inbox: false, date: day(2), star: false, priority: 2, task: '00000000-0000-0000-0000-000000000004' },
+      ].filter((x) => !done.has(x.task))
+        .filter((x) => view === 'inbox' ? x.inbox : view === 'today' ? (x.date && x.date <= today) : view === 'planned' ? !!x.date : true)
+        .map(({ name, list, date, star, priority, task }) => ({ name, list, date, star, priority, task: handle ? task : null }));
+      return json({ enabled: c.todoist?.enabled !== false, canComplete, canOpen, list: 'demo', snapshot: { connected: true, errorKind: null, updated: now() - 60000, cards: all } });
+    }
     // Task board with Jira or Linear: made-up issues (an overdue one, one due today, one in six days, one without a date)
     const tracker = (path.match(/^\/api\/(jira|linear)(?:\/open)?$/) || [])[1];
     if (tracker) {
@@ -1608,7 +1653,7 @@
       const day = 86_400_000, t0 = new Date(); t0.setHours(17, 0, 0, 0);
       const card = (id, name, due, board, list, labels = [], done = false) => ({ id: id.repeat(24), name, due, done, board, list, labels });
       // as the agent: a tap opens a card only while a Task board widget has "Open cards on the PC" on
-      const canOpen = shownWidgets(await config()).some((w) => w.type === 'trello' && !['todo', 'github', 'jira', 'linear'].includes(w.options?.source) && w.options?.open === true);
+      const canOpen = shownWidgets(await config()).some((w) => w.type === 'trello' && !['todo', 'github', 'jira', 'linear', 'todoist'].includes(w.options?.source) && w.options?.open === true);
       return json({ enabled: true, canOpen, snapshot: { connected: true, error: null, updated: now() - 60000, checked: now() - 60000, cards: [
         card('a', 'Send the invoice', t0.getTime() - 2 * day, 'Work', 'Doing', [{ name: 'Urgent', color: 'red' }]),
         card('b', 'Review the release notes', t0.getTime(), 'Work', 'Review', [{ name: 'Docs', color: 'blue' }]),
@@ -2244,7 +2289,7 @@
     if (path === '/api/settings/file') return json(window.__demoSettingsFile || { ignored: [], kept: null });
     if (path === '/api/settings') {
       if (method === 'PUT') {
-        const { jellyfin: old = {}, kodi: oldKodi = {} } = await config(); // read first: nothing is waited for between the version check and the save
+        const { jellyfin: old = {}, kodi: oldKodi = {}, todoist: oldTodoist = {} } = await config(); // read first: nothing is waited for between the version check and the save
         // a save over settings that changed since this page loaded them is refused, as by the agent (X-Config-Version)
         const loaded = headers.get('X-Config-Version');
         if (loaded && +loaded !== cfgVersion()) return json({ error: 'The settings were changed in another tab or window after this one loaded them. Reload the page to see them; the changes made here were not saved.' }, 409);
@@ -2274,6 +2319,12 @@
           delete k.passwordSet;
           k.port = port(k);
         }
+        if (c.todoist) { // write-only personal API token: omitted keeps stored one, "" clears it
+          const td = c.todoist;
+          td.token = (td.token ?? oldTodoist.token)?.trim() || '';
+          if (!td.token) delete td.token;
+          delete td.tokenSet;
+        }
         if (Array.isArray(c.lights?.elgato)) { // as LightsConfig.Normalized: an id stays when its light is renamed, and no two are the same
           const ids = new Set();
           for (const l of c.lights.elgato) if (!/^[a-z0-9-]{1,48}$/.test(l.id || '') || ids.has(l.id)) delete l.id; else ids.add(l.id);
@@ -2291,6 +2342,7 @@
       const shown = JSON.parse(JSON.stringify(await config()));
       if (shown.jellyfin) { shown.jellyfin.apiKeySet = !!shown.jellyfin.apiKey; delete shown.jellyfin.apiKey; }
       if (shown.kodi) { shown.kodi.passwordSet = !!shown.kodi.password; delete shown.kodi.password; }
+      if (shown.todoist) { shown.todoist.tokenSet = !!shown.todoist.token; delete shown.todoist.token; }
       return json(shown, 200, { 'X-Config-Version': String(cfgVersion()), 'X-GitHub-Wanted': githubWanted(shown) ? '1' : '0' });
     }
     if (path === '/api/games/rtss/measure' && method === 'POST') { demoRtss.state = 'measuring'; return json(demoRtssSnapshot(false)); }
@@ -2318,8 +2370,10 @@
         notes: '- Night screen: a *flashlight* option lights the phone\'s flash\n  or a white screen for a few minutes.' },
     ] });
     if (path === '/api/stocks') return json({ quotes: [
-      { code: 'sh000001', name: 'Shanghai Composite', price: 3375.21, change: 17.12, changePct: 0.51 },
-      { code: 'hk00700', name: '腾讯控股', englishName: 'TENCENT', price: 410.8, change: -1.2, changePct: -0.29 },
+      { code: 'sh000001', name: 'Shanghai Composite', market: 'A', time: '20260102150003', price: 3375.21, change: 17.12, changePct: 0.51 },
+      { code: 'hk00700', name: '腾讯控股', englishName: 'TENCENT', market: 'HK', time: '2026/01/02 16:08:00', price: 410.8, change: -1.2, changePct: -0.29 },
+      { code: 'usaapl', name: 'Apple', market: 'US', time: '2026-01-02 16:00:01', price: 190.1, change: 1.2, changePct: 0.63 },
+      { code: 'sh600000', name: 'SPDB', market: 'A', time: '20260102150003', price: 7.1, change: 0.05, changePct: 0.71 },
     ], updated: now() });
     if (path === '/api/stocks/minutes') {
       if (q.get('code') === 'sh000001') return json({
@@ -2330,8 +2384,18 @@
         points: [['0930', 412], ['0935', 411.25], ['0940', 411.4], ['0945', 410.8]],
         prevClose: 412, updated: now(),
       });
+      if (q.get('code') === 'usaapl') return json({
+        points: [['0930', 188.9], ['0935', 189.4], ['0940', 189.2], ['0945', 190.1]],
+        prevClose: 188.9, updated: now(),
+      });
+      if (q.get('code') === 'sh600000') return json({
+        points: [['0930', 7.05], ['0935', 7.08], ['0940', 7.07], ['0945', 7.1]],
+        prevClose: 7.05, updated: now(),
+      });
       return json({ error: 'code not in watchlist' }, 404);
     }
+    if (path === '/api/workbuddy/form-snippet') return json({ snippet: '{\n  "Elicitation": []\n}', port: 8765 });
+    if (path === '/api/workbuddy/form-snippet/check') return json({ found: false, portMatches: null, shapeOk: null });
     if (path === '/api/workbuddy/hook') return json({ installed: false, path: '~/.workbuddy/settings.json', paths: [{ label: null, path: '~/.workbuddy/settings.json', exists: true, installed: false }, { label: 'Global', path: '~/.workbuddy-ai/settings.json', exists: true, installed: false }] });
     // the Pet widget's own Claude Code hook (Settings › AI), off until installed
     if (path === '/api/pet/hook') return json({ installed: false, path: '' });
@@ -2413,6 +2477,8 @@
     if (url.pathname.slice(i) === '/api/font') return realFetch(input, init);
     // a plugin's bundle comes from the agent's plugin store, which the demo does not have: a test answers
     if (url.pathname.slice(i) === '/api/plugin') return realFetch(input, init);
+    // Custom HTML images live on the computer. Only the read goes to the network for browser tests.
+    if (url.pathname.slice(i).startsWith('/api/widget/') && url.pathname.includes('/asset/') && (init.method || 'GET') === 'GET') return realFetch(input, init);
     // the Pet widget's characters are PNG frames on the computer: the demo has none, and the tests serve their own
     if (url.pathname.slice(i).startsWith('/api/pets')) return realFetch(input, init);
     return handle((init.method || 'GET').toUpperCase(), url.pathname.slice(i), url.searchParams, init.body, new Headers(init.headers || {}));

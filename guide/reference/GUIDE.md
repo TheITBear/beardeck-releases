@@ -160,7 +160,7 @@ device, and a device battery that is low is still the one named when both are lo
 | **Computer** | **Rules** (which hold, pause) · **Battery care** · On air (microphone / camera / OBS) · OBS Studio (live, recording, scenes) · **Dictation** (speak on the phone, typed on the PC; the app asks for the microphone on first use. With **Show a text field and keys**, type with the phone's keyboard too, with Enter, Backspace, Esc, Tab, the arrows and Ctrl / Alt / Shift for the next key) · **App console** (Windows: keys and a dial for the app in front, set per app in Settings › General; use the focused app's process name from Task Manager's Details tab; packaged Store apps can all show up as `ApplicationFrameHost` and terminal tabs as `WindowsTerminal`, so a profile for those names covers all of them. Every combo is held for 40 ms, which a game polling the keyboard needs to see it; if a game still ignores the keys, turn on **Game mode: send hardware scan codes** there. A game running as administrator blocks input from a normal program (Windows UIPI), so BearDeck has to run as administrator too for its keys to reach it) · **Numpad** (the 17 keys of a PC keypad for the app in front: spreadsheets, calculators, games with keypad bindings. Off until **Send keypad keys to the computer** is checked in the widget's settings; one tap is one press, nothing is held down or repeated. Alt codes (Alt held on the computer's keyboard, the digits tapped here) don't work: the held Alt key repeats between the taps, which ends the code. Windows, Linux with `xdotool` or `wtype` (ydotool has no keypad keys) and macOS, which has no Num Lock key) · **Steam library** (installed games with covers, most recently played first; starting a game only when the widget allows it) · **Computer time** (Windows: time per app today and over the last 7 days, off until you [turn it on](#computer-time)) · Device batteries (headphones, mice, keyboards) · Docker / Podman (containers, start / stop) · Metric tile (**Show the model and more sensors**, off by default: a CPU or GPU tile names the model in its label and shows temperature and power below it, the GPU tile also the fan, memory and clock; a power with "≈" is an estimate from the load and the power limit, for a card that reports no power itself; the **Disk used** metric shows one drive's used share and used / total GB, the system drive unless **Drive** picks another) · Gauge · Chart (both with Disk too; **Hide widget title**, off by default, hides the chart's header row — including ping/loss on a network chart and battery state on a computer battery chart) · **CPU details** · GPU details · Memory & disks · Top processes · Processes (**Group by app**, off by default: one row per app with its processes summed, by the outermost `.app` on macOS and the product name or program folder on Windows, Linux unchanged; ending stays per process from the sheet. Known limit: the WebView2 hosts (`msedgewebview2.exe`) that many apps use to show web pages all fold into one "Microsoft Edge WebView2" row instead of the app that started them) · Now playing · Radio · Volume · **Spectrum bars** (Windows, and Linux with Show sound levels on Linux (PipeWire): a live spectrum of what the PC is playing, like the classic LED bar visualizers) · Shortcut grid · Big button (optionally filled with the shortcut's uploaded picture) · **Command** (PowerShell / bash / zsh output, refreshed every N seconds) · **Trackpad** (control PC cursor, tap to click, hold to drag, scroll) |
 | **AI & code** | AI quotas · Quota ring · AI sessions (Claude Code, Codex, Cursor, OpenCode, Antigravity, Pi, Gentle Shell, zcode, MiniMax Code, Command Code, Hermes, Cline, Kiro; side by side, or with its **Layout** option set to List, one per row with room for the whole title) · GitHub (with optional review-inbox counters and a Layout choice: Lists / Counters / Counters+lists; the Needs me counter's unanswered-threads part covers the 8 most recently updated open PRs with up to 10 review threads each, while the changes-requested part is an exact global search) · **GitHub stars** (the star counts of public repositories you list, with the change since yesterday and over a week; see [below](#github-stars)) · **Gitea** (the pull requests of your own Gitea server: the ones waiting for your review, your own with their CI state, and the unread notifications; read-only; see [below](#gitea) and GITEA.md) · **llama-swap** (a local LLM router's live state: loaded models, the requests in flight, today's tokens) |
 | **Personal** | **Agenda** (Google / Outlook / iCloud calendars, or on macOS the Calendar app's own) · Note (edit it from the phone) · Checklist (resets daily; ✎ in its header adds, renames and removes items from the phone, for every phone) · Counter · Breathe · Quote · Title · Phone battery (with the time left, or until it is full, worked out from the last hour) · **Apps (this device)** (the apps installed on the phone or tablet that runs the panel, with search, or only the ones named in **Apps to show**; tap one to open it, hold one for its App info; **Notification badges** adds a dot or the count of waiting notifications, once its switch on the phone is on; phone app only) · **Computers** (switch between paired computers) · **Photo frame** (a slideshow from a photo folder on the PC or an Immich album) |
-| **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **Bambu Lab printer** (the print's progress, the time left and when it will be done, the layer, the temperatures and the printer's camera of your Bambu Lab printers; see [below](#bambu-lab-printers) and BAMBU.md) · **Klipper printer** (Klipper printers with Moonraker, such as the Snapmaker U1: the progress, the time left and when it will be done, the layer, each tool head's filament and the temperatures; see [below](#klipper-printers) and KLIPPER.md) · **OctoPrint printer** (printers run by OctoPrint, such as OctoPi: the progress, the time left and when it will be done, the file and the temperatures; see [below](#octoprint-printers) and OCTOPRINT.md) · **NAS** (a TrueNAS, Unraid or Proxmox VE server, read-only: its uptime and whether its pools are healthy, each pool's space, its alerts, or its disks' temperatures; for TrueNAS also its CPU, memory and network and each pool's last scrub, for Unraid its array, parity check and Docker containers, for Proxmox VE its nodes, storages, virtual machines and containers; see [below](#truenas-unraid-and-proxmox-ve) and TRUENAS.md) · **Website status** (whether your websites are up, from a plain HTTP check the computer makes; it can hide itself while every site is up; see [below](#website-status) and WEBSITES.md) · **Internet box** (your internet provider's box, read-only: the connection, the connected devices, the Ethernet ports, the Wi-Fi, its temperatures or its history; for now the Freebox of Free, France; see [below](#internet-box-freebox) and FREEBOX.md) · **Lights** (Elgato lights such as a Key Light: on or off, brightness and color temperature, with a switch and sliders if you allow it; see [below](#lights-elgato)) · **Jellyfin** (what is playing on your Jellyfin server, what you can continue watching and what was added last, with posters; see [below](#jellyfin) and JELLYFIN.md) · **Mail** (unread counts of your IMAP accounts, counts only; see [below](#mail) and MAIL.md) · **Task board** (your Trello cards or Microsoft To Do tasks by due date, or the task lists of your GitHub issues; read-only by default, with optional task completion for GitHub and Microsoft To Do; see [below](#task-board-trello), TRELLO.md and GITHUB-TASKS.md) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB, with optional CBR rates for RUB, BCRA rates for ARS and Colombian TRM rates for COP) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
+| **Web & data** | **Custom HTML** (your own widget, sandboxed, or a web page by its address on Android 7 or later) · **Home Assistant** (entities with their own name and icon, tap to switch) · **Home Assistant dashboard** (a dashboard as it is, see [HOME-ASSISTANT.md](HOME-ASSISTANT.md)) · **Pushed value** · **Notifications** (both fed by [webhooks](#webhooks)) · **MQTT** (the connection's state, the values of your subscriptions and, if you allow it, buttons, toggles and sliders for your actions; see [MQTT.md](MQTT.md#the-widget)) · **Bambu Lab printer** (the print's progress, the time left and when it will be done, the layer, the temperatures and the printer's camera of your Bambu Lab printers; see [below](#bambu-lab-printers) and BAMBU.md) · **Klipper printer** (Klipper printers with Moonraker, such as the Snapmaker U1: the progress, the time left and when it will be done, the layer, each tool head's filament and the temperatures; see [below](#klipper-printers) and KLIPPER.md) · **OctoPrint printer** (printers run by OctoPrint, such as OctoPi: the progress, the time left and when it will be done, the file and the temperatures; see [below](#octoprint-printers) and OCTOPRINT.md) · **NAS** (a TrueNAS, Unraid or Proxmox VE server, read-only: its uptime and whether its pools are healthy, each pool's space, its alerts, or its disks' temperatures; for TrueNAS also its CPU, memory and network and each pool's last scrub, for Unraid its array, parity check and Docker containers, for Proxmox VE its nodes, storages, virtual machines and containers; see [below](#truenas-unraid-and-proxmox-ve) and TRUENAS.md) · **Website status** (whether your websites are up, from a plain HTTP check the computer makes; it can hide itself while every site is up; see [below](#website-status) and WEBSITES.md) · **Internet box** (your internet provider's box, read-only: the connection, the connected devices, the Ethernet ports, the Wi-Fi, its temperatures or its history; for now the Freebox of Free, France; see [below](#internet-box-freebox) and FREEBOX.md) · **Lights** (Elgato lights such as a Key Light and Philips Hue: on or off, brightness and color temperature, with a switch and sliders if you allow it; RGB devices of OpenRGB: on or off and a color; see [below](#lights-elgato-philips-hue-openrgb)) · **Jellyfin** (what is playing on your Jellyfin server, what you can continue watching and what was added last, with posters; see [below](#jellyfin) and JELLYFIN.md) · **Mail** (unread counts of your IMAP accounts, counts only; see [below](#mail) and MAIL.md) · **Task board** (your Trello cards or Microsoft To Do tasks by due date, or the task lists of your GitHub issues; read-only by default, with optional task completion for GitHub and Microsoft To Do; see [below](#task-board-trello), TRELLO.md and GITHUB-TASKS.md) · **News feeds** (RSS and Atom feeds with categories, OPML/bulk import, and category filtering; with its "Open articles on the PC" option, a tap opens the article on the PC) · Hacker News · Exchange rates (ECB, with optional CBR rates for RUB, BCRA rates for ARS and Colombian TRM rates for COP) · Crypto prices · Image / webcam · **Camera** (a live picture from an IP camera over RTSP, pulled by ffmpeg on the PC) |
 
 **Weather while travelling (Android).** On the phone, open **Wi-Fi connection**, turn on **Follow this phone for weather**
 and allow approximate location. While the panel is open and uses weather, it checks on resume and at each
@@ -615,7 +615,15 @@ later** does it once the system notices the freeze, which it does when you touch
 cannot, so no plugin runs there and its widget says so; the same goes for an Android 10 phone whose WebView runs in a single
 process (low memory), which the app checks. A **browser panel** and the Settings preview leave it to you: reload
 the tab. Where an engine cannot keep a plugin inside its frame (checked when the panel starts), plugins are off on that device
-too. The agent reads the plugin folders at start, on **Rescan** and when you install, switch or remove a plugin: a file you
+too.
+
+**Safe mode.** If the panel has to be started three times in a row with a plugin still marked as running when the
+previous run ended (a hang, a crashed renderer or a kill counts, however long the plugin had run; a panel put in the
+background does not, and a plugin stopped normally after a minute or more clears the count), it starts once with every plugin off, so the panel itself stays usable while
+you sort the plugin out. Closing and reopening the panel is the way out: that start is clean, so the next one runs
+plugins again. What stops the loop is fixing the plugin in **Settings › General › Plugins** — switching it off,
+removing it, or installing its update; a plugin that was running at two unclean starts in a row stays paused on
+that phone until its files change or it is switched off and on again, as above. The agent reads the plugin folders at start, on **Rescan** and when you install, switch or remove a plugin: a file you
 edit or delete by hand is noticed at the next of those, and until then the copy you approved keeps being served. Install plugins only from people you trust: PLUGINS-DESIGN.md says what a plugin can and cannot do,
 and what it could still send off the phone (WebRTC from a frame it adds itself, and DNS and connection hints, are not closed).
 
@@ -625,6 +633,21 @@ calls `fn` with each update (and `beardeck.data` holds the latest), `beardeck.go
 `beardeck.run('shortcut-id')` runs a shortcut, `beardeck.run('shortcut-id', 37)` sends it a number, for a key
 that takes one ([Numbers for a shortcut](#numbers-for-a-shortcut)), and in a Smart Stack `beardeck.attention(true)`
 asks the stack to show the card and `beardeck.attention(false)` lets it go (see **Smart Stack** above).
+
+**Images for Custom HTML.** In **Settings › Pages**, select the widget and use **Upload** under its HTML.
+Choose one or more PNG or WebP files (up to 512 KB each). Pick a filename, place the cursor in your HTML
+and click `+ <img>` to insert an image. Save the settings. Uploading a new file with the same name replaces
+it in this widget. **Remove** removes the file reference, so remove any tags that still use that name too.
+
+```html
+<img data-pb-asset="sleeping.webp" alt="Sleeping">
+```
+
+For a picture chosen by a script, use `const url = await beardeck.asset('sleeping.webp')` inside an async
+function and assign it to an image's `src` if it isn't `null`. The URL belongs to this frame and lasts until
+it closes. The panel fetches only the pictures you use and can reuse them after a restart. The settings and
+page exports contain filenames and hashes, so upload the files again if you move the page to another computer.
+
 `beardeck.on('online', fn)` tells with `true` or `false` whether the computer answers, so a page can show that it sleeps.
 With the widget's **Can wake the computer** option on (off by default), `beardeck.wake()` then does what the panel's *Wake
 the PC* button does, with the same 10 seconds between two tries. It needs a tap in the widget: call it from a click, or at the end of a hold.
@@ -791,6 +814,12 @@ JIRA.md.
 With its **Source** option set to **Linear**, the widget does the same for the Linear issues that are assigned to you and not
 done. Enter a personal API key in **Settings › General › Linear**; one that can only read is enough. More in
 LINEAR.md.
+
+With its **Source** option set to **Todoist**, the widget shows your open Todoist tasks (**Inbox**, **Due today**,
+**Planned** or **All tasks**) via Todoist API v1. Enter your personal API token in **Settings › Connections › Todoist**.
+It is read-only by default; turn on **Complete tasks from the phone** to tick tasks done, and **Open Todoist on the PC**
+to add a header button that opens Todoist Inbox on the computer and let taps open a task for editing. More in
+TODOIST.md.
 
 With its **Source** option set to **GitHub**, the widget shows the task lists (`- [ ]`) of your open GitHub issues that carry a
 label (`beardeck` unless you change it) in the repositories you list. Swipe its title bar, or tap ‹ and ›, for the next
@@ -1335,24 +1364,6 @@ Mute is the built-in key (`builtin:mute`), and a web address as the command open
 on and a tap switches it; with `on` or `off` as its arguments it only sets it. A rule can run it like any other key; it does so
 once, also with *while active*, and leaves the setting as it is afterwards.
 
-`builtin:phone-mic-power` (Windows and Linux) does the same for the **phone mic**: a tap starts or stops recording, `on` and `off` set
-it. Off really ends the recording on the phone, so Android's microphone sign goes away, which `builtin:phone-mic` (mute)
-doesn't do. Add such a key to an **audio profile's actions** to switch the phone mic together with the outputs. The mic has
-to be set up once in Settings first.
-
-The **phone mic** (Settings › General › Phone mic, off by default) makes the phone's microphone one of the computer's, over
-adb (USB or Wi-Fi). The phone needs Android 11 or later. On Windows it plays into a virtual cable such as VB-CABLE, and apps pick the cable's other end. On Linux it needs
-PipeWire and no cable: while it is on, apps list a microphone called **BearDeck Mic**. BearDeck doesn't
-change your default microphone; pick BearDeck Mic in the app, or in the system's sound settings to use it everywhere. On a
-computer without any other microphone the system may use it by itself. It goes away when the phone mic is turned off. macOS is not supported.
-
-**Use the phone's call filter** (off by default) records with the filter Android uses in calls, against noise and echo. How
-much it does depends on the phone, and the voice can sound quieter or thinner, so try both. With the Bluetooth headset
-option on, it is used anyway. Switching it off goes back to the default source; if you had set another one in
-Advanced › JSON (`phoneMic.source`), set it again there after a reload of the page. On Linux you can also put a noise filter of your own, such as RNNoise, behind the microphone
-with PipeWire's [filter chain](https://docs.pipewire.org/page_module_filter_chain.html): the node to capture from is called
-`beardeck_mic`.
-
 The arguments go to the program as they are and are not read by a shell, so a pipe or a `$(...)` belongs in a small
 script that the key runs. This one copies a region of the screen to the clipboard; it stops if the selection is cancelled
 and leaves the clipboard alone if the capture fails:
@@ -1376,6 +1387,26 @@ there is no one command to list. Recording is a start and a stop, so it needs a 
 (for example `gpu-screen-recorder` or `wf-recorder`); `hyprsunset` is a common night light, controlled with `hyprctl`; and
 silencing notifications is done with the client of your notification daemon (`swaync-client`, `dunstctl`, `makoctl`).
 Look up the command in that tool's own documentation and put it in a key the same way.
+
+## Phone mic
+
+The **phone mic** (Settings › General › Phone mic, off by default) makes the phone's microphone one of the computer's, over
+adb (USB or Wi-Fi). The phone needs Android 11 or later. On Windows it plays into a virtual cable such as VB-CABLE, and apps pick the cable's other end. On Linux it needs
+PipeWire and no cable: while it is on, apps list a microphone called **BearDeck Mic**. BearDeck doesn't
+change your default microphone; pick BearDeck Mic in the app, or in the system's sound settings to use it everywhere. On a
+computer without any other microphone the system may use it by itself. It goes away when the phone mic is turned off. macOS is not supported.
+
+**Use the phone's call filter** (off by default) records with the filter Android uses in calls, against noise and echo. How
+much it does depends on the phone, and the voice can sound quieter or thinner, so try both. With the Bluetooth headset
+option on, it is used anyway. Switching it off goes back to the default source; if you had set another one in
+Advanced › JSON (`phoneMic.source`), set it again there after a reload of the page. On Linux you can also put a noise filter of your own, such as RNNoise, behind the microphone
+with PipeWire's [filter chain](https://docs.pipewire.org/page_module_filter_chain.html): the node to capture from is called
+`beardeck_mic`.
+
+`builtin:phone-mic-power` is a key for it, like `builtin:notify-sound`: a tap starts or stops recording, `on` and `off` set
+it. Off really ends the recording on the phone, so Android's microphone sign goes away, which `builtin:phone-mic` (mute)
+doesn't do. Add such a key to an **audio profile's actions** to switch the phone mic together with the outputs. The mic has
+to be set up once in Settings first.
 
 ## Saving the last seconds of a game or the screen
 

@@ -14524,6 +14524,7 @@
 
   const PANEL = {
     'pt-BR': {
+      'No notifications match': 'No notifications match',
       'Nothing to send.': 'Nada para enviar.',
       'That message is too long (about 16 KB at most).': 'A mensagem é longa demais (no máximo cerca de 16 KB).',
       'That session id is not valid.': 'Esse id de sessão não é válido.',
@@ -16413,7 +16414,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.",
       "Price colours": "Price colours",
       "Red on rise": "Red on rise",
-      "Green on rise": "Green on rise"
+      "Green on rise": "Green on rise",
+      "Names in the market's own language": "Names in the market's own language"
     },
     "tr": {
       "Some data may be stale": "Bazı veriler güncel olmayabilir",
@@ -16428,7 +16430,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Çin anakarası için sh, sz veya bj, Hong Kong için hk, ABD hisseleri için us önekini kullanın.",
       "Price colours": "Fiyat renkleri",
       "Red on rise": "Yükseliş kırmızı",
-      "Green on rise": "Yükseliş yeşil"
+      "Green on rise": "Yükseliş yeşil",
+      "Names in the market's own language": "Piyasanın kendi dilindeki adlar"
     },
     "de": {
       "Some data may be stale": "Einige Daten können veraltet sein",
@@ -16443,7 +16446,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Für Festlandchina sh, sz oder bj, für Hongkong hk und für US-Aktien us verwenden.",
       "Price colours": "Kursfarben",
       "Red on rise": "Rot bei Anstieg",
-      "Green on rise": "Grün bei Anstieg"
+      "Green on rise": "Grün bei Anstieg",
+      "Names in the market's own language": "Namen in der Sprache des Marktes"
     },
     "fr": {
       "Some data may be stale": "Certaines données peuvent être anciennes",
@@ -16458,7 +16462,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Utilisez sh, sz ou bj pour la Chine continentale, hk pour Hong Kong et us pour les actions américaines.",
       "Price colours": "Couleurs des cours",
       "Red on rise": "Rouge à la hausse",
-      "Green on rise": "Vert à la hausse"
+      "Green on rise": "Vert à la hausse",
+      "Names in the market's own language": "Noms dans la langue du marché"
     },
     "es": {
       "Some data may be stale": "Algunos datos pueden estar desactualizados",
@@ -16473,7 +16478,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Usa sh, sz o bj para China continental, hk para Hong Kong y us para acciones de Estados Unidos.",
       "Price colours": "Colores de cotización",
       "Red on rise": "Rojo al subir",
-      "Green on rise": "Verde al subir"
+      "Green on rise": "Verde al subir",
+      "Names in the market's own language": "Nombres en el idioma del mercado"
     },
     "it": {
       "Some data may be stale": "Alcuni dati potrebbero non essere aggiornati",
@@ -16488,7 +16494,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Usa sh, sz o bj per la Cina continentale, hk per Hong Kong e us per le azioni statunitensi.",
       "Price colours": "Colori delle quotazioni",
       "Red on rise": "Rosso in rialzo",
-      "Green on rise": "Verde in rialzo"
+      "Green on rise": "Verde in rialzo",
+      "Names in the market's own language": "Nomi nella lingua del mercato"
     },
     "pt": {
       "Some data may be stale": "Alguns dados podem estar desatualizados",
@@ -16503,7 +16510,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Use sh, sz ou bj para a China continental, hk para Hong Kong e us para ações dos EUA.",
       "Price colours": "Cores das cotações",
       "Red on rise": "Vermelho na subida",
-      "Green on rise": "Verde na subida"
+      "Green on rise": "Verde na subida",
+      "Names in the market's own language": "Nomes na língua do mercado"
     },
     "pt-BR": {
       "Some data may be stale": "Alguns dados podem estar desatualizados",
@@ -16518,7 +16526,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Use sh, sz ou bj para a China continental, hk para Hong Kong e us para ações dos EUA.",
       "Price colours": "Cores das cotações",
       "Red on rise": "Vermelho na alta",
-      "Green on rise": "Verde na alta"
+      "Green on rise": "Verde na alta",
+      "Names in the market's own language": "Nomes no idioma do mercado"
     },
     "nl": {
       "Some data may be stale": "Sommige gegevens zijn mogelijk verouderd",
@@ -16533,7 +16542,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Gebruik sh, sz of bj voor het Chinese vasteland, hk voor Hongkong en us voor Amerikaanse aandelen.",
       "Price colours": "Koerskleuren",
       "Red on rise": "Rood bij stijging",
-      "Green on rise": "Groen bij stijging"
+      "Green on rise": "Groen bij stijging",
+      "Names in the market's own language": "Namen in de taal van de markt"
     },
     "pl": {
       "Some data may be stale": "Niektóre dane mogą być nieaktualne",
@@ -16548,7 +16558,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Użyj sh, sz lub bj dla Chin kontynentalnych, hk dla Hongkongu i us dla akcji z USA.",
       "Price colours": "Kolory notowań",
       "Red on rise": "Czerwony przy wzroście",
-      "Green on rise": "Zielony przy wzroście"
+      "Green on rise": "Zielony przy wzroście",
+      "Names in the market's own language": "Nazwy w języku rynku"
     },
     "ru": {
       "Some data may be stale": "Некоторые данные могли устареть",
@@ -16563,7 +16574,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Используйте sh, sz или bj для материкового Китая, hk для Гонконга и us для акций США.",
       "Price colours": "Цвета котировок",
       "Red on rise": "Красный при росте",
-      "Green on rise": "Зелёный при росте"
+      "Green on rise": "Зелёный при росте",
+      "Names in the market's own language": "Названия на языке рынка"
     },
     "el": {
       "Some data may be stale": "Ορισμένα δεδομένα μπορεί να μην είναι ενημερωμένα",
@@ -16578,7 +16590,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Χρησιμοποιήστε sh, sz ή bj για την ηπειρωτική Κίνα, hk για το Χονγκ Κονγκ και us για τις ΗΠΑ.",
       "Price colours": "Χρώματα τιμών",
       "Red on rise": "Κόκκινο στην άνοδο",
-      "Green on rise": "Πράσινο στην άνοδο"
+      "Green on rise": "Πράσινο στην άνοδο",
+      "Names in the market's own language": "Ονόματα στη γλώσσα της αγοράς"
     },
     "vi": {
       "Some data may be stale": "Một số dữ liệu có thể đã cũ",
@@ -16593,7 +16606,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Dùng sh, sz hoặc bj cho Trung Quốc đại lục, hk cho Hồng Kông và us cho cổ phiếu Hoa Kỳ.",
       "Price colours": "Màu giá",
       "Red on rise": "Màu đỏ khi tăng",
-      "Green on rise": "Màu xanh lá khi tăng"
+      "Green on rise": "Màu xanh lá khi tăng",
+      "Names in the market's own language": "Tên theo ngôn ngữ của thị trường"
     },
     "zh": {
       "Some data may be stale": "部分数据可能已过时",
@@ -16608,7 +16622,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "中国大陆用 sh、sz 或 bj，香港用 hk，美股用 us。",
       "Price colours": "涨跌颜色",
       "Red on rise": "红色表示上涨",
-      "Green on rise": "绿色表示上涨"
+      "Green on rise": "绿色表示上涨",
+      "Names in the market's own language": "以市场自己的语言显示名称"
     },
     "ja": {
       "Some data may be stale": "一部のデータが古い可能性があります",
@@ -16623,7 +16638,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "中国本土は sh、sz、bj のいずれか、香港は hk、米国株は us を使います。",
       "Price colours": "株価の色",
       "Red on rise": "上昇を赤で表示",
-      "Green on rise": "上昇を緑で表示"
+      "Green on rise": "上昇を緑で表示",
+      "Names in the market's own language": "市場独自の言語での名称"
     },
     "ko": {
       "Some data may be stale": "일부 데이터가 오래되었을 수 있습니다",
@@ -16638,7 +16654,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "중국 본토는 sh, sz 또는 bj, 홍콩은 hk, 미국 주식은 us를 사용하세요.",
       "Price colours": "시세 색상",
       "Red on rise": "상승은 빨간색",
-      "Green on rise": "상승은 초록색"
+      "Green on rise": "상승은 초록색",
+      "Names in the market's own language": "시장의 자체 언어 이름"
     },
     "id": {
       "Some data may be stale": "Sebagian data mungkin sudah kedaluwarsa",
@@ -16653,7 +16670,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Gunakan sh, sz atau bj untuk Tiongkok daratan, hk untuk Hong Kong, dan us untuk saham AS.",
       "Price colours": "Warna harga",
       "Red on rise": "Merah saat naik",
-      "Green on rise": "Hijau saat naik"
+      "Green on rise": "Hijau saat naik",
+      "Names in the market's own language": "Nama dalam bahasa pasar"
     },
     "th": {
       "Some data may be stale": "ข้อมูลบางส่วนอาจไม่เป็นปัจจุบัน",
@@ -16668,7 +16686,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "ใช้ sh, sz หรือ bj สำหรับจีนแผ่นดินใหญ่ ใช้ hk สำหรับฮ่องกง และ us สำหรับหุ้นสหรัฐฯ",
       "Price colours": "สีของราคา",
       "Red on rise": "ราคาขึ้นใช้สีแดง",
-      "Green on rise": "ราคาขึ้นใช้สีเขียว"
+      "Green on rise": "ราคาขึ้นใช้สีเขียว",
+      "Names in the market's own language": "ชื่อในภาษาของตลาด"
     },
     "uk": {
       "Some data may be stale": "Деякі дані могли застаріти",
@@ -16683,7 +16702,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Використовуйте sh, sz або bj для материкового Китаю, hk для Гонконгу та us для акцій США.",
       "Price colours": "Кольори котирувань",
       "Red on rise": "Червоний при зростанні",
-      "Green on rise": "Зелений при зростанні"
+      "Green on rise": "Зелений при зростанні",
+      "Names in the market's own language": "Назви мовою ринку"
     },
     "hi": {
       "Some data may be stale": "कुछ डेटा पुराना हो सकता है",
@@ -16698,7 +16718,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "मुख्यभूमि चीन के लिए sh, sz या bj, हांगकांग के लिए hk और अमेरिकी शेयरों के लिए us इस्तेमाल करें।",
       "Price colours": "भाव के रंग",
       "Red on rise": "बढ़त के लिए लाल",
-      "Green on rise": "बढ़त के लिए हरा"
+      "Green on rise": "बढ़त के लिए हरा",
+      "Names in the market's own language": "बाज़ार की अपनी भाषा में नाम"
     },
     "cs": {
       "Some data may be stale": "Některé údaje mohou být zastaralé",
@@ -16713,7 +16734,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Použijte sh, sz nebo bj pro pevninskou Čínu, hk pro Hongkong a us pro americké akcie.",
       "Price colours": "Barvy kurzů",
       "Red on rise": "Červená při růstu",
-      "Green on rise": "Zelená při růstu"
+      "Green on rise": "Zelená při růstu",
+      "Names in the market's own language": "Názvy v jazyce trhu"
     },
     "ro": {
       "Some data may be stale": "Unele date pot fi învechite",
@@ -16728,7 +16750,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "Folosește sh, sz sau bj pentru China continentală, hk pentru Hong Kong și us pentru acțiunile din SUA.",
       "Price colours": "Culorile cotațiilor",
       "Red on rise": "Roșu la creștere",
-      "Green on rise": "Verde la creștere"
+      "Green on rise": "Verde la creștere",
+      "Names in the market's own language": "Nume în limba pieței"
     },
     "ar": {
       "Some data may be stale": "قد تكون بعض البيانات قديمة",
@@ -16743,7 +16766,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "استخدم sh أو sz أو bj للبر الصيني، وhk لهونغ كونغ، وus للأسهم الأمريكية.",
       "Price colours": "ألوان الأسعار",
       "Red on rise": "الأحمر للارتفاع",
-      "Green on rise": "الأخضر للارتفاع"
+      "Green on rise": "الأخضر للارتفاع",
+      "Names in the market's own language": "الأسماء بلغة السوق"
     },
     "fa": {
       "Some data may be stale": "برخی داده‌ها ممکن است به‌روز نباشد",
@@ -16758,7 +16782,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "برای چین از sh، sz یا bj، برای هنگ‌کنگ از hk و برای سهام آمریکا از us استفاده کنید.",
       "Price colours": "رنگ قیمت‌ها",
       "Red on rise": "قرمز برای افزایش",
-      "Green on rise": "سبز برای افزایش"
+      "Green on rise": "سبز برای افزایش",
+      "Names in the market's own language": "نام‌ها به زبان بازار"
     },
     "zh-Hant": {
       "Some data may be stale": "部分資料可能已過時",
@@ -16773,7 +16798,8 @@
       "Use sh, sz or bj for mainland China, hk for Hong Kong, and us for US stocks.": "中國大陸用 sh、sz 或 bj，香港用 hk，美股用 us。",
       "Price colours": "漲跌色彩",
       "Red on rise": "紅色表示上漲",
-      "Green on rise": "綠色表示上漲"
+      "Green on rise": "綠色表示上漲",
+      "Names in the market's own language": "以市場自己的語言顯示名稱"
     }
   };
   for (const [lang, entries] of Object.entries(STOCK_CATALOG)) {
@@ -17238,6 +17264,41 @@
     if (lang === 'en') continue;
     if (!PANEL[lang]) PANEL[lang] = {};
     PANEL[lang]['WorkBuddy activity today'] = label;
+  }
+  // The GitHub filter chips' new panel literals (the panel keeps them by their English text): a
+  // chip's count can cover more than its list shows, and the hint says so instead of an empty
+  // list. Every language that has a PANEL table carries all three words (panel-strings.spec.js).
+  const GITHUB_FILTER_PANEL = {
+    tr: ['Tümü', '{n} GitHub\'da, bu listede değil', 'İlk {n} bildirim'],
+    de: ['Alle', '{n} auf GitHub, nicht in dieser Liste', 'Die ersten {n} Benachrichtigungen'],
+    fr: ['Tout', '{n} sur GitHub, pas dans cette liste', 'Les {n} premières notifications'],
+    es: ['Todos', '{n} en GitHub, no en esta lista', 'Las primeras {n} notificaciones'],
+    it: ['Tutti', '{n} su GitHub, non in questo elenco', 'Le prime {n} notifiche'],
+    pt: ['Todos', '{n} no GitHub, não nesta lista', 'As primeiras {n} notificações'],
+    'pt-BR': ['Todos', '{n} no GitHub, não nesta lista', 'As primeiras {n} notificações'],
+    ro: ['Toate', '{n} pe GitHub, nu în această listă', 'Primele {n} notificări'],
+    nl: ['Alles', '{n} op GitHub, niet in deze lijst', 'De eerste {n} meldingen'],
+    pl: ['Wszystko', '{n} na GitHubie, nie na tej liście', 'Pierwsze {n} powiadomień'],
+    ru: ['Все', '{n} на GitHub, не в этом списке', 'Первые {n} уведомлений'],
+    el: ['Όλα', '{n} στο GitHub, όχι σε αυτή τη λίστα', 'Οι πρώτες {n} ειδοποιήσεις'],
+    vi: ['Tất cả', '{n} trên GitHub, không có trong danh sách này', '{n} thông báo đầu tiên'],
+    zh: ['全部', '{n} 个在 GitHub，不在此列表中', '前 {n} 条通知'],
+    ja: ['すべて', '{n} 件がGitHubにあります（この一覧外）', '先頭の{n}件の通知'],
+    ko: ['전체', '{n}개가 GitHub에 있음(이 목록에는 없음)', '처음 {n}개의 알림'],
+    id: ['Semua', '{n} di GitHub, tidak di daftar ini', '{n} notifikasi pertama'],
+    th: ['ทั้งหมด', '{n} รายการบน GitHub ไม่อยู่ในรายการนี้', '{n} การแจ้งเตือนแรก'],
+    uk: ['Усі', '{n} на GitHub, немає в цьому списку', 'Перші {n} повідомлень'],
+    hi: ['सभी', '{n} GitHub पर, इस सूची में नहीं', 'पहली {n} सूचनाएँ'],
+    cs: ['Vše', '{n} na GitHubu, není v tomto seznamu', 'Prvních {n} upozornění'],
+    ar: ['الكل', '{n} على GitHub، ليس في هذه القائمة', 'أول {n} إشعارًا'],
+    fa: ['همه', '{n} در GitHub، نه در این فهرست', 'اولین {n} اعلان'],
+    'zh-Hant': ['全部', '{n} 個在 GitHub，不在此清單中', '前 {n} 則通知'],
+  };
+  for (const [lang, [all, notInList, firstNotes]] of Object.entries(GITHUB_FILTER_PANEL)) {
+    if (lang === 'en') continue; // tp() falls back to the literal itself, and PANEL has no en table
+    if (!PANEL[lang]) PANEL[lang] = {};
+    Object.assign(PANEL[lang], { 'All': all, '{n} on GitHub, not in this list': notInList,
+      'First {n} notifications': firstNotes });
   }
   const GUBA_CATALOG = {
     "en": {
@@ -18601,6 +18662,13 @@
     CATALOG[lang] = Object.assign(CATALOG[lang] || {}, {
       "Try Traditional Chinese when nothing is found (sends the Traditional title and artist to LRCLIB)": label,
     });
+  }
+
+  // Ensure every PANEL language has a fallback for new tp() literals
+  for (const lang of Object.keys(PANEL)) {
+    if (!("No notifications match" in PANEL[lang])) {
+      PANEL[lang]["No notifications match"] = "No notifications match";
+    }
   }
 
   window.BearDeckI18n = Object.freeze({

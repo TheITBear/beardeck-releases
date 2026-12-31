@@ -15,7 +15,7 @@ Open **General → Appearance** for global defaults. Choose a surface preset, th
 |---|---|---|
 | Font | Original / sans / rounded / condensed / serif / mono / custom | Global, page, widget |
 | Font size | 50–200% | Global, page, widget |
-| Corner radius | 0–32 CSS pixels | Global, page, widget |
+| Corner radius | 0–32 CSS pixels; with an inner padding set, keys and rows at the edge of a card follow it | Global, page, widget |
 | Widget spacing | 0–24 CSS pixels | Global, page |
 | Widget inner padding | 0–24 CSS pixels | Global, page, widget |
 | Page edge padding | 0–32 CSS pixels | Global, page |
@@ -177,12 +177,46 @@ glass, sheen and shadows are replaced by a solid card with a plain border.
 
 The screenshots use the web demo's sample data.
 
+## Liquid Glass theme
+
+**Settings › Display › Theme › Liquid Glass** renders the panel as ultra-clear translucent glass cards floating over a
+calm, static luminous aurora canvas (`#070b14`).
+
+
+
+- **Ultra-clear glass without live card blur:** cards, shortcut keys, process rows and AI quota tiles use clear
+  translucent fills (`rgba(248, 248, 248, 0.07)`), a single vertical top/bottom luminous meniscus sheen, 1px optical
+  borders and crisp zero-blur specular rim catchlights — with no `backdrop-filter` or outer blur drop-shadows on
+  scrolling tiles, keeping swipes smooth even on low-end mobile GPUs while maintaining text contrast of at least 4.5:1
+  (including under a white accent).
+- **Floating capsule chrome & overlays:** page dots, navigation pills, permission prompts, page overview and sheets sit
+  on elevated capsule and frosted glass layers (modest `backdrop-filter` blur is enabled on static overlays for desktop
+  fine pointers only).
+- **Luminous blue default accent:** when the accent is left at the stock teal, Liquid Glass uses luminous blue
+  (`#3898ff`); a custom accent colour is kept.
+- **Tap-only rim feedback:** tapping interactive controls (keys, process rows, overlay buttons and deck actions)
+  brightens their specular edge without scroll or pointermove listeners. Feedback is turned off automatically with
+  **Reduce motion**, **E-ink screen**, or **Safe graphics**.
+
+Appearance overrides (radius, border, shadow, Flat, Content only and Glass surfaces) and **Thick sliders** still take
+precedence, and a wallpaper or **Vivid** / **Immersive** album-art tint replaces the ambient canvas behind the glass.
+With **Disable shadows** on, cards keep a crisp hairline border; with **Safe graphics** on, layered translucent rims
+remain readable without filters; with **E-ink screen** on, glass effects fall back to solid cards with plain borders.
+
+The screenshots use the web demo's sample data.
+
 ## Quiet themes and Font
 
 **Settings › Display › Theme** also has three quiet themes: **Umber** (a warm dark), **Slate** (a blue-grey dark) and
 **Paper** (a soft light). They use flat surfaces, a muted accent (a stock teal accent becomes the theme's own), small
 corners and no glow behind the pages. Each keeps its text at 4.5:1 or more on its surfaces. Paper is drawn with the
 White theme's rules.
+
+**Tiles** draws flat tiles in one colour family, all worked out from the accent colour (a green until you pick one), with
+text that stays readable whatever you pick. It has a light side too: **Light or dark** below the theme takes dark, light, as
+the phone is set, or light while the sun is up at the weather location, which the phone works out itself.
+Shortcut keys are flat tiles as well: the icon wears the key's own colour, a key that is on is filled with the accent, and a
+key with a long press fills up while you hold it.
 
 **Settings › Display › Font** sets the panel's typeface: **System** (the default), **Rounded**, **Serif** or **Mono**.
 Each is a list of fonts the phone already has, so nothing is downloaded; where a listed font is missing, the next one

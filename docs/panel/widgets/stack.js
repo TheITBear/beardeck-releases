@@ -328,15 +328,22 @@ W.stack = {
       if (!swiping) return;
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
-      startT = Date.now();
+      startT = e.timeStamp; // when the finger did it, not when a busy page got to it
     }, { passive: true });
+
+    // With the pages below each other, a list in a card that has nothing to scroll would hand the same swipe to the pager
+    // (a scroller allows up and down again inside pan-x): the page stays, only the card changes.
+    wrap.addEventListener('touchmove', (e) => {
+      if (!swiping || !e.cancelable || !document.body.classList.contains('pages-vertical')) return;
+      if (Math.abs(e.touches[0].clientY - startY) > Math.abs(e.touches[0].clientX - startX)) e.preventDefault();
+    }, { passive: false });
 
     wrap.addEventListener('touchend', (e) => {
       if (!swiping || !e.changedTouches || e.changedTouches.length !== 1) return;
       swiping = false;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
-      const dt = Date.now() - startT;
+      const dt = e.timeStamp - startT;
 
       if (dt < 600) {
         if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
